@@ -1,0 +1,2332 @@
+```html
+<!DOCTYPE html>
+<html lang="de" class="h-full bg-slate-950 text-slate-100 select-none">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wer wird Millionär? - Geburtstags-Edition</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+  
+  <!-- PeerJS WebRTC & QRCode CDN -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Montserrat', 'sans-serif'],
+            mono: ['Roboto Mono', 'monospace'],
+          },
+          colors: {
+            studio: {
+              bg: '#020617',
+              card: '#0b132b',
+              border: '#1c2d5a',
+              gold: '#f5b82e',
+              goldHover: '#d99316',
+              orange: '#ff6b00',
+              green: '#10b981',
+              red: '#ef4444',
+            }
+          },
+          boxShadow: {
+            'glow-gold': '0 0 20px rgba(245, 184, 46, 0.4)',
+            'glow-orange': '0 0 25px rgba(255, 107, 0, 0.6)',
+            'glow-green': '0 0 25px rgba(16, 185, 129, 0.6)',
+            'glow-blue': '0 0 20px rgba(37, 99, 235, 0.5)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Hexagonal diamond shapes for WWM questions and answers */
+    .wwm-box {
+      position: relative;
+      background: linear-gradient(180deg, #0d1b3e 0%, #060d24 100%);
+      border: 2px solid #2563eb;
+      clip-path: polygon(18px 0%, calc(100% - 18px) 0%, 100% 50%, calc(100% - 18px) 100%, 18px 100%, 0% 50%);
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .wwm-box:hover:not(.disabled):not(.locked):not(.correct):not(.wrong) {
+      border-color: #f5b82e;
+      box-shadow: 0 0 20px rgba(245, 184, 46, 0.5);
+      background: linear-gradient(180deg, #152857 0%, #0a1538 100%);
+      cursor: pointer;
+    }
+
+    .wwm-box.locked {
+      background: linear-gradient(180deg, #cc5200 0%, #803300 100%) !important;
+      border-color: #ffaa00 !important;
+      animation: pulse-orange 1.2s infinite alternate;
+    }
+
+    .wwm-box.correct {
+      background: linear-gradient(180deg, #059669 0%, #044e37 100%) !important;
+      border-color: #34d399 !important;
+      animation: pulse-green 0.6s 3 alternate;
+    }
+
+    .wwm-box.wrong {
+      background: linear-gradient(180deg, #dc2626 0%, #7f1d1d 100%) !important;
+      border-color: #fca5a5 !important;
+    }
+
+    .wwm-box.disabled {
+      opacity: 0.15;
+      pointer-events: none;
+      filter: grayscale(100%);
+    }
+
+    @keyframes pulse-orange {
+      0% { box-shadow: 0 0 10px rgba(255, 107, 0, 0.4); }
+      100% { box-shadow: 0 0 30px rgba(255, 107, 0, 0.95); }
+    }
+
+    @keyframes pulse-green {
+      0% { box-shadow: 0 0 10px rgba(16, 185, 129, 0.4); }
+      100% { box-shadow: 0 0 35px rgba(16, 185, 129, 0.95); }
+    }
+
+    .studio-bg {
+      background: radial-gradient(circle at 50% 30%, #1e3a8a 0%, #0b132b 50%, #020617 95%);
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b132b; }
+    ::-webkit-scrollbar-thumb { background: #1e3a8a; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3b82f6; }
+
+    /* Clean Beamer Mode hides admin UI elements */
+    body.clean-beamer-mode header,
+    body.clean-beamer-mode #moderatorControlBar {
+      display: none !important;
+    }
+  </style>
+</head>
+
+<body class="studio-bg min-h-screen flex flex-col justify-between overflow-x-hidden font-sans text-white">
+
+  <!-- FLOATING EXIT BEAMER BUTTON (Always visible in Clean Beamer or Fullscreen) -->
+  <button id="btnFloatingExitBeamer" class="fixed top-3 right-3 z-[100] hidden bg-red-600/90 hover:bg-red-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl border border-red-400 shadow-2xl flex items-center space-x-2 transition cursor-pointer">
+    <i class="fa-solid fa-circle-xmark text-sm"></i>
+    <span>Beamer beenden</span>
+  </button>
+
+  <!-- ==================== HEADER BAR ==================== -->
+  <header class="bg-slate-900/90 backdrop-blur border-b border-slate-800 px-4 py-3 sticky top-0 z-40 transition-all">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Logo & Sister Name -->
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-amber-500 to-blue-600 flex items-center justify-center font-black text-xl shadow-glow-gold border-2 border-amber-300">
+          €
+        </div>
+        <div>
+          <h1 class="font-extrabold text-lg sm:text-xl tracking-wide bg-gradient-to-r from-amber-200 via-amber-400 to-amber-100 bg-clip-text text-transparent">
+            WER WIRD MILLIONÄR?
+          </h1>
+          <p class="text-xs text-blue-300 font-semibold" id="headerBirthdayName">Geburtstags-Show</p>
+        </div>
+      </div>
+
+      <!-- Controls Header -->
+      <div class="flex items-center space-x-2 sm:space-x-3">
+        <!-- Audio Quick Controls -->
+        <div class="flex items-center bg-slate-800/90 rounded-xl p-1.5 border border-slate-700 space-x-2">
+          <button id="btnBgmToggle" title="Hintergrundmusik an/aus" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-700 hover:bg-slate-600 transition flex items-center space-x-1.5">
+            <i class="fa-solid fa-music text-amber-400" id="bgmIcon"></i>
+            <span class="hidden sm:inline" id="bgmBtnText">Musik an</span>
+          </button>
+          <div class="flex items-center space-x-1 px-1">
+            <i class="fa-solid fa-volume-high text-xs text-slate-400"></i>
+            <input type="range" id="volumeSlider" min="0" max="1" step="0.05" value="0.7" class="w-16 h-1 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-amber-400">
+          </div>
+        </div>
+
+        <!-- Beamer Fullscreen Button -->
+        <button id="btnBeamerFullscreen" title="Beamer-Vollbild (Taste F/Escape/B)" class="bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs px-3 py-2 rounded-xl border border-blue-400 shadow-glow-blue transition flex items-center space-x-1.5">
+          <i class="fa-solid fa-tv"></i>
+          <span class="hidden sm:inline">Beamer-Vollbild</span>
+        </button>
+
+        <!-- Toggle Clean Beamer View (Hides moderator buttons for audience display) -->
+        <button id="btnToggleCleanBeamer" title="Präsentationsmodus (Verbirgt Moderator-Buttons)" class="bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 p-2 rounded-xl text-xs transition">
+          <i class="fa-solid fa-eye-slash" id="iconCleanBeamer"></i>
+        </button>
+
+        <!-- Open Adminbereich Modal -->
+        <button id="btnOpenAdmin" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs px-3.5 py-2 rounded-xl transition flex items-center space-x-1.5 shadow-glow-gold">
+          <i class="fa-solid fa-user-gear"></i>
+          <span>Adminbereich</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6 flex flex-col lg:flex-row gap-6 items-stretch justify-center">
+
+    <!-- LEFT COLUMN: QUIZ BOARD -->
+    <div class="flex-1 flex flex-col justify-between space-y-4 lg:max-w-4xl">
+      
+      <!-- JOKERS & STATUS BAR -->
+      <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-4 backdrop-blur shadow-xl">
+        
+        <!-- Joker Buttons -->
+        <div class="flex items-center space-x-2 sm:space-x-4">
+          <!-- 50:50 Joker -->
+          <button id="joker5050" class="joker-btn w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-b from-blue-700 to-slate-950 border-2 border-amber-400 hover:scale-105 active:scale-95 transition flex flex-col items-center justify-center font-black text-amber-300 shadow-glow-gold group">
+            <span class="text-xs sm:text-sm">50:50</span>
+            <span class="text-[9px] text-blue-200">Joker</span>
+          </button>
+
+          <!-- Publikumsjoker -->
+          <button id="jokerAudience" class="joker-btn w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-b from-blue-700 to-slate-950 border-2 border-amber-400 hover:scale-105 active:scale-95 transition flex flex-col items-center justify-center font-black text-amber-300 shadow-glow-gold group">
+            <i class="fa-solid fa-users text-xs sm:text-base"></i>
+            <span class="text-[9px] text-blue-200">Publikum</span>
+          </button>
+
+          <!-- Telefonjoker -->
+          <button id="jokerPhone" class="joker-btn w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-b from-blue-700 to-slate-950 border-2 border-amber-400 hover:scale-105 active:scale-95 transition flex flex-col items-center justify-center font-black text-amber-300 shadow-glow-gold group">
+            <i class="fa-solid fa-phone text-xs sm:text-base"></i>
+            <span class="text-[9px] text-blue-200">Telefon</span>
+          </button>
+
+          <!-- Zusatzjoker (Risiko-Modus) -->
+          <button id="jokerGuest" class="joker-btn hidden w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-b from-purple-800 to-slate-950 border-2 border-amber-400 hover:scale-105 active:scale-95 transition flex flex-col items-center justify-center font-black text-amber-300 shadow-glow-gold group">
+            <i class="fa-solid fa-user-ninja text-xs sm:text-base"></i>
+            <span class="text-[9px] text-purple-200">Zusatz</span>
+          </button>
+        </div>
+
+        <!-- Mode Badge & Current Prize -->
+        <div class="text-right flex flex-col items-end">
+          <span id="riskModeBadge" class="text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">
+            Klassisch (3 Joker)
+          </span>
+          <div class="text-2xl sm:text-3xl font-black text-amber-400 tracking-wider font-mono mt-0.5" id="currentPrizeBadge">
+            50 €
+          </div>
+        </div>
+      </div>
+
+
+      <!-- QUESTION DIAMOND BOX & OPTIONAL IMAGE -->
+      <div class="w-full my-auto py-2">
+        <div id="questionBox" class="wwm-box w-full p-6 sm:p-8 text-center min-h-[150px] sm:min-h-[170px] flex flex-col items-center justify-center cursor-default gap-3">
+          
+          <!-- Question Image Preview -->
+          <div id="questionImageContainer" class="hidden mb-1">
+            <img id="questionImage" src="" alt="Fragenbild" class="max-h-48 sm:max-h-56 object-contain rounded-xl border-2 border-amber-400/80 shadow-glow-gold cursor-pointer hover:scale-105 transition duration-300">
+            <span class="text-[10px] text-amber-300/90 block mt-1"><i class="fa-solid fa-magnifying-glass-plus"></i> Klick für Großansicht</span>
+          </div>
+
+          <p id="questionText" class="text-base sm:text-xl md:text-2xl font-bold leading-relaxed text-slate-100 drop-shadow-md">
+            Frage wird geladen...
+          </p>
+        </div>
+      </div>
+
+
+      <!-- ANSWERS GRID (2x2) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 py-2">
+        
+        <!-- Answer A -->
+        <button id="btnAnswerA" class="answer-btn wwm-box w-full p-4 text-left flex items-center space-x-3 group text-sm sm:text-base">
+          <span class="font-black text-amber-400 font-mono text-base sm:text-lg min-w-[24px]">A:</span>
+          <span id="textAnswerA" class="font-semibold text-slate-100 group-hover:text-amber-200 transition">---</span>
+        </button>
+
+        <!-- Answer B -->
+        <button id="btnAnswerB" class="answer-btn wwm-box w-full p-4 text-left flex items-center space-x-3 group text-sm sm:text-base">
+          <span class="font-black text-amber-400 font-mono text-base sm:text-lg min-w-[24px]">B:</span>
+          <span id="textAnswerB" class="font-semibold text-slate-100 group-hover:text-amber-200 transition">---</span>
+        </button>
+
+        <!-- Answer C -->
+        <button id="btnAnswerC" class="answer-btn wwm-box w-full p-4 text-left flex items-center space-x-3 group text-sm sm:text-base">
+          <span class="font-black text-amber-400 font-mono text-base sm:text-lg min-w-[24px]">C:</span>
+          <span id="textAnswerC" class="font-semibold text-slate-100 group-hover:text-amber-200 transition">---</span>
+        </button>
+
+        <!-- Answer D -->
+        <button id="btnAnswerD" class="answer-btn wwm-box w-full p-4 text-left flex items-center space-x-3 group text-sm sm:text-base">
+          <span class="font-black text-amber-400 font-mono text-base sm:text-lg min-w-[24px]">D:</span>
+          <span id="textAnswerD" class="font-semibold text-slate-100 group-hover:text-amber-200 transition">---</span>
+        </button>
+
+      </div>
+
+
+      <!-- MODERATOR CONTROL BAR -->
+      <div id="moderatorControlBar" class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+        
+        <button id="btnWalkAway" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-4 py-2 rounded-xl text-xs sm:text-sm border border-slate-700 transition flex items-center space-x-2">
+          <i class="fa-solid fa-sack-dollar text-amber-400"></i>
+          <span>Aufhören & Gewinn sichern</span>
+        </button>
+
+        <div class="flex items-center space-x-2 ml-auto">
+          <!-- Reveal / Auswerten -->
+          <button id="btnReveal" disabled class="disabled:opacity-40 disabled:cursor-not-allowed bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-5 py-2 rounded-xl text-xs sm:text-sm shadow-glow-gold transition flex items-center space-x-2">
+            <i class="fa-solid fa-key"></i>
+            <span>Auflösen</span>
+          </button>
+
+          <!-- Next Question -->
+          <button id="btnNext" disabled class="disabled:opacity-40 disabled:cursor-not-allowed bg-blue-600 hover:bg-blue-500 text-white font-bold px-5 py-2 rounded-xl text-xs sm:text-sm border border-blue-400 shadow-glow-blue transition flex items-center space-x-2">
+            <span>Nächste Frage</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- RIGHT COLUMN: 15-LEVEL PRIZE LADDER -->
+    <div class="w-full lg:w-80 bg-slate-900/80 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between shadow-2xl backdrop-blur">
+      <div class="text-center pb-3 border-b border-slate-800 flex justify-between items-center">
+        <h2 class="text-xs uppercase tracking-widest font-bold text-slate-400">Gewinnstufe</h2>
+        <span class="text-xs font-mono text-amber-400 font-bold" id="pyramidStatusText">Frage 1 / 15</span>
+      </div>
+
+      <!-- 15 Levels list (Top to bottom) -->
+      <div id="pyramidContainer" class="flex flex-col space-y-1 my-3 text-xs sm:text-sm font-mono font-bold">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- Footer Reset -->
+      <div class="pt-3 border-t border-slate-800 flex justify-between items-center text-xs">
+        <button id="btnResetGame" class="text-slate-400 hover:text-red-400 transition flex items-center space-x-1">
+          <i class="fa-solid fa-rotate-left"></i>
+          <span>Neustart</span>
+        </button>
+        <span class="text-slate-500 text-[10px]">WWM Geburtstags-Edition</span>
+      </div>
+    </div>
+
+  </main>
+
+
+  <!-- FOOTER -->
+  <footer class="text-center py-2 text-[11px] text-slate-500 border-t border-slate-900 bg-slate-950/90">
+    Wer wird Millionär? — Geburtstags-Show Edition
+  </footer>
+
+
+  <!-- ==================== MODAL 1: ADMINBEREICH ==================== -->
+  <div id="modalAdmin" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 hidden flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="bg-slate-900 border border-amber-400/60 rounded-2xl max-w-4xl w-full p-4 sm:p-6 my-auto shadow-2xl flex flex-col max-h-[92vh]">
+      
+      <!-- Admin Header -->
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800 mb-3">
+        <div class="flex items-center space-x-2.5">
+          <i class="fa-solid fa-user-gear text-amber-400 text-2xl"></i>
+          <div>
+            <h2 class="text-xl font-bold text-white">Adminbereich & Einstellungen</h2>
+            <p class="text-[11px] text-slate-400">Fragen, Bilder, Stufen-Audio & Gewinnstufen konfigurieren</p>
+          </div>
+        </div>
+        <button id="btnCloseAdmin" class="text-slate-400 hover:text-white text-xl p-1">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Admin Tabs Navigation -->
+      <div class="flex bg-slate-800/90 p-1 rounded-xl mb-4 text-xs font-bold border border-slate-700 flex-wrap gap-1">
+        <button id="adminTabBtnQuestions" class="admin-tab-btn flex-1 py-2 px-3 rounded-lg transition bg-amber-500 text-slate-950">
+          <i class="fa-solid fa-clipboard-question mr-1"></i> 1. Fragen & Bilder
+        </button>
+        <button id="adminTabBtnAudio" class="admin-tab-btn flex-1 py-2 px-3 rounded-lg transition text-slate-300 hover:text-white">
+          <i class="fa-solid fa-music mr-1"></i> 2. Stufen-Audio & SFX
+        </button>
+        <button id="adminTabBtnPrizes" class="admin-tab-btn flex-1 py-2 px-3 rounded-lg transition text-slate-300 hover:text-white">
+          <i class="fa-solid fa-trophy mr-1"></i> 3. Gewinnstufen
+        </button>
+        <button id="adminTabBtnAudienceAdmin" class="admin-tab-btn flex-1 py-2 px-3 rounded-lg transition text-slate-300 hover:text-white">
+          <i class="fa-solid fa-users mr-1"></i> 4. Live-Voting Host
+        </button>
+      </div>
+
+      <!-- TAB 1: QUESTIONS & IMAGES -->
+      <div id="adminTabQuestions" class="admin-tab-content flex-1 overflow-y-auto space-y-4 pr-1 mb-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-800/60 p-3.5 rounded-xl border border-slate-700">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">Name des Geburtstagskinds / Schwester:</label>
+            <input type="text" id="inputBirthdayName" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-amber-400" placeholder="z.B. Sarah">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">Spielvariante / Joker:</label>
+            <select id="selectGameVariant" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-amber-400">
+              <option value="classic">Klassisch (3 Joker, 2 Sicherheitsstufen bei 500€ & 16.000€)</option>
+              <option value="risk">Risiko (4 Joker inkl. Zusatzjoker, 1 Sicherheitsstufe bei 500€)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="adminQuestionsList" class="space-y-4">
+          <!-- Dynamically rendered -->
+        </div>
+      </div>
+
+      <!-- TAB 2: SOUNDS & LEVEL PROFILES (IndexedDB & Synth Presets) -->
+      <div id="adminTabAudio" class="admin-tab-content hidden flex-1 overflow-y-auto space-y-4 pr-1 mb-2 text-xs">
+        <div class="bg-slate-800/60 p-3 rounded-xl border border-slate-700 text-slate-300 flex items-start space-x-2">
+          <i class="fa-solid fa-database text-amber-400 text-base mt-0.5"></i>
+          <div>
+            <p class="font-bold text-amber-300">Zuverlässige Speicherung großer Audio-Dateien (IndexedDB):</p>
+            <p class="text-[11px] text-slate-400">Hochgeladene Dateien erscheinen sofort im Dropdown (`📁 Eigene Datei: ...`). Beim Testen läuft Musik 8 Sek. als Vorschau und Sounds spielen 1x ab (ohne Endlosschleife)!</p>
+          </div>
+        </div>
+
+        <!-- BGM STAGE PROFILES -->
+        <h3 class="font-bold text-amber-400 text-sm pt-1 border-b border-slate-800 pb-1">Hintergrundmusik (BGM) nach Stufen-Bereichen</h3>
+        
+        <!-- Zone 1: Levels 1-5 -->
+        <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-3.5 space-y-2">
+          <div class="flex justify-between items-center font-bold text-slate-200">
+            <span>🟢 Stufe 1 bis 5 (Einstieg)</span>
+            <div class="flex items-center space-x-2">
+              <button id="btnTestBgm1" class="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 rounded text-amber-300 font-bold"><i class="fa-solid fa-play mr-1"></i> Testen</button>
+              <button id="btnStopBgm1" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 rounded text-red-400 font-bold"><i class="fa-solid fa-square mr-1"></i> Stopp</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-400 mb-1">Ausgewählter Sound / Preset:</label>
+              <select id="audioPresetBgm1" class="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1 text-white">
+                <option value="classic">Klassischer Entspannungspuls</option>
+                <option value="heartbeat">Ruhiger Herzschlag</option>
+                <option value="dramatic">Dramatischer Synth</option>
+                <option value="mute">Stumm</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-400 mb-1">Eigene MP3/WAV uploaden:</label>
+              <input type="file" accept="audio/*" id="fileBgm1Upload" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-slate-300 text-[11px]">
+              <span id="statusBgm1Upload" class="text-[10px] text-green-400 font-bold block mt-1"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Zone 2: Levels 6-10 -->
+        <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-3.5 space-y-2">
+          <div class="flex justify-between items-center font-bold text-slate-200">
+            <span>🟡 Stufe 6 bis 10 (Mittelteil)</span>
+            <div class="flex items-center space-x-2">
+              <button id="btnTestBgm2" class="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 rounded text-amber-300 font-bold"><i class="fa-solid fa-play mr-1"></i> Testen</button>
+              <button id="btnStopBgm2" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 rounded text-red-400 font-bold"><i class="fa-solid fa-square mr-1"></i> Stopp</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-400 mb-1">Ausgewählter Sound / Preset:</label>
+              <select id="audioPresetBgm2" class="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1 text-white">
+                <option value="heartbeat">Tiefer Herzschlag-Bass</option>
+                <option value="classic">Klassischer WWM-Puls</option>
+                <option value="dramatic">Dramatischer Synth</option>
+                <option value="mute">Stumm</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-400 mb-1">Eigene MP3/WAV uploaden:</label>
+              <input type="file" accept="audio/*" id="fileBgm2Upload" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-slate-300 text-[11px]">
+              <span id="statusBgm2Upload" class="text-[10px] text-green-400 font-bold block mt-1"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Zone 3: Levels 11-15 -->
+        <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-3.5 space-y-2">
+          <div class="flex justify-between items-center font-bold text-slate-200">
+            <span>🔴 Stufe 11 bis 15 (Finale)</span>
+            <div class="flex items-center space-x-2">
+              <button id="btnTestBgm3" class="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 rounded text-amber-300 font-bold"><i class="fa-solid fa-play mr-1"></i> Testen</button>
+              <button id="btnStopBgm3" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 rounded text-red-400 font-bold"><i class="fa-solid fa-square mr-1"></i> Stopp</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-400 mb-1">Ausgewählter Sound / Preset:</label>
+              <select id="audioPresetBgm3" class="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1 text-white">
+                <option value="dramatic">Hochspannungs-Thriller Pulse</option>
+                <option value="heartbeat">Schneller Herzschlag</option>
+                <option value="classic">Klassischer Puls</option>
+                <option value="mute">Stumm</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-400 mb-1">Eigene MP3/WAV uploaden:</label>
+              <input type="file" accept="audio/*" id="fileBgm3Upload" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-slate-300 text-[11px]">
+              <span id="statusBgm3Upload" class="text-[10px] text-green-400 font-bold block mt-1"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SFX SOUND EFFECTS -->
+        <h3 class="font-bold text-amber-400 text-sm pt-2 border-b border-slate-800 pb-1">Soundeffekte (SFX)</h3>
+
+        <!-- SFX 1: Lock In -->
+        <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-3.5 space-y-2">
+          <div class="flex justify-between items-center font-bold text-amber-400">
+            <span>🟠 Antwort Einloggen (Orange)</span>
+            <div class="flex items-center space-x-2">
+              <button id="btnTestLockIn" class="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 text-white rounded"><i class="fa-solid fa-play mr-1"></i> Testen</button>
+              <button id="btnStopLockIn" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 rounded text-red-400 font-bold"><i class="fa-solid fa-square mr-1"></i> Stopp</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-slate-400 mb-1 font-bold">Preset:</label>
+              <select id="audioPresetLockIn" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white">
+                <option value="classic">Klassischer Einlogg-Ton</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1 font-bold">Eigene Datei:</label>
+              <input type="file" accept="audio/*" id="fileLockInUpload" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-slate-300 text-[11px]">
+              <span id="statusLockInUpload" class="text-[10px] text-green-400 font-bold block mt-1"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SFX 2: Correct -->
+        <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-3.5 space-y-2">
+          <div class="flex justify-between items-center font-bold text-green-400">
+            <span>🟢 Richtige Antwort (Grün / Fanfare)</span>
+            <div class="flex items-center space-x-2">
+              <button id="btnTestCorrect" class="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 text-white rounded"><i class="fa-solid fa-play mr-1"></i> Testen</button>
+              <button id="btnStopCorrect" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 rounded text-red-400 font-bold"><i class="fa-solid fa-square mr-1"></i> Stopp</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-slate-400 mb-1 font-bold">Preset:</label>
+              <select id="audioPresetCorrect" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white">
+                <option value="fanfare">Klassische Fanfare</option>
+                <option value="triumph">Triumph Akkord</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1 font-bold">Eigene Datei:</label>
+              <input type="file" accept="audio/*" id="fileCorrectUpload" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-slate-300 text-[11px]">
+              <span id="statusCorrectUpload" class="text-[10px] text-green-400 font-bold block mt-1"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SFX 3: Wrong -->
+        <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-3.5 space-y-2">
+          <div class="flex justify-between items-center font-bold text-red-400">
+            <span>🔴 Falsche Antwort (Rot / Buzzer)</span>
+            <div class="flex items-center space-x-2">
+              <button id="btnTestWrong" class="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 text-white rounded"><i class="fa-solid fa-play mr-1"></i> Testen</button>
+              <button id="btnStopWrong" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 rounded text-red-400 font-bold"><i class="fa-solid fa-square mr-1"></i> Stopp</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-slate-400 mb-1 font-bold">Preset:</label>
+              <select id="audioPresetWrong" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white">
+                <option value="buzzer">Fehlerton Buzzer</option>
+                <option value="sad">Sad Trombone</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1 font-bold">Eigene Datei:</label>
+              <input type="file" accept="audio/*" id="fileWrongUpload" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-slate-300 text-[11px]">
+              <span id="statusWrongUpload" class="text-[10px] text-green-400 font-bold block mt-1"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: PRIZE LEVELS -->
+      <div id="adminTabPrizes" class="admin-tab-content hidden flex-1 overflow-y-auto space-y-4 pr-1 mb-2">
+        <div class="bg-slate-800/60 p-3 rounded-xl border border-slate-700 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <span class="font-bold text-slate-300">Schnell-Presets laden:</span>
+          <div class="flex items-center space-x-2">
+            <button id="btnPresetEuro" class="bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-lg border border-slate-600 text-amber-300 font-bold">
+              € Euro Presets
+            </button>
+            <button id="btnPresetParty" class="bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-lg border border-slate-600 text-purple-300 font-bold">
+              🍹 Party & Drinks
+            </button>
+            <button id="btnPresetPoints" class="bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-lg border border-slate-600 text-blue-300 font-bold">
+              ⭐ Punkte Preset
+            </button>
+          </div>
+        </div>
+
+        <div id="adminPrizeList" class="space-y-2">
+          <!-- Dynamically rendered -->
+        </div>
+      </div>
+
+      <!-- TAB 4: AUDIENCE LIVE VOTING OVERVIEW -->
+      <div id="adminTabAudienceAdmin" class="admin-tab-content hidden flex-1 overflow-y-auto space-y-4 pr-1 mb-2 text-xs">
+        <div class="bg-slate-800/80 p-4 rounded-xl border border-slate-700 space-y-3">
+          <h3 class="font-bold text-amber-400 text-sm">Einstellungen für das Handy-QR Voting</h3>
+          <p class="text-slate-300">Falls die Show lokal (`file://` oder iFrame) läuft, trage hier die GitHub Pages Adresse deiner App ein (z. B. `https://dein-username.github.io/wwm-geburtstag`), damit Gäste den QR-Code scannen können:</p>
+          <input type="text" id="inputCustomHostUrl" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white font-mono text-xs focus:border-amber-400" placeholder="https://mein-username.github.io/wwm-party">
+          <p class="text-[10px] text-slate-400">Standardmäßig wird `window.location.href.split('?')[0]` genutzt.</p>
+        </div>
+      </div>
+
+      <!-- Admin Actions & Data Management -->
+      <div class="flex flex-wrap items-center justify-between gap-2 my-2 bg-slate-950/60 p-3 rounded-xl border border-slate-800 text-xs">
+        <span class="text-slate-400 font-semibold">Daten-Backup:</span>
+        <div class="flex items-center space-x-2">
+          <button id="btnResetDefaultQuestions" class="bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 px-3 py-1.5 rounded-lg transition">
+            <i class="fa-solid fa-rotate mr-1 text-amber-400"></i> Standardfragen laden
+          </button>
+          <button id="btnExportJSON" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg transition flex items-center space-x-1">
+            <i class="fa-solid fa-download text-amber-400"></i>
+            <span>Export (JSON)</span>
+          </button>
+          <label class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg transition cursor-pointer flex items-center space-x-1">
+            <i class="fa-solid fa-upload text-blue-400"></i>
+            <span>Import</span>
+            <input type="file" id="fileImportJSON" accept=".json" class="hidden">
+          </label>
+        </div>
+      </div>
+
+      <!-- Save Admin Changes -->
+      <div class="pt-3 border-t border-slate-800 flex justify-end space-x-3">
+        <button id="btnSaveAdmin" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-6 py-2.5 rounded-xl transition shadow-glow-gold">
+          Speichern & Zum Spiel
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ==================== MODAL 2: PUBLIKUMSJOKER ==================== -->
+  <div id="modalAudience" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-amber-400/80 rounded-2xl p-6 max-w-lg w-full shadow-glow-gold relative flex flex-col max-h-[90vh]">
+      <button id="btnCloseAudience" class="absolute top-4 right-4 text-slate-400 hover:text-white">
+        <i class="fa-solid fa-xmark text-xl"></i>
+      </button>
+
+      <div class="text-center mb-4">
+        <div class="inline-flex p-2.5 rounded-full bg-blue-900/50 border border-amber-400 text-amber-300 mb-1">
+          <i class="fa-solid fa-users text-xl"></i>
+        </div>
+        <h3 class="text-xl font-bold text-white">Publikumsjoker Abstimmung</h3>
+      </div>
+
+      <!-- Voting Sub-Tabs -->
+      <div class="flex bg-slate-800 p-1 rounded-xl mb-4 text-xs font-bold border border-slate-700">
+        <button id="tabBtnAudienceManual" class="audience-subtab flex-1 py-2 rounded-lg transition bg-amber-500 text-slate-950">
+          <i class="fa-solid fa-hand mr-1"></i> Handzeichen / Saal
+        </button>
+        <button id="tabBtnAudienceQR" class="audience-subtab flex-1 py-2 rounded-lg transition text-slate-300 hover:text-white">
+          <i class="fa-solid fa-qrcode mr-1"></i> Handy QR-Code
+        </button>
+        <button id="tabBtnAudienceSim" class="audience-subtab flex-1 py-2 rounded-lg transition text-slate-300 hover:text-white">
+          <i class="fa-solid fa-robot mr-1"></i> KI Simulation
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto pr-1">
+        <!-- MODE 1: MANUAL HAND COUNTER (Default & 100% Reliable without Internet) -->
+        <div id="audienceTabManual" class="space-y-3">
+          <p class="text-xs text-slate-300 text-center">Live-Erfassung im Saal (Tastatur: <kbd class="px-1 bg-slate-800 border border-slate-600 rounded">1-4</kbd> oder <kbd class="px-1 bg-slate-800 border border-slate-600 rounded">A-D</kbd>):</p>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="bg-slate-800 p-2.5 rounded-xl border border-slate-700 flex items-center justify-between">
+              <span class="font-bold text-amber-400 text-sm">A:</span>
+              <div class="flex items-center space-x-2">
+                <button id="btnManualDecA" class="w-7 h-7 bg-slate-700 hover:bg-slate-600 text-white rounded font-bold text-xs">-</button>
+                <span id="manualCntA" class="font-mono font-bold text-sm min-w-[20px] text-center">0</span>
+                <button id="btnManualIncA" class="w-7 h-7 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded font-bold text-xs">+</button>
+              </div>
+            </div>
+            <div class="bg-slate-800 p-2.5 rounded-xl border border-slate-700 flex items-center justify-between">
+              <span class="font-bold text-amber-400 text-sm">B:</span>
+              <div class="flex items-center space-x-2">
+                <button id="btnManualDecB" class="w-7 h-7 bg-slate-700 hover:bg-slate-600 text-white rounded font-bold text-xs">-</button>
+                <span id="manualCntB" class="font-mono font-bold text-sm min-w-[20px] text-center">0</span>
+                <button id="btnManualIncB" class="w-7 h-7 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded font-bold text-xs">+</button>
+              </div>
+            </div>
+            <div class="bg-slate-800 p-2.5 rounded-xl border border-slate-700 flex items-center justify-between">
+              <span class="font-bold text-amber-400 text-sm">C:</span>
+              <div class="flex items-center space-x-2">
+                <button id="btnManualDecC" class="w-7 h-7 bg-slate-700 hover:bg-slate-600 text-white rounded font-bold text-xs">-</button>
+                <span id="manualCntC" class="font-mono font-bold text-sm min-w-[20px] text-center">0</span>
+                <button id="btnManualIncC" class="w-7 h-7 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded font-bold text-xs">+</button>
+              </div>
+            </div>
+            <div class="bg-slate-800 p-2.5 rounded-xl border border-slate-700 flex items-center justify-between">
+              <span class="font-bold text-amber-400 text-sm">D:</span>
+              <div class="flex items-center space-x-2">
+                <button id="btnManualDecD" class="w-7 h-7 bg-slate-700 hover:bg-slate-600 text-white rounded font-bold text-xs">-</button>
+                <span id="manualCntD" class="font-mono font-bold text-sm min-w-[20px] text-center">0</span>
+                <button id="btnManualIncD" class="w-7 h-7 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded font-bold text-xs">+</button>
+              </div>
+            </div>
+          </div>
+          <button id="btnResetManualVotes" class="w-full py-1 text-[11px] text-slate-400 hover:text-red-400">Zähler zurücksetzen</button>
+        </div>
+
+        <!-- MODE 2: QR CODE & PEERJS -->
+        <div id="audienceTabQR" class="hidden space-y-3 text-center">
+          <p class="text-xs text-slate-300">Gäste scannen den QR-Code mit dem Smartphone:</p>
+          <div class="flex justify-center my-2">
+            <div id="qrcode" class="p-3 bg-white rounded-xl shadow-lg border-2 border-amber-400"></div>
+          </div>
+          <p id="votingUrlText" class="text-[11px] font-mono text-amber-300 break-all select-all"></p>
+          <div id="peerStatus" class="text-[11px] font-bold text-green-400">
+            <i class="fa-solid fa-circle-dot animate-pulse"></i> Verbindungs-Server aktiv (<span id="connectedClientsCount">0</span> Gäste online)
+          </div>
+        </div>
+
+        <!-- MODE 3: AI SIMULATION -->
+        <div id="audienceTabSim" class="hidden text-center py-4 space-y-3">
+          <p class="text-xs text-slate-300">Generiert automatisch ein plausibles Publikumsergebnis:</p>
+          <button id="btnSimulateAudience" class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-4 py-2 rounded-xl text-xs transition border border-blue-400 shadow-glow-blue">
+            <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Ergebnis berechnen
+          </button>
+        </div>
+
+        <!-- LIVE RESULT BARS -->
+        <div class="space-y-3 my-4 bg-slate-950/60 p-3.5 rounded-xl border border-slate-800">
+          <div class="text-xs font-bold text-slate-400 flex justify-between">
+            <span>ERGEBNIS (GESAMT: <span id="totalVotesCount">0</span> STIMMEN)</span>
+          </div>
+
+          <!-- Bar A -->
+          <div>
+            <div class="flex justify-between text-xs font-mono mb-1 font-bold">
+              <span class="text-amber-400">A: <span id="lblAudienceA"></span></span>
+              <span id="valAudienceA" class="text-white">0%</span>
+            </div>
+            <div class="w-full bg-slate-800 rounded-full h-3.5 overflow-hidden border border-slate-700">
+              <div id="barAudienceA" class="bg-gradient-to-r from-blue-600 to-amber-400 h-full w-0 transition-all duration-500 ease-out"></div>
+            </div>
+          </div>
+          <!-- Bar B -->
+          <div>
+            <div class="flex justify-between text-xs font-mono mb-1 font-bold">
+              <span class="text-amber-400">B: <span id="lblAudienceB"></span></span>
+              <span id="valAudienceB" class="text-white">0%</span>
+            </div>
+            <div class="w-full bg-slate-800 rounded-full h-3.5 overflow-hidden border border-slate-700">
+              <div id="barAudienceB" class="bg-gradient-to-r from-blue-600 to-amber-400 h-full w-0 transition-all duration-500 ease-out"></div>
+            </div>
+          </div>
+          <!-- Bar C -->
+          <div>
+            <div class="flex justify-between text-xs font-mono mb-1 font-bold">
+              <span class="text-amber-400">C: <span id="lblAudienceC"></span></span>
+              <span id="valAudienceC" class="text-white">0%</span>
+            </div>
+            <div class="w-full bg-slate-800 rounded-full h-3.5 overflow-hidden border border-slate-700">
+              <div id="barAudienceC" class="bg-gradient-to-r from-blue-600 to-amber-400 h-full w-0 transition-all duration-500 ease-out"></div>
+            </div>
+          </div>
+          <!-- Bar D -->
+          <div>
+            <div class="flex justify-between text-xs font-mono mb-1 font-bold">
+              <span class="text-amber-400">D: <span id="lblAudienceD"></span></span>
+              <span id="valAudienceD" class="text-white">0%</span>
+            </div>
+            <div class="w-full bg-slate-800 rounded-full h-3.5 overflow-hidden border border-slate-700">
+              <div id="barAudienceD" class="bg-gradient-to-r from-blue-600 to-amber-400 h-full w-0 transition-all duration-500 ease-out"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button id="btnFinishAudience" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-2.5 rounded-xl transition mt-2">
+        Schließen
+      </button>
+    </div>
+  </div>
+
+
+  <!-- ==================== MODAL 3: TELEFONJOKER ==================== -->
+  <div id="modalPhone" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-amber-400 rounded-2xl p-6 max-w-md w-full text-center shadow-glow-gold relative">
+      <button id="btnClosePhone" class="absolute top-4 right-4 text-slate-400 hover:text-white">
+        <i class="fa-solid fa-xmark text-xl"></i>
+      </button>
+      
+      <div class="inline-flex p-3 rounded-full bg-blue-900/50 text-amber-300 mb-2 border border-amber-400">
+        <i class="fa-solid fa-phone-volume text-2xl"></i>
+      </div>
+      <h3 class="text-xl font-bold text-white mb-1">Telefonjoker</h3>
+      <p class="text-xs text-slate-300 mb-4">30 Sekunden Countdown für das Telefonat</p>
+      
+      <div class="text-5xl font-black font-mono text-amber-400 mb-4" id="phoneTimerText">00:30</div>
+      
+      <div class="flex justify-center space-x-2 mb-4">
+        <button id="btnStartPhoneTimer" class="bg-green-600 hover:bg-green-500 text-white font-bold px-4 py-1.5 rounded-lg text-xs">
+          <i class="fa-solid fa-play mr-1"></i> Start
+        </button>
+        <button id="btnPausePhoneTimer" class="bg-amber-600 hover:bg-amber-500 text-white font-bold px-4 py-1.5 rounded-lg text-xs">
+          <i class="fa-solid fa-pause mr-1"></i> Pause
+        </button>
+        <button id="btnResetPhoneTimer" class="bg-slate-700 hover:bg-slate-600 text-white font-bold px-4 py-1.5 rounded-lg text-xs">
+          <i class="fa-solid fa-rotate-left mr-1"></i> Reset
+        </button>
+      </div>
+
+      <div class="bg-slate-800 p-3 rounded-xl border border-slate-700 text-xs text-left mb-4">
+        <span class="text-amber-300 font-bold block mb-1">Vorbereiteter Hinweis:</span>
+        <p id="phoneHintText" class="text-slate-200 italic">Kein spezieller Hinweis hinterlegt.</p>
+      </div>
+
+      <button id="btnDonePhone" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-2 rounded-xl transition">
+        Anruf Beenden
+      </button>
+    </div>
+  </div>
+
+
+  <!-- ==================== MODAL 4: LIGHTBOX ==================== -->
+  <div id="modalLightbox" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 hidden flex items-center justify-center p-4 cursor-pointer">
+    <div class="relative max-w-4xl max-h-[90vh]">
+      <img id="lightboxImage" src="" alt="Großansicht" class="max-w-full max-h-[85vh] rounded-2xl border-4 border-amber-400 shadow-2xl object-contain">
+      <span class="text-center text-xs text-slate-300 block mt-2">Klick irgendwo zum Schließen</span>
+    </div>
+  </div>
+
+
+  <!-- ==================== MODAL 5: GAME OVER / VICTORY ==================== -->
+  <div id="modalEndGame" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-amber-400 rounded-2xl p-6 max-w-lg w-full text-center shadow-glow-gold relative">
+      <div class="inline-flex p-4 rounded-full bg-amber-500 text-slate-950 mb-3 shadow-glow-gold">
+        <i class="fa-solid fa-trophy text-3xl"></i>
+      </div>
+      <h2 id="endGameTitle" class="text-2xl font-black text-amber-400 mb-2">HERZLICHEN GLÜCKWUNSCH!</h2>
+      <p id="endGameMessage" class="text-sm text-slate-200 mb-4">Du hast das Spiel beendet.</p>
+      <div class="text-3xl font-black text-amber-300 font-mono bg-slate-800/80 py-3 rounded-xl border border-amber-400/50 mb-6" id="endGamePrize">
+        0 €
+      </div>
+      <button id="btnRestartFromEnd" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3 rounded-xl transition shadow-glow-gold">
+        Neues Spiel starten
+      </button>
+    </div>
+  </div>
+
+
+  <!-- ==================== MODAL 6: CUSTOM TOAST NOTIFICATION ==================== -->
+  <div id="toastNotification" class="fixed bottom-6 right-6 z-50 hidden bg-slate-900 border border-amber-400/80 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center space-x-3 transition-all">
+    <i class="fa-solid fa-circle-info text-amber-400 text-lg" id="toastIcon"></i>
+    <span id="toastMessage" class="text-xs font-semibold">Nachricht</span>
+  </div>
+
+
+  <!-- ==================== MODAL 7: CONFIRM DIALOG ==================== -->
+  <div id="modalConfirm" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-amber-400 rounded-2xl p-6 max-w-sm w-full text-center shadow-glow-gold space-y-4">
+      <h3 class="text-lg font-bold text-white" id="confirmTitle">Bestätigung erforderlich</h3>
+      <p class="text-xs text-slate-300" id="confirmMessage">Bist du sicher?</p>
+      <div class="flex space-x-3">
+        <button id="btnConfirmNo" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-2 rounded-xl text-xs">Abbrechen</button>
+        <button id="btnConfirmYes" class="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-2 rounded-xl text-xs shadow-glow-gold">Ja, Ausführen</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==================== SMARTPHONE VOTER OVERLAY ==================== -->
+  <div id="mobileVoterContainer" class="fixed inset-0 bg-slate-950 z-50 hidden flex flex-col justify-between p-6 text-center select-none">
+    <div class="space-y-2">
+      <div class="inline-flex p-3 rounded-full bg-amber-500 text-slate-950 font-extrabold text-2xl mb-1">
+        <i class="fa-solid fa-check"></i>
+      </div>
+      <h2 class="text-2xl font-black text-amber-400">PUBLIKUMSJOKER</h2>
+      <p class="text-xs text-slate-300">Deine Stimme für das Geburtstagskind:</p>
+    </div>
+
+    <div class="grid grid-cols-2 gap-4 my-auto">
+      <button onclick="sendMobileVote('A')" class="w-full py-8 bg-blue-900 border-2 border-amber-400 hover:bg-amber-500 hover:text-slate-950 rounded-2xl font-black text-3xl text-amber-300 shadow-glow-gold active:scale-95 transition">A</button>
+      <button onclick="sendMobileVote('B')" class="w-full py-8 bg-blue-900 border-2 border-amber-400 hover:bg-amber-500 hover:text-slate-950 rounded-2xl font-black text-3xl text-amber-300 shadow-glow-gold active:scale-95 transition">B</button>
+      <button onclick="sendMobileVote('C')" class="w-full py-8 bg-blue-900 border-2 border-amber-400 hover:bg-amber-500 hover:text-slate-950 rounded-2xl font-black text-3xl text-amber-300 shadow-glow-gold active:scale-95 transition">C</button>
+      <button onclick="sendMobileVote('D')" class="w-full py-8 bg-blue-900 border-2 border-amber-400 hover:bg-amber-500 hover:text-slate-950 rounded-2xl font-black text-3xl text-amber-300 shadow-glow-gold active:scale-95 transition">D</button>
+    </div>
+
+    <div id="voterFeedback" class="bg-slate-900 border border-slate-800 rounded-xl p-4 text-xs font-bold text-slate-300">
+      Wähle deine Antwort oben aus.
+    </div>
+  </div>
+
+
+  <!-- ==================== JAVASCRIPT ENGINE ==================== -->
+  <script>
+    /* --------------------------------------------------------------------------
+       1. INDEXED DB HELPER FOR AUDIO FILES (Unlimited Storage)
+       -------------------------------------------------------------------------- */
+    class WWMAudioDB {
+      constructor() {
+        this.dbName = 'wwm_audio_db';
+        this.dbVersion = 1;
+        this.db = null;
+      }
+
+      async init() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(this.dbName, this.dbVersion);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains('audio_files')) {
+              db.createObjectStore('audio_files');
+            }
+          };
+          req.onsuccess = (e) => {
+            this.db = e.target.result;
+            resolve(this.db);
+          };
+          req.onerror = (e) => reject(e);
+        });
+      }
+
+      async saveAudio(key, fileBlob) {
+        if (!this.db) await this.init();
+        return new Promise((resolve, reject) => {
+          const tx = this.db.transaction('audio_files', 'readwrite');
+          const store = tx.objectStore('audio_files');
+          const req = store.put(fileBlob, key);
+          req.onsuccess = () => resolve(true);
+          req.onerror = (e) => reject(e);
+        });
+      }
+
+      async getAudio(key) {
+        if (!this.db) await this.init();
+        return new Promise((resolve, reject) => {
+          const tx = this.db.transaction('audio_files', 'readonly');
+          const store = tx.objectStore('audio_files');
+          const req = store.get(key);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = (e) => reject(e);
+        });
+      }
+    }
+
+    const audioDB = new WWMAudioDB();
+
+
+    /* --------------------------------------------------------------------------
+       2. DEFAULT DATA PRESETS
+       -------------------------------------------------------------------------- */
+    const DEFAULT_QUESTIONS = [
+      { text: "In welchem Jahr wurde unsere liebe Schwester geboren?", a: "1988", b: "1992", c: "1995", d: "2000", correct: "B", hint: "Denke an das Jahr von Barbies 30. Jubiläum!" },
+      { text: "Was ist das absolute Lieblingsgericht des Geburtstagskinds?", a: "Sushi", b: "Pizza Margherita", c: "Lasagne", d: "Döner Kebab", correct: "C", hint: "Geht immer, besonders frisch aus dem Ofen!" },
+      { text: "Welchen Spitznamen trug sie in der Kindheit?", a: "Sonnenschein", b: "Wirbelwind", c: "Kleiner Dachs", d: "Krümel", correct: "D", hint: "Wegen den Kekskrümeln in der Schultüte!" },
+      { text: "Was darf auf gar keinen Fall bei einer echten Party fehlen?", a: "Gute Musik", b: "Konfetti", c: "Torte", d: "Alle drei zusammen!", correct: "D", hint: "Eindeutig die Kombination aus allem!" },
+      { text: "Welches war das allererste Auto unseres Jubilars?", a: "VW Golf 3", b: "Opel Corsa B", c: "Ford Fiesta", d: "Fiat Punto", correct: "B", hint: "Der rote Flitzer mit den Klappergeräuschen!" },
+      { text: "Wie lautet das heimliche Hobby, von dem kaum jemand weiß?", a: "Stricken", b: "Pflanzen gießen", c: "Karaoke unter der Dusche", d: "Modelleisenbahn", correct: "C", hint: "Man hört es manchmal durch die Badezimmertür!" },
+      { text: "Wohin ging die unvergesslichste Reise unseres Geburtstagskinds?", a: "Italien", b: "Spanien", c: "Mallorca", d: "Thailand", correct: "A", hint: "Pasta, Pizza und Sonnenschein!" },
+      { text: "Welches Sternzeichen hat unsere Schwester?", a: "Löwe", b: "Skorpion", c: "Zwillinge", d: "Steinbock", correct: "A", hint: "Stark, mutig und mit großer Mähne!" },
+      { text: "Was trinkt sie am allerliebsten zum Anstoßen?", a: "Sekt", b: "Aperol Spritz", c: "Bier", d: "Gin Tonic", correct: "B", hint: "Leuchtend orange im großen Glas!" },
+      { text: "Welches Talent zeichnet sie besonders aus?", a: "Immer pünktlich sein", b: "Beste Laune verbreiten", c: "Kuchen backen", d: "Tanzen bis zum Morgen", correct: "B", hint: "Bringt alle sofort zum Lachen!" },
+      { text: "Welche Farbe hat die Lieblingsjacke des Geburtstagskinds?", a: "Schwarz", b: "Blau", c: "Grün", d: "Rot", correct: "A", hint: "Passt einfach zu jedem Outfit!" },
+      { text: "Was war das lustigste Missgeschick im letzten Jahr?", a: "Schlüssel vergessen", b: "Kuchen angebrannt", c: "Falscher Zug eingestiegen", d: "Kaffee über Hemd gekippt", correct: "A", hint: "Der Gärtner musste zur Hilfe kommen!" },
+      { text: "Wie viele Tassen Kaffee werden morgens benötigt?", a: "0 - Tee reicht", b: "1 Tasse", c: "2 Tassen", d: "Eine ganze Kanne!", correct: "C", hint: "Nach der zweiten Tasse beginnt der Tag erst." },
+      { text: "Was ist der größte Wunsch für das neue Lebensjahr?", a: "Weltreise", b: "Gesundheit & Glück", c: "Lottogewinn", d: "Eigenes Haus", correct: "B", hint: "Das Wichtigste von allem!" },
+      { text: "Wer ist heute die wichtigste Hauptperson im Raum?", a: "Der Moderator", b: "Das Geburtstagskind!", c: "Der DJ", d: "Der Kellner", correct: "B", hint: "Ganz klar die Person im Scheinwerferlicht!" }
+    ];
+
+    const DEFAULT_MONEY_LEVELS = [
+      { level: 1, amount: "50 €", safety: false },
+      { level: 2, amount: "100 €", safety: false },
+      { level: 3, amount: "200 €", safety: false },
+      { level: 4, amount: "300 €", safety: false },
+      { level: 5, amount: "500 €", safety: true },
+      { level: 6, amount: "1.000 €", safety: false },
+      { level: 7, amount: "2.000 €", safety: false },
+      { level: 8, amount: "4.000 €", safety: false },
+      { level: 9, amount: "8.000 €", safety: false },
+      { level: 10, amount: "16.000 €", safety: true },
+      { level: 11, amount: "32.000 €", safety: false },
+      { level: 12, amount: "64.000 €", safety: false },
+      { level: 13, amount: "125.000 €", safety: false },
+      { level: 14, amount: "500.000 €", safety: false },
+      { level: 15, amount: "1.000.000 €", safety: false }
+    ];
+
+    const PARTY_PRESET = [
+      { level: 1, amount: "1x Shot", safety: false },
+      { level: 2, amount: "2x Shots", safety: false },
+      { level: 3, amount: "1x Bier / Sekt", safety: false },
+      { level: 4, amount: "1x Snack-Teller", safety: false },
+      { level: 5, amount: "🍹 1x Cocktail", safety: true },
+      { level: 6, amount: "2x Cocktails", safety: false },
+      { level: 7, amount: "1x Nachspeise", safety: false },
+      { level: 8, amount: "1x Umarmung von allen", safety: false },
+      { level: 9, amount: "1x Wunschsong beim DJ", safety: false },
+      { level: 10, amount: "🍾 1x Flasche Sekt", safety: true },
+      { level: 11, amount: "1x Ehrentanz", safety: false },
+      { level: 12, amount: "1x Frühstück ans Bett", safety: false },
+      { level: 13, amount: "1x Einladung zum Essen", safety: false },
+      { level: 14, amount: "1x Wellness-Gutschein", safety: false },
+      { level: 15, amount: "👑 PARTY-KÖNIG/IN!", safety: false }
+    ];
+
+    const POINTS_PRESET = Array.from({length: 15}, (_, i) => ({
+      level: i + 1,
+      amount: `${(i + 1) * 100} Punkte`,
+      safety: i === 4 || i === 9
+    }));
+
+
+    /* --------------------------------------------------------------------------
+       3. AUDIO SYNTHESIZER & TEST CONTROLLER (No Endless Loops)
+       -------------------------------------------------------------------------- */
+    class AudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+        this.bgmOsc = null;
+        this.bgmGain = null;
+        this.isMuted = false;
+        this.bgmPlaying = false;
+        this.volume = 0.7;
+        this.previewTimeout = null;
+
+        this.presets = {
+          bgm1: 'classic',
+          bgm2: 'heartbeat',
+          bgm3: 'dramatic',
+          lockIn: 'classic',
+          correct: 'fanfare',
+          wrong: 'buzzer'
+        };
+
+        this.audioElements = {
+          bgm1: null, bgm2: null, bgm3: null,
+          lockIn: null, correct: null, wrong: null
+        };
+
+        this.customFilenames = {
+          bgm1: '', bgm2: '', bgm3: '',
+          lockIn: '', correct: '', wrong: ''
+        };
+      }
+
+      initCtx() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.value = this.volume;
+          this.masterGain.connect(this.ctx.destination);
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      setVolume(val) {
+        this.volume = val;
+        if (this.masterGain) {
+          this.masterGain.gain.value = this.isMuted ? 0 : this.volume;
+        }
+        Object.values(this.audioElements).forEach(el => {
+          if (el) el.volume = this.volume;
+        });
+      }
+
+      toggleMute() {
+        this.isMuted = !this.isMuted;
+        if (this.masterGain) {
+          this.masterGain.gain.value = this.isMuted ? 0 : this.volume;
+        }
+        Object.values(this.audioElements).forEach(el => {
+          if (el) el.muted = this.isMuted;
+        });
+        return this.isMuted;
+      }
+
+      async loadCustomAudioFromDB() {
+        const keys = ['bgm1', 'bgm2', 'bgm3', 'lockIn', 'correct', 'wrong'];
+        for (const k of keys) {
+          try {
+            const blob = await audioDB.getAudio(k);
+            if (blob) {
+              const url = URL.createObjectURL(blob);
+              this.audioElements[k] = new Audio(url);
+              this.audioElements[k].volume = this.volume;
+              this.audioElements[k].loop = false; // Never default to loop for tests!
+              this.customFilenames[k] = blob.name || 'Eigene Datei.mp3';
+
+              this.updateDropdownWithCustomFile(k, this.customFilenames[k]);
+            }
+          } catch(e){}
+        }
+      }
+
+      updateDropdownWithCustomFile(slotKey, filename) {
+        const selectId = `audioPreset${slotKey.charAt(0).toUpperCase() + slotKey.slice(1)}`;
+        const selectEl = document.getElementById(selectId);
+        if (!selectEl) return;
+
+        let customOpt = selectEl.querySelector('option[value="custom"]');
+        if (!customOpt) {
+          customOpt = document.createElement('option');
+          customOpt.value = 'custom';
+          selectEl.appendChild(customOpt);
+        }
+        customOpt.innerText = `📁 Eigene Datei: ${filename}`;
+        selectEl.value = 'custom';
+        this.presets[slotKey] = 'custom';
+
+        const statusEl = document.getElementById(`status${slotKey.charAt(0).toUpperCase() + slotKey.slice(1)}Upload`);
+        if (statusEl) statusEl.innerText = `Gespeichert: ${filename}`;
+      }
+
+      startBGM(levelIdx = 0) {
+        this.initCtx();
+        this.stopBGM();
+        this.bgmPlaying = true;
+
+        let zone = 1;
+        if (levelIdx >= 5 && levelIdx < 10) zone = 2;
+        if (levelIdx >= 10) zone = 3;
+
+        const presetKey = this.presets[`bgm${zone}`];
+        if (presetKey === 'mute') return;
+
+        if (presetKey === 'custom' && this.audioElements[`bgm${zone}`]) {
+          const customAudio = this.audioElements[`bgm${zone}`];
+          customAudio.loop = true; // In-game BGM loops
+          customAudio.currentTime = 0;
+          customAudio.play().catch(()=>{});
+          return;
+        }
+
+        const now = this.ctx.currentTime;
+        this.bgmOsc = this.ctx.createOscillator();
+        this.bgmGain = this.ctx.createGain();
+
+        if (presetKey === 'dramatic') {
+          this.bgmOsc.type = 'sawtooth';
+          this.bgmOsc.frequency.setValueAtTime(140 + (levelIdx * 8), now);
+        } else if (presetKey === 'heartbeat') {
+          this.bgmOsc.type = 'sine';
+          this.bgmOsc.frequency.setValueAtTime(70 + (levelIdx * 4), now);
+        } else {
+          this.bgmOsc.type = 'triangle';
+          this.bgmOsc.frequency.setValueAtTime(110 + (levelIdx * 6), now);
+        }
+
+        this.bgmGain.gain.setValueAtTime(0.08, now);
+        this.bgmOsc.connect(this.bgmGain);
+        this.bgmGain.connect(this.masterGain);
+        this.bgmOsc.start();
+      }
+
+      stopBGM() {
+        if (this.previewTimeout) clearTimeout(this.previewTimeout);
+        ['bgm1', 'bgm2', 'bgm3'].forEach(k => {
+          if (this.audioElements[k]) {
+            this.audioElements[k].pause();
+            this.audioElements[k].currentTime = 0;
+          }
+        });
+
+        if (this.bgmOsc) {
+          try { this.bgmOsc.stop(); this.bgmOsc.disconnect(); } catch(e){}
+          this.bgmOsc = null;
+        }
+        this.bgmPlaying = false;
+      }
+
+      // Test Player (Plays BGM for 8 Seconds max preview, SFX 1x without loop)
+      testSound(slotKey) {
+        this.initCtx();
+        this.stopBGM();
+
+        const isBgm = slotKey.startsWith('bgm');
+        const presetKey = this.presets[slotKey];
+
+        if (presetKey === 'custom' && this.audioElements[slotKey]) {
+          const el = this.audioElements[slotKey];
+          el.loop = false;
+          el.currentTime = 0;
+          el.play().catch(()=>{});
+
+          if (isBgm) {
+            // Auto stop BGM test after 8 seconds
+            this.previewTimeout = setTimeout(() => {
+              el.pause();
+              el.currentTime = 0;
+            }, 8000);
+          }
+          return;
+        }
+
+        if (slotKey === 'lockIn') this.playLockInSFX();
+        else if (slotKey === 'correct') this.playCorrectSFX();
+        else if (slotKey === 'wrong') this.playWrongSFX();
+        else {
+          // BGM Synth Test (8 Secs)
+          this.startBGM(slotKey === 'bgm1' ? 0 : slotKey === 'bgm2' ? 6 : 12);
+          this.previewTimeout = setTimeout(() => this.stopBGM(), 8000);
+        }
+      }
+
+      playLockInSFX() {
+        this.initCtx();
+        if (this.presets.lockIn === 'custom' && this.audioElements.lockIn) {
+          this.audioElements.lockIn.loop = false;
+          this.audioElements.lockIn.currentTime = 0;
+          this.audioElements.lockIn.play().catch(()=>{});
+          return;
+        }
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.3);
+        g.gain.setValueAtTime(0.2, now);
+        g.gain.linearRampToValueAtTime(0.01, now + 0.3);
+        osc.connect(g);
+        g.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.3);
+      }
+
+      playCorrectSFX() {
+        this.initCtx();
+        this.stopBGM();
+        if (this.presets.correct === 'custom' && this.audioElements.correct) {
+          this.audioElements.correct.loop = false;
+          this.audioElements.correct.currentTime = 0;
+          this.audioElements.correct.play().catch(()=>{});
+          return;
+        }
+
+        const now = this.ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.1);
+          g.gain.setValueAtTime(0.25, now + idx * 0.1);
+          g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.5);
+          osc.connect(g);
+          g.connect(this.masterGain);
+          osc.start(now + idx * 0.1);
+          osc.stop(now + idx * 0.1 + 0.5);
+        });
+      }
+
+      playWrongSFX() {
+        this.initCtx();
+        this.stopBGM();
+        if (this.presets.wrong === 'custom' && this.audioElements.wrong) {
+          this.audioElements.wrong.loop = false;
+          this.audioElements.wrong.currentTime = 0;
+          this.audioElements.wrong.play().catch(()=>{});
+          return;
+        }
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(180, now);
+        osc.frequency.linearRampToValueAtTime(90, now + 0.6);
+        g.gain.setValueAtTime(0.3, now);
+        g.gain.linearRampToValueAtTime(0.01, now + 0.6);
+        osc.connect(g);
+        g.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.6);
+      }
+    }
+
+    const audio = new AudioEngine();
+
+
+    /* --------------------------------------------------------------------------
+       4. GLOBAL APP STATE & MANAGEMENT
+       -------------------------------------------------------------------------- */
+    let state = {
+      questions: [],
+      moneyLevels: [],
+      birthdayName: "Das Geburtstagskind",
+      gameVariant: "classic",
+      customHostUrl: "",
+      currentLevelIdx: 0,
+      selectedAnswer: null,
+      isLocked: false,
+      isRevealed: false,
+      eliminatedAnswers: [],
+      usedJokers: { fiftyFifty: false, audience: false, phone: false, guest: false },
+      phoneTimerInterval: null,
+      phoneTimeLeft: 30,
+      manualVotes: { A: 0, B: 0, C: 0, D: 0 },
+      peer: null,
+      peerConnections: []
+    };
+
+    async function initApp() {
+      // Check for Smartphone Voter URL parameter (?vote=ROOM_ID)
+      const urlParams = new URLSearchParams(window.location.search);
+      const voteRoomId = urlParams.get('vote');
+      if (voteRoomId) {
+        initSmartphoneVoterView(voteRoomId);
+        return;
+      }
+
+      loadStateFromStorage();
+      await audio.loadCustomAudioFromDB();
+      renderPyramid();
+      loadQuestion(state.currentLevelIdx);
+      updateJokerUI();
+      updateHeader();
+
+      document.addEventListener('click', () => audio.initCtx(), { once: true });
+    }
+
+    function loadStateFromStorage() {
+      const savedQuestions = localStorage.getItem('wwm_questions');
+      state.questions = savedQuestions ? JSON.parse(savedQuestions) : JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+
+      const savedMoney = localStorage.getItem('wwm_money_levels');
+      state.moneyLevels = savedMoney ? JSON.parse(savedMoney) : JSON.parse(JSON.stringify(DEFAULT_MONEY_LEVELS));
+
+      state.birthdayName = localStorage.getItem('wwm_birthday_name') || "Das Geburtstagskind";
+      state.gameVariant = localStorage.getItem('wwm_variant') || "classic";
+      state.customHostUrl = localStorage.getItem('wwm_custom_host') || "";
+    }
+
+    function saveStateToStorage() {
+      localStorage.setItem('wwm_questions', JSON.stringify(state.questions));
+      localStorage.setItem('wwm_money_levels', JSON.stringify(state.moneyLevels));
+      localStorage.setItem('wwm_birthday_name', state.birthdayName);
+      localStorage.setItem('wwm_variant', state.gameVariant);
+      localStorage.setItem('wwm_custom_host', state.customHostUrl);
+    }
+
+    function updateHeader() {
+      document.getElementById('headerBirthdayName').innerText = `Geburtstags-Show für ${state.birthdayName}`;
+      const badge = document.getElementById('riskModeBadge');
+      if (state.gameVariant === 'risk') {
+        badge.innerText = 'Risiko-Modus (4 Joker)';
+        badge.className = 'text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full bg-purple-950 text-purple-300 border border-purple-800';
+        document.getElementById('jokerGuest').classList.remove('hidden');
+        document.getElementById('jokerGuest').classList.add('flex');
+      } else {
+        badge.innerText = 'Klassisch (3 Joker)';
+        badge.className = 'text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700';
+        document.getElementById('jokerGuest').classList.add('hidden');
+        document.getElementById('jokerGuest').classList.remove('flex');
+      }
+    }
+
+
+    /* --------------------------------------------------------------------------
+       5. UI RENDERING & QUIZ LOGIC
+       -------------------------------------------------------------------------- */
+    function renderPyramid() {
+      const container = document.getElementById('pyramidContainer');
+      container.innerHTML = '';
+
+      for (let i = state.moneyLevels.length - 1; i >= 0; i--) {
+        const lvl = state.moneyLevels[i];
+        const isCurrent = (i === state.currentLevelIdx);
+        const isPassed = (i < state.currentLevelIdx);
+        const isSafety = lvl.safety && !(state.gameVariant === 'risk' && i === 9);
+
+        const row = document.createElement('div');
+        row.className = `flex items-center justify-between px-3 py-1 rounded-lg transition-all ${
+          isCurrent 
+            ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-black shadow-glow-gold scale-105' 
+            : isPassed 
+              ? 'text-amber-400/50' 
+              : isSafety 
+                ? 'text-white bg-slate-800/90 border border-slate-700 font-extrabold' 
+                : 'text-amber-500/80'
+        }`;
+
+        row.innerHTML = `
+          <span class="w-6 text-left font-mono">${lvl.level}</span>
+          <span class="text-right tracking-wider">${lvl.amount}</span>
+        `;
+        container.appendChild(row);
+      }
+
+      document.getElementById('pyramidStatusText').innerText = `Frage ${state.currentLevelIdx + 1} / ${state.moneyLevels.length}`;
+      document.getElementById('currentPrizeBadge').innerText = state.moneyLevels[state.currentLevelIdx] ? state.moneyLevels[state.currentLevelIdx].amount : '';
+    }
+
+    function loadQuestion(idx) {
+      if (idx >= state.questions.length) {
+        triggerVictory();
+        return;
+      }
+
+      state.selectedAnswer = null;
+      state.isLocked = false;
+      state.isRevealed = false;
+      state.eliminatedAnswers = [];
+
+      const q = state.questions[idx];
+      document.getElementById('questionText').innerText = q.text;
+
+      // Handle Image
+      const imgContainer = document.getElementById('questionImageContainer');
+      const imgEl = document.getElementById('questionImage');
+      if (q.image && q.image.trim() !== '') {
+        imgEl.src = q.image;
+        imgContainer.classList.remove('hidden');
+      } else {
+        imgContainer.classList.add('hidden');
+      }
+      
+      const keys = ['A', 'B', 'C', 'D'];
+      keys.forEach(k => {
+        const btn = document.getElementById(`btnAnswer${k}`);
+        const textSpan = document.getElementById(`textAnswer${k}`);
+        textSpan.innerText = q[k.toLowerCase()];
+        btn.className = 'answer-btn wwm-box w-full p-4 text-left flex items-center space-x-3 group text-sm sm:text-base';
+      });
+
+      document.getElementById('btnReveal').disabled = true;
+      document.getElementById('btnNext').disabled = true;
+
+      renderPyramid();
+      if (audio.bgmPlaying) {
+        audio.startBGM(idx);
+      }
+    }
+
+    function selectAnswer(letter) {
+      if (state.isRevealed) return;
+      if (state.eliminatedAnswers.includes(letter)) return;
+
+      const keys = ['A', 'B', 'C', 'D'];
+      if (state.selectedAnswer === letter && !state.isLocked) {
+        lockInAnswer();
+        return;
+      }
+
+      state.selectedAnswer = letter;
+      keys.forEach(k => {
+        const btn = document.getElementById(`btnAnswer${k}`);
+        if (state.eliminatedAnswers.includes(k)) return;
+        if (k === letter) {
+          btn.classList.add('locked');
+        } else {
+          btn.classList.remove('locked');
+        }
+      });
+      document.getElementById('btnReveal').disabled = false;
+    }
+
+    function lockInAnswer() {
+      if (!state.selectedAnswer || state.isLocked) return;
+      state.isLocked = true;
+      audio.playLockInSFX();
+      document.getElementById(`btnAnswer${state.selectedAnswer}`).classList.add('locked');
+    }
+
+    function revealAnswer() {
+      if (state.isRevealed) return;
+      if (!state.isLocked) lockInAnswer();
+
+      state.isRevealed = true;
+      const q = state.questions[state.currentLevelIdx];
+      const correctLetter = q.correct.toUpperCase();
+      const isCorrect = (state.selectedAnswer === correctLetter);
+
+      const keys = ['A', 'B', 'C', 'D'];
+      keys.forEach(k => {
+        const btn = document.getElementById(`btnAnswer${k}`);
+        btn.classList.remove('locked');
+        if (k === correctLetter) {
+          btn.classList.add('correct');
+        } else if (k === state.selectedAnswer && !isCorrect) {
+          btn.classList.add('wrong');
+        }
+      });
+
+      if (isCorrect) {
+        audio.playCorrectSFX();
+        document.getElementById('btnNext').disabled = false;
+        document.getElementById('btnReveal').disabled = true;
+      } else {
+        audio.playWrongSFX();
+        document.getElementById('btnNext').disabled = true;
+        document.getElementById('btnReveal').disabled = true;
+        setTimeout(() => triggerGameOver(false), 1600);
+      }
+    }
+
+
+    /* --------------------------------------------------------------------------
+       6. JOKERS ENGINE
+       -------------------------------------------------------------------------- */
+    function useJoker5050() {
+      if (state.usedJokers.fiftyFifty || state.isRevealed) return;
+      const q = state.questions[state.currentLevelIdx];
+      const correct = q.correct.toUpperCase();
+      const wrongs = ['A','B','C','D'].filter(k => k !== correct);
+      
+      wrongs.sort(() => Math.random() - 0.5);
+      state.eliminatedAnswers = wrongs.slice(0, 2);
+
+      state.eliminatedAnswers.forEach(k => {
+        const btn = document.getElementById(`btnAnswer${k}`);
+        btn.classList.add('disabled');
+      });
+
+      state.usedJokers.fiftyFifty = true;
+      updateJokerUI();
+    }
+
+    function useJokerAudience() {
+      if (state.usedJokers.audience || state.isRevealed) return;
+      state.usedJokers.audience = true;
+      updateJokerUI();
+      openModal('modalAudience');
+    }
+
+    function useJokerPhone() {
+      if (state.usedJokers.phone || state.isRevealed) return;
+      state.usedJokers.phone = true;
+      updateJokerUI();
+      const q = state.questions[state.currentLevelIdx];
+      document.getElementById('phoneHintText').innerText = q.hint && q.hint.trim() !== '' ? q.hint : "Kein Hinweis hinterlegt.";
+      resetPhoneTimer();
+      openModal('modalPhone');
+    }
+
+    function useJokerGuest() {
+      if (state.usedJokers.guest || state.isRevealed) return;
+      state.usedJokers.guest = true;
+      updateJokerUI();
+      showToast("Zusatzjoker aktiviert! Ein Gast im Publikum darf aufstehen und beraten.");
+    }
+
+    function updateJokerUI() {
+      document.getElementById('joker5050').classList.toggle('opacity-30', state.usedJokers.fiftyFifty);
+      document.getElementById('joker5050').classList.toggle('pointer-events-none', state.usedJokers.fiftyFifty);
+
+      document.getElementById('jokerAudience').classList.toggle('opacity-30', state.usedJokers.audience);
+      document.getElementById('jokerAudience').classList.toggle('pointer-events-none', state.usedJokers.audience);
+
+      document.getElementById('jokerPhone').classList.toggle('opacity-30', state.usedJokers.phone);
+      document.getElementById('jokerPhone').classList.toggle('pointer-events-none', state.usedJokers.phone);
+
+      document.getElementById('jokerGuest').classList.toggle('opacity-30', state.usedJokers.guest);
+      document.getElementById('jokerGuest').classList.toggle('pointer-events-none', state.usedJokers.guest);
+    }
+
+    // Phone Timer Logic
+    function startPhoneTimer() {
+      clearInterval(state.phoneTimerInterval);
+      state.phoneTimerInterval = setInterval(() => {
+        if (state.phoneTimeLeft > 0) {
+          state.phoneTimeLeft--;
+          document.getElementById('phoneTimerText').innerText = `00:${state.phoneTimeLeft < 10 ? '0' : ''}${state.phoneTimeLeft}`;
+        } else {
+          clearInterval(state.phoneTimerInterval);
+        }
+      }, 1000);
+    }
+
+    function pausePhoneTimer() {
+      clearInterval(state.phoneTimerInterval);
+    }
+
+    function resetPhoneTimer() {
+      clearInterval(state.phoneTimerInterval);
+      state.phoneTimeLeft = 30;
+      document.getElementById('phoneTimerText').innerText = "00:30";
+    }
+
+
+    /* --------------------------------------------------------------------------
+       7. LIVE AUDIENCE VOTING (Saal Handzeichen, Smartphone PeerJS & KI)
+       -------------------------------------------------------------------------- */
+    function switchAudienceTab(tab) {
+      document.querySelectorAll('.audience-subtab').forEach(b => {
+        b.className = 'audience-subtab flex-1 py-2 rounded-lg transition text-slate-300 hover:text-white font-bold';
+      });
+      ['Manual', 'QR', 'Sim'].forEach(t => document.getElementById(`audienceTab${t}`).classList.add('hidden'));
+
+      if (tab === 'qr') {
+        document.getElementById('tabBtnAudienceQR').className = 'audience-subtab flex-1 py-2 rounded-lg transition bg-amber-500 text-slate-950 font-bold';
+        document.getElementById('audienceTabQR').classList.remove('hidden');
+        if (!state.peer) initPeerJSHost();
+      } else if (tab === 'manual') {
+        document.getElementById('tabBtnAudienceManual').className = 'audience-subtab flex-1 py-2 rounded-lg transition bg-amber-500 text-slate-950 font-bold';
+        document.getElementById('audienceTabManual').classList.remove('hidden');
+      } else {
+        document.getElementById('tabBtnAudienceSim').className = 'audience-subtab flex-1 py-2 rounded-lg transition bg-amber-500 text-slate-950 font-bold';
+        document.getElementById('audienceTabSim').classList.remove('hidden');
+      }
+    }
+
+    function initPeerJSHost() {
+      if (typeof Peer === 'undefined') {
+        document.getElementById('peerStatus').innerText = "PeerJS nicht erreichbar (Lokal-Modus)";
+        return;
+      }
+
+      state.peer = new Peer();
+      state.peer.on('open', (id) => {
+        let baseUrl = state.customHostUrl && state.customHostUrl.trim() !== '' 
+          ? state.customHostUrl.trim() 
+          : window.location.href.split('?')[0];
+
+        const voteUrl = `${baseUrl}?vote=${id}`;
+        document.getElementById('votingUrlText').innerText = voteUrl;
+
+        // Render QR Code
+        const qrContainer = document.getElementById('qrcode');
+        qrContainer.innerHTML = '';
+        if (typeof QRCode !== 'undefined') {
+          new QRCode(qrContainer, { text: voteUrl, width: 140, height: 140 });
+        } else {
+          qrContainer.innerText = "QR-Code Generierung aktiv.";
+        }
+      });
+
+      state.peer.on('connection', (conn) => {
+        state.peerConnections.push(conn);
+        document.getElementById('connectedClientsCount').innerText = state.peerConnections.length;
+
+        conn.on('data', (data) => {
+          if (data && data.type === 'vote' && ['A', 'B', 'C', 'D'].includes(data.choice)) {
+            state.manualVotes[data.choice]++;
+            updateAudienceBarsFromManual();
+          }
+        });
+      });
+    }
+
+    function changeManualVote(letter, delta) {
+      state.manualVotes[letter] = Math.max(0, state.manualVotes[letter] + delta);
+      document.getElementById(`manualCnt${letter}`).innerText = state.manualVotes[letter];
+      updateAudienceBarsFromManual();
+    }
+
+    function resetManualVotes() {
+      state.manualVotes = { A: 0, B: 0, C: 0, D: 0 };
+      ['A','B','C','D'].forEach(k => document.getElementById(`manualCnt${k}`).innerText = 0);
+      updateAudienceBarsFromManual();
+    }
+
+    function updateAudienceBarsFromManual() {
+      const q = state.questions[state.currentLevelIdx];
+      const keys = ['A', 'B', 'C', 'D'];
+      const total = state.manualVotes.A + state.manualVotes.B + state.manualVotes.C + state.manualVotes.D;
+
+      document.getElementById('totalVotesCount').innerText = total;
+
+      keys.forEach(k => {
+        document.getElementById(`lblAudience${k}`).innerText = q[k.toLowerCase()];
+        const pct = total > 0 ? Math.round((state.manualVotes[k] / total) * 100) : 0;
+        document.getElementById(`valAudience${k}`).innerText = pct + '%';
+        document.getElementById(`barAudience${k}`).style.width = pct + '%';
+      });
+    }
+
+    function generateSimulatedAudience() {
+      const q = state.questions[state.currentLevelIdx];
+      const correct = q.correct.toUpperCase();
+      let correctPct = Math.floor(Math.random() * 30) + 55;
+      let remaining = 100 - correctPct;
+      let pcts = {};
+      const keys = ['A', 'B', 'C', 'D'];
+
+      const activeWrong = keys.filter(k => k !== correct && !state.eliminatedAnswers.includes(k));
+      activeWrong.forEach((k, idx) => {
+        if (idx === activeWrong.length - 1) {
+          pcts[k] = remaining;
+        } else {
+          const val = Math.floor(Math.random() * remaining);
+          pcts[k] = val;
+          remaining -= val;
+        }
+      });
+      pcts[correct] = correctPct;
+
+      state.manualVotes = { A: pcts.A || 0, B: pcts.B || 0, C: pcts.C || 0, D: pcts.D || 0 };
+      updateAudienceBarsFromManual();
+    }
+
+
+    /* --------------------------------------------------------------------------
+       8. SMARTPHONE VOTER CLIENT VIEW
+       -------------------------------------------------------------------------- */
+    function initSmartphoneVoterView(roomId) {
+      document.querySelector('main').classList.add('hidden');
+      document.querySelector('header').classList.add('hidden');
+      document.querySelector('footer').classList.add('hidden');
+      const container = document.getElementById('mobileVoterContainer');
+      container.classList.remove('hidden');
+
+      if (typeof Peer === 'undefined') {
+        document.getElementById('voterFeedback').innerText = "PeerJS nicht verfügbar.";
+        return;
+      }
+
+      window.peerClient = new Peer();
+      window.peerClient.on('open', () => {
+        window.voterConn = window.peerClient.connect(roomId);
+        window.voterConn.on('open', () => {
+          document.getElementById('voterFeedback').innerText = "Mit der Studio-Show verbunden!";
+        });
+      });
+    }
+
+    function sendMobileVote(choice) {
+      if (window.voterConn && window.voterConn.open) {
+        window.voterConn.send({ type: 'vote', choice: choice });
+        document.getElementById('voterFeedback').innerHTML = `<span class="text-green-400 font-bold">Stimme für ${choice} gesendet!</span>`;
+      } else {
+        document.getElementById('voterFeedback').innerText = `Stimme für ${choice} gewählt.`;
+      }
+    }
+
+
+    /* --------------------------------------------------------------------------
+       9. GAME ENDING & VICTORY LOGIC
+       -------------------------------------------------------------------------- */
+    function triggerGameOver(walkedAway = false) {
+      let winAmount = "0 €";
+      
+      if (walkedAway) {
+        winAmount = state.currentLevelIdx > 0 ? state.moneyLevels[state.currentLevelIdx - 1].amount : "0 €";
+        document.getElementById('endGameTitle').innerText = "GUT GESPIELT!";
+        document.getElementById('endGameMessage').innerText = `Du hast dich entschieden aufzuhören. Herzlichen Glückwunsch!`;
+      } else {
+        let safetyIdx = -1;
+        for (let i = state.currentLevelIdx - 1; i >= 0; i--) {
+          if (state.moneyLevels[i].safety && !(state.gameVariant === 'risk' && i === 9)) {
+            safetyIdx = i;
+            break;
+          }
+        }
+        winAmount = safetyIdx >= 0 ? state.moneyLevels[safetyIdx].amount : "0 €";
+        document.getElementById('endGameTitle').innerText = "LEIDER FALSCH!";
+        document.getElementById('endGameMessage').innerText = `Das war leider nicht die richtige Antwort. Du fällst zurück auf deine Sicherheitsstufe:`;
+      }
+
+      document.getElementById('endGamePrize').innerText = winAmount;
+      openModal('modalEndGame');
+    }
+
+    function triggerVictory() {
+      audio.playCorrectSFX();
+      const topPrize = state.moneyLevels[state.moneyLevels.length - 1].amount;
+      document.getElementById('endGameTitle').innerText = "👑 MILLIONÄR! 👑";
+      document.getElementById('endGameMessage').innerText = `Unfassbar! Du hast alle 15 Fragen richtig beantwortet und gewinnst den Hauptpreis:`;
+      document.getElementById('endGamePrize').innerText = topPrize;
+      openModal('modalEndGame');
+    }
+
+    function resetGame() {
+      state.currentLevelIdx = 0;
+      state.usedJokers = { fiftyFifty: false, audience: false, phone: false, guest: false };
+      updateJokerUI();
+      loadQuestion(0);
+      closeModal('modalEndGame');
+    }
+
+
+    /* --------------------------------------------------------------------------
+       10. ADMINBEREICH MANAGERS & IMAGE / AUDIO UPLOADS
+       -------------------------------------------------------------------------- */
+    function switchAdminTab(tab) {
+      document.querySelectorAll('.admin-tab-btn').forEach(b => {
+        b.className = 'admin-tab-btn flex-1 py-2 px-3 rounded-lg transition text-slate-300 hover:text-white font-bold';
+      });
+      document.querySelectorAll('.admin-tab-content').forEach(c => c.classList.add('hidden'));
+
+      if (tab === 'questions') {
+        document.getElementById('adminTabBtnQuestions').className = 'admin-tab-btn flex-1 py-2 px-3 rounded-lg transition bg-amber-500 text-slate-950 font-bold';
+        document.getElementById('adminTabQuestions').classList.remove('hidden');
+        renderAdminQuestions();
+      } else if (tab === 'audio') {
+        document.getElementById('adminTabBtnAudio').className = 'admin-tab-btn flex-1 py-2 px-3 rounded-lg transition bg-amber-500 text-slate-950 font-bold';
+        document.getElementById('adminTabAudio').classList.remove('hidden');
+      } else if (tab === 'prizes') {
+        document.getElementById('adminTabBtnPrizes').className = 'admin-tab-btn flex-1 py-2 px-3 rounded-lg transition bg-amber-500 text-slate-950 font-bold';
+        document.getElementById('adminTabPrizes').classList.remove('hidden');
+        renderAdminPrizes();
+      } else if (tab === 'audienceAdmin') {
+        document.getElementById('adminTabBtnAudienceAdmin').className = 'admin-tab-btn flex-1 py-2 px-3 rounded-lg transition bg-amber-500 text-slate-950 font-bold';
+        document.getElementById('adminTabAudienceAdmin').classList.remove('hidden');
+      }
+    }
+
+    function renderAdminQuestions() {
+      const list = document.getElementById('adminQuestionsList');
+      if (!list) return;
+      list.innerHTML = '';
+
+      state.questions.forEach((q, idx) => {
+        const item = document.createElement('div');
+        item.className = 'bg-slate-800/80 border border-slate-700 rounded-xl p-4 text-xs space-y-3';
+
+        item.innerHTML = `
+          <div class="flex items-center justify-between font-bold text-amber-400 border-b border-slate-700 pb-2">
+            <span>Stufe ${idx + 1} (${state.moneyLevels[idx] ? state.moneyLevels[idx].amount : ''})</span>
+            <span class="text-slate-400">Frage #${idx + 1}</span>
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">Fragentext:</label>
+            <input type="text" data-idx="${idx}" data-field="text" value="${escapeHtml(q.text)}" class="admin-input w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white">
+          </div>
+
+          <div class="bg-slate-900/60 p-2.5 rounded-lg border border-slate-700/80 space-y-2">
+            <label class="block font-bold text-amber-300"><i class="fa-solid fa-image mr-1"></i> Bild für diese Frage (optional):</label>
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="file" accept="image/*" onchange="handleQuestionImageUpload(${idx}, this)" class="bg-slate-800 border border-slate-700 rounded px-2 py-1 text-slate-300 text-[11px] flex-1">
+              <input type="text" data-idx="${idx}" data-field="image" placeholder="Oder Bild-URL..." value="${escapeHtml(q.image || '')}" class="admin-input bg-slate-800 border border-slate-700 rounded px-2 py-1 text-white text-[11px] flex-1">
+              ${q.image ? `<button onclick="removeQuestionImage(${idx})" class="bg-red-900/60 hover:bg-red-800 text-red-200 px-2 py-1 rounded border border-red-700 font-bold">Entfernen</button>` : ''}
+            </div>
+            ${q.image ? `<img src="${q.image}" class="max-h-20 rounded border border-slate-700 mt-1">` : ''}
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block font-bold text-slate-300">Antwort A:</label>
+              <input type="text" data-idx="${idx}" data-field="a" value="${escapeHtml(q.a)}" class="admin-input w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-300">Antwort B:</label>
+              <input type="text" data-idx="${idx}" data-field="b" value="${escapeHtml(q.b)}" class="admin-input w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-300">Antwort C:</label>
+              <input type="text" data-idx="${idx}" data-field="c" value="${escapeHtml(q.c)}" class="admin-input w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-300">Antwort D:</label>
+              <input type="text" data-idx="${idx}" data-field="d" value="${escapeHtml(q.d)}" class="admin-input w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white">
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-700/60">
+            <div class="flex items-center space-x-3">
+              <span class="font-bold text-slate-300">Richtige Antwort:</span>
+              ${['A','B','C','D'].map(letter => `
+                <label class="inline-flex items-center space-x-1 cursor-pointer">
+                  <input type="radio" name="correct_${idx}" value="${letter}" ${q.correct.toUpperCase() === letter ? 'checked' : ''} class="admin-radio text-amber-500 focus:ring-0">
+                  <span class="text-white font-bold">${letter}</span>
+                </label>
+              `).join('')}
+            </div>
+
+            <div class="flex-1 min-w-[200px]">
+              <input type="text" data-idx="${idx}" data-field="hint" placeholder="Telefonjoker-Hinweis..." value="${escapeHtml(q.hint || '')}" class="admin-input w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-slate-300 text-[11px]">
+            </div>
+          </div>
+        `;
+
+        list.appendChild(item);
+      });
+    }
+
+    function handleQuestionImageUpload(idx, input) {
+      if (input.files && input.files[0]) {
+        compressImage(input.files[0], (base64) => {
+          state.questions[idx].image = base64;
+          renderAdminQuestions();
+        });
+      }
+    }
+
+    function removeQuestionImage(idx) {
+      state.questions[idx].image = "";
+      renderAdminQuestions();
+    }
+
+    function compressImage(file, callback) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          let width = img.width;
+          let height = img.height;
+          const maxW = 800;
+
+          if (width > maxW) {
+            height = Math.round((height * maxW) / width);
+            width = maxW;
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.75);
+          callback(dataUrl);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function handleAudioFileUpload(key, inputElement) {
+      const file = inputElement.files[0];
+      if (!file) return;
+
+      const statusEl = document.getElementById(`status${key.charAt(0).toUpperCase() + key.slice(1)}Upload`);
+      if (statusEl) statusEl.innerText = "Speichere in IndexedDB...";
+
+      try {
+        await audioDB.saveAudio(key, file);
+        const url = URL.createObjectURL(file);
+        audio.audioElements[key] = new Audio(url);
+        audio.audioElements[key].volume = audio.volume;
+        audio.audioElements[key].loop = false;
+        audio.customFilenames[key] = file.name;
+
+        audio.updateDropdownWithCustomFile(key, file.name);
+        showToast(`Datei "${file.name}" gespeichert und ausgewählt!`, true);
+      } catch(e) {
+        if (statusEl) statusEl.innerText = "Fehler beim Speichern.";
+        showToast("Fehler beim Upload der Audio-Datei.", false);
+      }
+    }
+
+    function renderAdminPrizes() {
+      const container = document.getElementById('adminPrizeList');
+      if (!container) return;
+      container.innerHTML = '';
+
+      state.moneyLevels.forEach((lvl, idx) => {
+        const row = document.createElement('div');
+        row.className = 'bg-slate-800/80 border border-slate-700 rounded-xl p-2.5 flex items-center justify-between gap-3 text-xs';
+        row.innerHTML = `
+          <span class="font-mono font-bold text-amber-400 w-12"># ${lvl.level}</span>
+          <input type="text" value="${escapeHtml(lvl.amount)}" data-prize-idx="${idx}" class="prize-input flex-1 bg-slate-900 border border-slate-700 rounded px-3 py-1.5 text-white font-bold">
+          <label class="flex items-center space-x-2 cursor-pointer bg-slate-900 px-3 py-1.5 rounded border border-slate-700">
+            <input type="checkbox" ${lvl.safety ? 'checked' : ''} data-safety-idx="${idx}" class="prize-safety-check rounded text-amber-500">
+            <span class="text-slate-300 font-semibold">Sicherheitsstufe</span>
+          </label>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function saveAdminChanges() {
+      const nameInput = document.getElementById('inputBirthdayName');
+      const variantSelect = document.getElementById('selectGameVariant');
+      const customHostInput = document.getElementById('inputCustomHostUrl');
+
+      if (nameInput) state.birthdayName = nameInput.value.trim() || "Das Geburtstagskind";
+      if (variantSelect) state.gameVariant = variantSelect.value;
+      if (customHostInput) state.customHostUrl = customHostInput.value.trim();
+
+      // Save Questions
+      const qItems = document.querySelectorAll('#adminQuestionsList > div');
+      qItems.forEach((item, idx) => {
+        const inputs = item.querySelectorAll('.admin-input');
+        inputs.forEach(inp => {
+          const field = inp.getAttribute('data-field');
+          state.questions[idx][field] = inp.value;
+        });
+
+        const checkedRadio = item.querySelector(`input[name="correct_${idx}"]:checked`);
+        if (checkedRadio) {
+          state.questions[idx].correct = checkedRadio.value;
+        }
+      });
+
+      // Save Money Levels
+      const prizeInputs = document.querySelectorAll('.prize-input');
+      const safetyChecks = document.querySelectorAll('.prize-safety-check');
+      prizeInputs.forEach((inp, idx) => {
+        if (state.moneyLevels[idx]) {
+          state.moneyLevels[idx].amount = inp.value;
+          state.moneyLevels[idx].safety = safetyChecks[idx].checked;
+        }
+      });
+
+      // Save Audio Presets
+      if (document.getElementById('audioPresetBgm1')) audio.presets.bgm1 = document.getElementById('audioPresetBgm1').value;
+      if (document.getElementById('audioPresetBgm2')) audio.presets.bgm2 = document.getElementById('audioPresetBgm2').value;
+      if (document.getElementById('audioPresetBgm3')) audio.presets.bgm3 = document.getElementById('audioPresetBgm3').value;
+      if (document.getElementById('audioPresetLockIn')) audio.presets.lockIn = document.getElementById('audioPresetLockIn').value;
+      if (document.getElementById('audioPresetCorrect')) audio.presets.correct = document.getElementById('audioPresetCorrect').value;
+      if (document.getElementById('audioPresetWrong')) audio.presets.wrong = document.getElementById('audioPresetWrong').value;
+
+      saveStateToStorage();
+      updateHeader();
+      loadQuestion(state.currentLevelIdx);
+      closeModal('modalAdmin');
+      showToast("Einstellungen erfolgreich gespeichert!", true);
+    }
+
+
+    /* --------------------------------------------------------------------------
+       11. CUSTOM TOAST & CONFIRM MODAL HELPERS (NO NATIVE ALERT/CONFIRM)
+       -------------------------------------------------------------------------- */
+    function showToast(msg, isSuccess = true) {
+      const toast = document.getElementById('toastNotification');
+      const msgEl = document.getElementById('toastMessage');
+      const iconEl = document.getElementById('toastIcon');
+
+      msgEl.innerText = msg;
+      iconEl.className = isSuccess ? 'fa-solid fa-circle-check text-green-400 text-lg' : 'fa-solid fa-triangle-exclamation text-amber-400 text-lg';
+      
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3000);
+    }
+
+    function showConfirmModal(title, msg, onConfirm) {
+      document.getElementById('confirmTitle').innerText = title;
+      document.getElementById('confirmMessage').innerText = msg;
+
+      const yesBtn = document.getElementById('btnConfirmYes');
+      const noBtn = document.getElementById('btnConfirmNo');
+
+      const handleYes = () => {
+        closeModal('modalConfirm');
+        yesBtn.removeEventListener('click', handleYes);
+        noBtn.removeEventListener('click', handleNo);
+        onConfirm();
+      };
+
+      const handleNo = () => {
+        closeModal('modalConfirm');
+        yesBtn.removeEventListener('click', handleYes);
+        noBtn.removeEventListener('click', handleNo);
+      };
+
+      yesBtn.addEventListener('click', handleYes);
+      noBtn.addEventListener('click', handleNo);
+      openModal('modalConfirm');
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      }
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+      if (id === 'modalPhone') {
+        clearInterval(state.phoneTimerInterval);
+      }
+    }
+
+
+    /* --------------------------------------------------------------------------
+       12. DOM INITIALIZATION & EVENT BINDINGS
+       -------------------------------------------------------------------------- */
+    document.addEventListener('DOMContentLoaded', () => {
+
+      // Header Audio Controls
+      document.getElementById('btnBgmToggle').addEventListener('click', () => {
+        if (audio.bgmPlaying) {
+          audio.stopBGM();
+          document.getElementById('bgmIcon').className = 'fa-solid fa-music-slash text-slate-400';
+          document.getElementById('bgmBtnText').innerText = 'Musik aus';
+        } else {
+          audio.startBGM(state.currentLevelIdx);
+          document.getElementById('bgmIcon').className = 'fa-solid fa-music text-amber-400';
+          document.getElementById('bgmBtnText').innerText = 'Musik an';
+        }
+      });
+
+      document.getElementById('volumeSlider').addEventListener('input', (e) => {
+        audio.setVolume(parseFloat(e.target.value));
+      });
+
+      // Beamer Fullscreen & Floating Exit Button Logic
+      const floatingExitBtn = document.getElementById('btnFloatingExitBeamer');
+
+      const updateBeamerModeUI = () => {
+        const isClean = document.body.classList.contains('clean-beamer-mode');
+        const isFullscreen = !!document.fullscreenElement;
+        
+        if (isClean || isFullscreen) {
+          floatingExitBtn.classList.remove('hidden');
+        } else {
+          floatingExitBtn.classList.add('hidden');
+        }
+      };
+
+      const toggleFullscreen = () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().then(updateBeamerModeUI).catch(() => {});
+        } else {
+          document.exitFullscreen().then(updateBeamerModeUI).catch(() => {});
+        }
+      };
+
+      const exitAllBeamerModes = () => {
+        document.body.classList.remove('clean-beamer-mode');
+        document.getElementById('iconCleanBeamer').className = 'fa-solid fa-eye-slash text-amber-400';
+        if (document.fullscreenElement) {
+          document.exitFullscreen().catch(() => {});
+        }
+        updateBeamerModeUI();
+        showToast("Beamer-Modus beendet");
+      };
+
+      document.getElementById('btnBeamerFullscreen').addEventListener('click', toggleFullscreen);
+      floatingExitBtn.addEventListener('click', exitAllBeamerModes);
+
+      document.getElementById('btnToggleCleanBeamer').addEventListener('click', () => {
+        document.body.classList.toggle('clean-beamer-mode');
+        const isClean = document.body.classList.contains('clean-beamer-mode');
+        document.getElementById('iconCleanBeamer').className = isClean ? 'fa-solid fa-eye text-amber-400' : 'fa-solid fa-eye-slash text-amber-400';
+        updateBeamerModeUI();
+      });
+
+      // Keyboard Shortcuts for Beamer Exit (F, Escape, B)
+      document.addEventListener('keydown', (e) => {
+        const key = e.key.toUpperCase();
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+
+        if (key === 'F') {
+          toggleFullscreen();
+        } else if (key === 'ESCAPE' || key === 'B') {
+          exitAllBeamerModes();
+        }
+      });
+
+      document.addEventListener('fullscreenchange', updateBeamerModeUI);
+
+      document.getElementById('btnOpenAdmin').addEventListener('click', () => {
+        const nameInput = document.getElementById('inputBirthdayName');
+        const variantSelect = document.getElementById('selectGameVariant');
+        const customHostInput = document.getElementById('inputCustomHostUrl');
+        if (nameInput) nameInput.value = state.birthdayName;
+        if (variantSelect) variantSelect.value = state.gameVariant;
+        if (customHostInput) customHostInput.value = state.customHostUrl || '';
+        renderAdminQuestions();
+        openModal('modalAdmin');
+      });
+
+      // Answer Click Handlers
+      ['A', 'B', 'C', 'D'].forEach(letter => {
+        document.getElementById(`btnAnswer${letter}`).addEventListener('click', () => {
+          selectAnswer(letter);
+        });
+      });
+
+      // Moderator Actions
+      document.getElementById('btnReveal').addEventListener('click', revealAnswer);
+      
+      document.getElementById('btnNext').addEventListener('click', () => {
+        state.currentLevelIdx++;
+        loadQuestion(state.currentLevelIdx);
+      });
+
+      document.getElementById('btnWalkAway').addEventListener('click', () => {
+        showConfirmModal(
+          "Gewinn sichern?",
+          "Möchtest du wirklich aufhören und den aktuellen Gewinn mitnehmen?",
+          () => triggerGameOver(true)
+        );
+      });
+
+      document.getElementById('btnResetGame').addEventListener('click', () => {
+        showConfirmModal(
+          "Neustart bestätigen",
+          "Möchtest du das aktuelle Spiel komplett auf Frage 1 zurücksetzen?",
+          () => resetGame()
+        );
+      });
+
+      // Jokers
+      document.getElementById('joker5050').addEventListener('click', useJoker5050);
+      document.getElementById('jokerAudience').addEventListener('click', useJokerAudience);
+      document.getElementById('jokerPhone').addEventListener('click', useJokerPhone);
+      document.getElementById('jokerGuest').addEventListener('click', useJokerGuest);
+
+      // Lightbox Click on Question Image
+      document.getElementById('questionImage').addEventListener('click', (e) => {
+        document.getElementById('lightboxImage').src = e.target.src;
+        openModal('modalLightbox');
+      });
+      document.getElementById('modalLightbox').addEventListener('click', () => closeModal('modalLightbox'));
+
+      // Modals Close Handlers
+      document.getElementById('btnCloseAdmin').addEventListener('click', () => closeModal('modalAdmin'));
+      document.getElementById('btnCloseAudience').addEventListener('click', () => closeModal('modalAudience'));
+      document.getElementById('btnFinishAudience').addEventListener('click', () => closeModal('modalAudience'));
+      document.getElementById('btnClosePhone').addEventListener('click', () => closeModal('modalPhone'));
+      document.getElementById('btnDonePhone').addEventListener('click', () => closeModal('modalPhone'));
+      document.getElementById('btnRestartFromEnd').addEventListener('click', resetGame);
+
+      // Admin Tabs Navigation
+      document.getElementById('adminTabBtnQuestions').addEventListener('click', () => switchAdminTab('questions'));
+      document.getElementById('adminTabBtnAudio').addEventListener('click', () => switchAdminTab('audio'));
+      document.getElementById('adminTabBtnPrizes').addEventListener('click', () => switchAdminTab('prizes'));
+      document.getElementById('adminTabBtnAudienceAdmin').addEventListener('click', () => switchAdminTab('audienceAdmin'));
+      document.getElementById('btnSaveAdmin').addEventListener('click', saveAdminChanges);
+
+      // Audio File Upload Inputs (IndexedDB)
+      document.getElementById('fileBgm1Upload').addEventListener('change', (e) => handleAudioFileUpload('bgm1', e.target));
+      document.getElementById('fileBgm2Upload').addEventListener('change', (e) => handleAudioFileUpload('bgm2', e.target));
+      document.getElementById('fileBgm3Upload').addEventListener('change', (e) => handleAudioFileUpload('bgm3', e.target));
+      document.getElementById('fileLockInUpload').addEventListener('change', (e) => handleAudioFileUpload('lockIn', e.target));
+      document.getElementById('fileCorrectUpload').addEventListener('change', (e) => handleAudioFileUpload('correct', e.target));
+      document.getElementById('fileWrongUpload').addEventListener('change', (e) => handleAudioFileUpload('wrong', e.target));
+
+      // Audio Test & Stop Buttons (No endless loop!)
+      document.getElementById('btnTestBgm1').addEventListener('click', () => audio.testSound('bgm1'));
+      document.getElementById('btnStopBgm1').addEventListener('click', () => audio.stopBGM());
+      
+      document.getElementById('btnTestBgm2').addEventListener('click', () => audio.testSound('bgm2'));
+      document.getElementById('btnStopBgm2').addEventListener('click', () => audio.stopBGM());
+
+      document.getElementById('btnTestBgm3').addEventListener('click', () => audio.testSound('bgm3'));
+      document.getElementById('btnStopBgm3').addEventListener('click', () => audio.stopBGM());
+
+      document.getElementById('btnTestLockIn').addEventListener('click', () => audio.testSound('lockIn'));
+      document.getElementById('btnStopLockIn').addEventListener('click', () => audio.stopBGM());
+
+      document.getElementById('btnTestCorrect').addEventListener('click', () => audio.testSound('correct'));
+      document.getElementById('btnStopCorrect').addEventListener('click', () => audio.stopBGM());
+
+      document.getElementById('btnTestWrong').addEventListener('click', () => audio.testSound('wrong'));
+      document.getElementById('btnStopWrong').addEventListener('click', () => audio.stopBGM());
+
+      // Audio Presets Dropdown Change Handlers
+      ['Bgm1', 'Bgm2', 'Bgm3', 'LockIn', 'Correct', 'Wrong'].forEach(k => {
+        const el = document.getElementById(`audioPreset${k}`);
+        if (el) {
+          el.addEventListener('change', (e) => {
+            const keyLower = k.charAt(0).toLowerCase() + k.slice(1);
+            audio.presets[keyLower] = e.target.value;
+          });
+        }
+      });
+
+      // Admin Prize Presets
+      document.getElementById('btnPresetEuro').addEventListener('click', () => { state.moneyLevels = JSON.parse(JSON.stringify(DEFAULT_MONEY_LEVELS)); renderAdminPrizes(); });
+      document.getElementById('btnPresetParty').addEventListener('click', () => { state.moneyLevels = JSON.parse(JSON.stringify(PARTY_PRESET)); renderAdminPrizes(); });
+      document.getElementById('btnPresetPoints').addEventListener('click', () => { state.moneyLevels = JSON.parse(JSON.stringify(POINTS_PRESET)); renderAdminPrizes(); });
+
+      // JSON Backup
+      document.getElementById('btnResetDefaultQuestions').addEventListener('click', () => {
+        showConfirmModal(
+          "Standardfragen laden",
+          "Möchtest du alle 15 Geburtstagsfragen auf die Ursprungseinstellungen zurücksetzen?",
+          () => {
+            state.questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+            renderAdminQuestions();
+            showToast("Standardfragen wiederhergestellt!", true);
+          }
+        );
+      });
+
+      document.getElementById('btnExportJSON').addEventListener('click', () => {
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state.questions, null, 2));
+        const anchor = document.createElement('a');
+        anchor.setAttribute("href", dataStr);
+        anchor.setAttribute("download", `WWM_Geburtstag_Fragen.json`);
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        showToast("Fragen-Export heruntergeladen!", true);
+      });
+
+      document.getElementById('fileImportJSON').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          try {
+            const parsed = JSON.parse(evt.target.result);
+            if (Array.isArray(parsed) && parsed.length === 15) {
+              state.questions = parsed;
+              renderAdminQuestions();
+              showToast("15 Fragen erfolgreich importiert!", true);
+            } else {
+              showToast("Fehler: Datei muss genau 15 Fragen enthalten.", false);
+            }
+          } catch(err) { showToast("Ungültige JSON-Datei.", false); }
+        };
+        reader.readAsText(file);
+      });
+
+      // Audience Sub-Tabs & Counter Buttons
+      document.getElementById('tabBtnAudienceManual').addEventListener('click', () => switchAudienceTab('manual'));
+      document.getElementById('tabBtnAudienceQR').addEventListener('click', () => switchAudienceTab('qr'));
+      document.getElementById('tabBtnAudienceSim').addEventListener('click', () => switchAudienceTab('sim'));
+
+      ['A','B','C','D'].forEach(k => {
+        document.getElementById(`btnManualInc${k}`).addEventListener('click', () => changeManualVote(k, 1));
+        document.getElementById(`btnManualDec${k}`).addEventListener('click', () => changeManualVote(k, -1));
+      });
+      document.getElementById('btnResetManualVotes').addEventListener('click', resetManualVotes);
+      document.getElementById('btnSimulateAudience').addEventListener('click', generateSimulatedAudience);
+
+      // Phone Timer Controls
+      document.getElementById('btnStartPhoneTimer').addEventListener('click', startPhoneTimer);
+      document.getElementById('btnPausePhoneTimer').addEventListener('click', pausePhoneTimer);
+      document.getElementById('btnResetPhoneTimer').addEventListener('click', resetPhoneTimer);
+
+      // Keyboard Listener for Manual Audience Voting
+      document.addEventListener('keydown', (e) => {
+        if (document.getElementById('modalAudience').classList.contains('hidden')) return;
+        const key = e.key.toUpperCase();
+        if (['A','B','C','D'].includes(key)) {
+          changeManualVote(key, 1);
+        } else if (['1','2','3','4'].includes(key)) {
+          const map = { '1': 'A', '2': 'B', '3': 'C', '4': 'D' };
+          changeManualVote(map[key], 1);
+        }
+      });
+
+      // Start App
+      initApp();
+    });
+  </script>
+</body>
+</html>
+```
