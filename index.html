@@ -173,6 +173,17 @@
           <i class="fa-solid fa-user-gear"></i>
           <span>Adminbereich</span>
         </button>
+
+        <!-- Quick Co-Play QR & Leaderboard Buttons -->
+        <button id="btnOpenCoPlayQR" title="Mitrate-QR für alle Gäste anzeigen" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs px-3 py-2 rounded-xl border border-indigo-400 transition flex items-center space-x-1.5">
+          <i class="fa-solid fa-qrcode"></i>
+          <span class="hidden md:inline">Mitrate-QR</span>
+        </button>
+
+        <button id="btnOpenLeaderboard" title="Gäste-Rangliste öffnen" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3 py-2 rounded-xl border border-emerald-400 transition flex items-center space-x-1.5">
+          <i class="fa-solid fa-trophy"></i>
+          <span class="hidden md:inline">Gäste-Rangliste</span>
+        </button>
       </div>
     </div>
   </header>
@@ -556,6 +567,32 @@
             </div>
           </div>
         </div>
+
+        <!-- SFX 4: Phone Joker Audio -->
+        <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-3.5 space-y-2">
+          <div class="flex justify-between items-center font-bold text-blue-300">
+            <span>📞 Telefonjoker (Klingelton & Spannungs-Bed)</span>
+            <div class="flex items-center space-x-2">
+              <button id="btnTestPhone" class="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 text-white rounded"><i class="fa-solid fa-play mr-1"></i> Testen</button>
+              <button id="btnStopPhone" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 rounded text-red-400 font-bold"><i class="fa-solid fa-square mr-1"></i> Stopp</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-slate-400 mb-1 font-bold">Preset:</label>
+              <select id="audioPresetPhone" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white">
+                <option value="ring_suspense">Telefon-Klingeln + Spannungs-Tick</option>
+                <option value="classic_ring">Klassischer Telefon-Ruf</option>
+                <option value="mute">Stumm</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1 font-bold">Eigene Datei:</label>
+              <input type="file" accept="audio/*" id="filePhoneUpload" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-slate-300 text-[11px]">
+              <span id="statusPhoneUpload" class="text-[10px] text-green-400 font-bold block mt-1"></span>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- TAB 3: PRIZE LEVELS -->
@@ -850,25 +887,76 @@
   </div>
 
 
-  <!-- ==================== SMARTPHONE VOTER OVERLAY ==================== -->
+  <!-- ==================== MODAL 8: MITRATE-QR FÜR ALLE GÄSTE ==================== -->
+  <div id="modalCoPlayQR" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-indigo-400 rounded-2xl p-6 max-w-md w-full text-center shadow-glow-blue relative space-y-4">
+      <button id="btnCloseCoPlayQR" class="absolute top-4 right-4 text-slate-400 hover:text-white">
+        <i class="fa-solid fa-xmark text-xl"></i>
+      </button>
+      <h3 class="text-xl font-black text-indigo-300"><i class="fa-solid fa-qrcode mr-2"></i>Alle raten live mit!</h3>
+      <p class="text-xs text-slate-300">Scanne den QR-Code mit deinem Smartphone, gib deinen Namen ein und tippe bei jeder Frage mit – am Ende wartet eine Siegerehrung!</p>
+      <div class="flex justify-center">
+        <div id="coPlayQrcode" class="p-3 bg-white rounded-xl border-2 border-indigo-400"></div>
+      </div>
+      <p id="coPlayUrlText" class="text-[11px] font-mono text-indigo-200 break-all select-all"></p>
+      <div class="text-xs font-bold text-emerald-400">
+        <i class="fa-solid fa-users mr-1"></i> Aktive Mitspieler: <span id="coPlayPlayersCount">0</span>
+      </div>
+      <button id="btnDoneCoPlayQR" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2.5 rounded-xl transition">Schließen</button>
+    </div>
+  </div>
+
+
+  <!-- ==================== MODAL 9: GÄSTE-RANGLISTE / SIEGEREHRUNG ==================== -->
+  <div id="modalLeaderboard" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-amber-400 rounded-2xl p-6 max-w-xl w-full shadow-glow-gold relative flex flex-col max-h-[88vh]">
+      <button id="btnCloseLeaderboard" class="absolute top-4 right-4 text-slate-400 hover:text-white">
+        <i class="fa-solid fa-xmark text-xl"></i>
+      </button>
+      <div class="text-center mb-4">
+        <div class="inline-flex p-3 rounded-full bg-amber-500 text-slate-950 mb-2 shadow-glow-gold">
+          <i class="fa-solid fa-trophy text-2xl"></i>
+        </div>
+        <h3 class="text-2xl font-black text-amber-400">Gäste-Rangliste</h3>
+        <p class="text-xs text-slate-300">Punkte für richtige Tipps (+1 Punkt pro richtiger Frage)</p>
+      </div>
+      <div id="leaderboardList" class="flex-1 overflow-y-auto space-y-2 my-2 pr-1">
+        <!-- Rendered dynamically -->
+      </div>
+      <div class="pt-3 border-t border-slate-800 flex justify-between gap-3">
+        <button id="btnResetLeaderboard" class="bg-slate-800 hover:bg-slate-700 text-red-300 font-bold px-4 py-2 rounded-xl text-xs border border-slate-700">
+          Punkte zurücksetzen
+        </button>
+        <button id="btnDoneLeaderboard" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-6 py-2 rounded-xl text-xs shadow-glow-gold">
+          Schließen
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==================== SMARTPHONE VOTER & CO-PLAY OVERLAY ==================== -->
   <div id="mobileVoterContainer" class="fixed inset-0 bg-slate-950 z-50 hidden flex flex-col justify-between p-6 text-center select-none">
     <div class="space-y-2">
       <div class="inline-flex p-3 rounded-full bg-amber-500 text-slate-950 font-extrabold text-2xl mb-1">
-        <i class="fa-solid fa-check"></i>
+        <i class="fa-solid fa-gamepad"></i>
       </div>
-      <h2 class="text-2xl font-black text-amber-400">PUBLIKUMSJOKER</h2>
-      <p class="text-xs text-slate-300">Deine Stimme für das Geburtstagskind:</p>
+      <h2 class="text-2xl font-black text-amber-400">LIVE-MITRATEN</h2>
+      <p class="text-xs text-slate-300">Frage <span id="mobileQuestionNum" class="font-mono font-bold text-amber-300">1</span> · Dein Punktestand: <span id="mobileScoreText" class="font-mono font-bold text-emerald-400">0</span></p>
+      <div class="max-w-xs mx-auto pt-1">
+        <input type="text" id="mobilePlayerNameInput" maxlength="24" placeholder="Dein Name für die Rangliste..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white text-center focus:outline-none focus:border-amber-400">
+      </div>
     </div>
 
     <div class="grid grid-cols-2 gap-4 my-auto">
-      <button onclick="sendMobileVote('A')" class="w-full py-8 bg-blue-900 border-2 border-amber-400 hover:bg-amber-500 hover:text-slate-950 rounded-2xl font-black text-3xl text-amber-300 shadow-glow-gold active:scale-95 transition">A</button>
-      <button onclick="sendMobileVote('B')" class="w-full py-8 bg-blue-900 border-2 border-amber-400 hover:bg-amber-500 hover:text-slate-950 rounded-2xl font-black text-3xl text-amber-300 shadow-glow-gold active:scale-95 transition">B</button>
-      <button onclick="sendMobileVote('C')" class="w-full py-8 bg-blue-900 border-2 border-amber-400 hover:bg-amber-500 hover:text-slate-950 rounded-2xl font-black text-3xl text-amber-300 shadow-glow-gold active:scale-95 transition">C</button>
-      <button onclick="sendMobileVote('D')" class="w-full py-8 bg-blue-900 border-2 border-amber-400 hover:bg-amber-500 hover:text-slate-950 rounded-2xl font-black text-3xl text-amber-300 shadow-glow-gold active:scale-95 transition">D</button>
+      <button id="mobileBtnA" onclick="sendMobileVote('A')" class="mobile-vote-btn w-full py-8 bg-blue-900 border-2 border-amber-400 hover:bg-amber-500 hover:text-slate-950 rounded-2xl font-black text-3xl text-amber-300 shadow-glow-gold active:scale-95 transition">A</button>
+      <button id="mobileBtnB" onclick="sendMobileVote('B')" class="mobile-vote-btn w-full py-8 bg-blue-900 border-2 border-amber-400 hover:bg-amber-500 hover:text-slate-950 rounded-2xl font-black text-3xl text-amber-300 shadow-glow-gold active:scale-95 transition">B</button>
+      <button id="mobileBtnC" onclick="sendMobileVote('C')" class="mobile-vote-btn w-full py-8 bg-blue-900 border-2 border-amber-400 hover:bg-amber-500 hover:text-slate-950 rounded-2xl font-black text-3xl text-amber-300 shadow-glow-gold active:scale-95 transition">C</button>
+      <button id="mobileBtnD" onclick="sendMobileVote('D')" class="mobile-vote-btn w-full py-8 bg-blue-900 border-2 border-amber-400 hover:bg-amber-500 hover:text-slate-950 rounded-2xl font-black text-3xl text-amber-300 shadow-glow-gold active:scale-95 transition">D</button>
     </div>
 
     <div id="voterFeedback" class="bg-slate-900 border border-slate-800 rounded-xl p-4 text-xs font-bold text-slate-300">
-      Wähle deine Antwort oben aus.
+      Gib deinen Namen ein und wähle eine Antwort (1 Stimme pro Frage).
     </div>
   </div>
 
@@ -1061,7 +1149,7 @@
       }
 
       async loadCustomAudioFromDB() {
-        const keys = ['bgm1', 'bgm2', 'bgm3', 'lockIn', 'correct', 'wrong'];
+        const keys = ['bgm1', 'bgm2', 'bgm3', 'lockIn', 'correct', 'wrong', 'phone'];
         for (const k of keys) {
           try {
             const blob = await audioDB.getAudio(k);
@@ -1140,10 +1228,11 @@
 
       stopBGM() {
         if (this.previewTimeout) clearTimeout(this.previewTimeout);
-        ['bgm1', 'bgm2', 'bgm3'].forEach(k => {
+        Object.keys(this.audioElements).forEach(k => {
           if (this.audioElements[k]) {
             this.audioElements[k].pause();
             this.audioElements[k].currentTime = 0;
+            this.audioElements[k].loop = false;
           }
         });
 
@@ -1154,10 +1243,84 @@
         this.bgmPlaying = false;
       }
 
-      // Test Player (Plays BGM for 8 Seconds max preview, SFX 1x without loop)
+      stopAllPreviewAudio() {
+        this.stopBGM();
+        this.stopPhoneAudio();
+      }
+
+      stopPhoneAudio() {
+        if (this.phoneAudioTimeout) clearTimeout(this.phoneAudioTimeout);
+        if (this.phoneInterval) {
+          clearInterval(this.phoneInterval);
+          this.phoneInterval = null;
+        }
+        if (this.audioElements.phone) {
+          this.audioElements.phone.pause();
+          this.audioElements.phone.currentTime = 0;
+          this.audioElements.phone.loop = false;
+        }
+      }
+
+      playPhoneJokerAudio(isPreview = false) {
+        this.initCtx();
+        this.stopAllPreviewAudio();
+
+        const preset = this.presets.phone || 'ring_suspense';
+        if (preset === 'mute') return;
+
+        if (preset === 'custom' && this.audioElements.phone) {
+          const el = this.audioElements.phone;
+          el.loop = !isPreview;
+          el.currentTime = 0;
+          el.play().catch(()=>{});
+          if (isPreview) {
+            this.phoneAudioTimeout = setTimeout(() => this.stopPhoneAudio(), 8000);
+          }
+          return;
+        }
+
+        // Synthesized telephone ring + ticking suspense bed
+        let tickCount = 0;
+        const triggerPulse = () => {
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          if (tickCount < 2) {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(tickCount % 2 === 0 ? 440 : 480, now);
+            g.gain.setValueAtTime(0.14, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          } else {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(preset === 'classic_ring' ? 520 : 220, now);
+            g.gain.setValueAtTime(0.09, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          }
+          osc.connect(g);
+          g.connect(this.masterGain);
+          osc.start(now);
+          osc.stop(now + 0.36);
+          tickCount++;
+        };
+
+        triggerPulse();
+        this.phoneInterval = setInterval(triggerPulse, 800);
+
+        if (isPreview) {
+          this.phoneAudioTimeout = setTimeout(() => this.stopPhoneAudio(), 8000);
+        }
+      }
+
+      // Test Player (Plays BGM/Phone for 8 Seconds max preview, SFX 1x without loop)
       testSound(slotKey) {
         this.initCtx();
-        this.stopBGM();
+        this.stopAllPreviewAudio();
+
+        if (slotKey === 'phone') {
+          this.playPhoneJokerAudio(true);
+          return;
+        }
 
         const isBgm = slotKey.startsWith('bgm');
         const presetKey = this.presets[slotKey];
@@ -1274,6 +1437,7 @@
       birthdayName: "Das Geburtstagskind",
       gameVariant: "classic",
       customHostUrl: "",
+      sessionId: "wwm_show_session",
       currentLevelIdx: 0,
       selectedAnswer: null,
       isLocked: false,
@@ -1283,6 +1447,8 @@
       phoneTimerInterval: null,
       phoneTimeLeft: 30,
       manualVotes: { A: 0, B: 0, C: 0, D: 0 },
+      questionVotesByVoter: {}, // { [qIdx]: { [voterId]: { choice, name, ts } } }
+      leaderboard: {}, // { [voterId]: { name, score, answered, correct } }
       peer: null,
       peerConnections: []
     };
@@ -1302,6 +1468,7 @@
       loadQuestion(state.currentLevelIdx);
       updateJokerUI();
       updateHeader();
+      initPeerJSHost();
 
       document.addEventListener('click', () => audio.initCtx(), { once: true });
     }
@@ -1388,6 +1555,12 @@
       state.isLocked = false;
       state.isRevealed = false;
       state.eliminatedAnswers = [];
+      state.manualVotes = { A: 0, B: 0, C: 0, D: 0 };
+      ['A', 'B', 'C', 'D'].forEach(k => {
+        const cntEl = document.getElementById(`manualCnt${k}`);
+        if (cntEl) cntEl.innerText = '0';
+      });
+      syncAudienceVotesFromCoPlay(idx);
 
       const q = state.questions[idx];
       document.getElementById('questionText').innerText = q.text;
@@ -1414,6 +1587,7 @@
       document.getElementById('btnNext').disabled = true;
 
       renderPyramid();
+      broadcastQuestionToVoters(idx);
       if (audio.bgmPlaying) {
         audio.startBGM(idx);
       }
@@ -1479,6 +1653,51 @@
         document.getElementById('btnReveal').disabled = true;
         setTimeout(() => triggerGameOver(false), 1600);
       }
+      awardPointsForQuestion(state.currentLevelIdx, correctLetter);
+    }
+
+    function awardPointsForQuestion(qIdx, correctLetter) {
+      const roundVotes = state.questionVotesByVoter[qIdx] || {};
+      Object.entries(roundVotes).forEach(([voterId, voteObj]) => {
+        if (!state.leaderboard[voterId]) {
+          state.leaderboard[voterId] = { name: voteObj.name || 'Gast', score: 0, answered: 0, correct: 0 };
+        }
+        if (voteObj.name) {
+          state.leaderboard[voterId].name = voteObj.name;
+        }
+        state.leaderboard[voterId].answered += 1;
+        if (voteObj.choice === correctLetter) {
+          state.leaderboard[voterId].score += 1;
+          state.leaderboard[voterId].correct += 1;
+        }
+      });
+      renderLeaderboard();
+    }
+
+    function renderLeaderboard() {
+      const list = document.getElementById('leaderboardList');
+      if (!list) return;
+      const entries = Object.values(state.leaderboard).sort((a, b) => b.score - a.score || b.correct - a.correct);
+      if (entries.length === 0) {
+        list.innerHTML = `<p class="text-center text-xs text-slate-400 py-6">Noch keine Mitspieler-Punkte erfasst.</p>`;
+        return;
+      }
+      list.innerHTML = entries.map((p, idx) => {
+        const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+        const acc = p.answered > 0 ? Math.round((p.correct / p.answered) * 100) : 0;
+        return `
+          <div class="flex items-center justify-between bg-slate-800/90 border border-slate-700 rounded-xl px-4 py-2.5 text-xs">
+            <div class="flex items-center space-x-3">
+              <span class="text-base font-black w-7 text-center">${medal}</span>
+              <div>
+                <div class="font-bold text-white text-sm">${escapeHtml(p.name)}</div>
+                <div class="text-[10px] text-slate-400">${p.correct}/${p.answered} richtig (${acc}%)</div>
+              </div>
+            </div>
+            <div class="font-mono font-black text-lg text-amber-400">${p.score} Pkt.</div>
+          </div>
+        `;
+      }).join('');
     }
 
 
@@ -1507,6 +1726,10 @@
       if (state.usedJokers.audience || state.isRevealed) return;
       state.usedJokers.audience = true;
       updateJokerUI();
+      syncAudienceVotesFromCoPlay(state.currentLevelIdx);
+      if (state.peerConnections.length > 0) {
+        switchAudienceTab('qr');
+      }
       openModal('modalAudience');
     }
 
@@ -1517,6 +1740,7 @@
       const q = state.questions[state.currentLevelIdx];
       document.getElementById('phoneHintText').innerText = q.hint && q.hint.trim() !== '' ? q.hint : "Kein Hinweis hinterlegt.";
       resetPhoneTimer();
+      audio.playPhoneJokerAudio(false);
       openModal('modalPhone');
     }
 
@@ -1593,6 +1817,7 @@
         return;
       }
 
+      if (state.peer) return;
       state.peer = new Peer();
       state.peer.on('open', (id) => {
         let baseUrl = state.customHostUrl && state.customHostUrl.trim() !== '' 
@@ -1601,39 +1826,108 @@
 
         const voteUrl = `${baseUrl}?vote=${id}`;
         document.getElementById('votingUrlText').innerText = voteUrl;
+        document.getElementById('coPlayUrlText').innerText = voteUrl;
 
-        // Render QR Code
-        const qrContainer = document.getElementById('qrcode');
-        qrContainer.innerHTML = '';
-        if (typeof QRCode !== 'undefined') {
-          new QRCode(qrContainer, { text: voteUrl, width: 140, height: 140 });
-        } else {
-          qrContainer.innerText = "QR-Code Generierung aktiv.";
-        }
+        // Render QR Codes
+        ['qrcode', 'coPlayQrcode'].forEach(containerId => {
+          const qrContainer = document.getElementById(containerId);
+          if (!qrContainer) return;
+          qrContainer.innerHTML = '';
+          if (typeof QRCode !== 'undefined') {
+            new QRCode(qrContainer, { text: voteUrl, width: 140, height: 140 });
+          } else {
+            qrContainer.innerText = "QR-Code Generierung aktiv.";
+          }
+        });
       });
 
       state.peer.on('connection', (conn) => {
         state.peerConnections.push(conn);
-        document.getElementById('connectedClientsCount').innerText = state.peerConnections.length;
+        const countStr = String(state.peerConnections.length);
+        document.getElementById('connectedClientsCount').innerText = countStr;
+        const coPlayCount = document.getElementById('coPlayPlayersCount');
+        if (coPlayCount) coPlayCount.innerText = countStr;
+
+        conn.on('open', () => {
+          conn.send({ type: 'question_sync', qIdx: state.currentLevelIdx, sessionId: state.sessionId });
+        });
 
         conn.on('data', (data) => {
-          if (data && data.type === 'vote' && ['A', 'B', 'C', 'D'].includes(data.choice)) {
-            state.manualVotes[data.choice]++;
-            updateAudienceBarsFromManual();
+          if (!data || data.type !== 'vote') return;
+          const choice = data.choice;
+          if (!['A', 'B', 'C', 'D'].includes(choice)) return;
+          const qIdx = typeof data.qIdx === 'number' ? data.qIdx : state.currentLevelIdx;
+          if (qIdx !== state.currentLevelIdx || state.isRevealed) return;
+
+          const voterId = String(data.voterId || conn.peer || 'anon');
+          const playerName = String(data.playerName || 'Gast').trim().slice(0, 24) || 'Gast';
+
+          if (!state.questionVotesByVoter[qIdx]) {
+            state.questionVotesByVoter[qIdx] = {};
           }
+          // Deduplicate: strictly 1 vote per voterId per question
+          if (state.questionVotesByVoter[qIdx][voterId]) {
+            conn.send({ type: 'vote_ack', accepted: false, qIdx, reason: 'already_voted' });
+            return;
+          }
+
+          state.questionVotesByVoter[qIdx][voterId] = {
+            choice,
+            name: playerName,
+            ts: Date.now()
+          };
+
+          if (!state.leaderboard[voterId]) {
+            state.leaderboard[voterId] = { name: playerName, score: 0, answered: 0, correct: 0 };
+          } else {
+            state.leaderboard[voterId].name = playerName;
+          }
+
+          state.manualVotes[choice]++;
+          updateAudienceBarsFromManual();
+          renderLeaderboard();
+          conn.send({ type: 'vote_ack', accepted: true, qIdx, choice });
         });
       });
     }
 
-    function changeManualVote(letter, delta) {
-      state.manualVotes[letter] = Math.max(0, state.manualVotes[letter] + delta);
-      document.getElementById(`manualCnt${letter}`).innerText = state.manualVotes[letter];
+    function broadcastQuestionToVoters(qIdx) {
+      state.peerConnections.forEach(conn => {
+        if (conn && conn.open) {
+          conn.send({ type: 'question_sync', qIdx, sessionId: state.sessionId });
+        }
+      });
+    }
+
+    function syncAudienceVotesFromCoPlay(qIdx) {
+      const roundVotes = state.questionVotesByVoter[qIdx] || {};
+      const counts = { A: 0, B: 0, C: 0, D: 0 };
+      Object.values(roundVotes).forEach(v => {
+        if (counts[v.choice] !== undefined) counts[v.choice]++;
+      });
+      // Merge with any manual hall counts if higher
+      ['A', 'B', 'C', 'D'].forEach(k => {
+        if (counts[k] > state.manualVotes[k]) {
+          state.manualVotes[k] = counts[k];
+          const el = document.getElementById(`manualCnt${k}`);
+          if (el) el.innerText = state.manualVotes[k];
+        }
+      });
       updateAudienceBarsFromManual();
     }
 
     function resetManualVotes() {
       state.manualVotes = { A: 0, B: 0, C: 0, D: 0 };
       ['A','B','C','D'].forEach(k => document.getElementById(`manualCnt${k}`).innerText = 0);
+      syncAudienceVotesFromCoPlay(state.currentLevelIdx);
+      updateAudienceBarsFromManual();
+    }
+
+    function changeManualVote(letter, delta) {
+      if (!['A', 'B', 'C', 'D'].includes(letter)) return;
+      state.manualVotes[letter] = Math.max(0, (state.manualVotes[letter] || 0) + delta);
+      const el = document.getElementById(`manualCnt${letter}`);
+      if (el) el.innerText = state.manualVotes[letter];
       updateAudienceBarsFromManual();
     }
 
@@ -1678,14 +1972,70 @@
 
 
     /* --------------------------------------------------------------------------
-       8. SMARTPHONE VOTER CLIENT VIEW
+       8. SMARTPHONE VOTER & CO-PLAY CLIENT VIEW (1 Vote Per Phone per Question)
        -------------------------------------------------------------------------- */
+    function getOrCreateVoterId() {
+      let id = localStorage.getItem('wwm_voter_id');
+      if (!id) {
+        id = 'voter_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+        localStorage.setItem('wwm_voter_id', id);
+      }
+      return id;
+    }
+
+    function getQuestionVoteLockKey(qIdx) {
+      return `wwm_voted_${window.mobileSessionId || 'wwm_show_session'}_${qIdx}`;
+    }
+
+    function refreshMobileQuestionLockUI(qIdx) {
+      window.mobileCurrentQIdx = qIdx;
+      const numEl = document.getElementById('mobileQuestionNum');
+      if (numEl) numEl.innerText = String(qIdx + 1);
+
+      const lockedChoice = localStorage.getItem(getQuestionVoteLockKey(qIdx));
+      const buttons = document.querySelectorAll('.mobile-vote-btn');
+      const feedbackEl = document.getElementById('voterFeedback');
+
+      if (lockedChoice) {
+        buttons.forEach(btn => {
+          btn.disabled = true;
+          btn.classList.add('opacity-40', 'cursor-not-allowed');
+        });
+        if (feedbackEl) {
+          feedbackEl.innerHTML = `<span class="text-emerald-400 font-bold">Deine Stimme (${lockedChoice}) für Frage ${qIdx + 1} ist gespeichert (1 Stimme pro Handy).</span>`;
+        }
+      } else {
+        buttons.forEach(btn => {
+          btn.disabled = false;
+          btn.classList.remove('opacity-40', 'cursor-not-allowed');
+        });
+        if (feedbackEl) {
+          feedbackEl.innerText = `Frage ${qIdx + 1}: Wähle deine Antwort (1 Stimme pro Handy).`;
+        }
+      }
+    }
+
     function initSmartphoneVoterView(roomId) {
       document.querySelector('main').classList.add('hidden');
       document.querySelector('header').classList.add('hidden');
       document.querySelector('footer').classList.add('hidden');
       const container = document.getElementById('mobileVoterContainer');
       container.classList.remove('hidden');
+
+      window.mobileVoterId = getOrCreateVoterId();
+      window.mobileSessionId = 'wwm_show_session';
+      window.mobileCurrentQIdx = 0;
+
+      const nameInput = document.getElementById('mobilePlayerNameInput');
+      const savedName = localStorage.getItem('wwm_player_name') || '';
+      if (nameInput) {
+        nameInput.value = savedName;
+        nameInput.addEventListener('input', (e) => {
+          localStorage.setItem('wwm_player_name', e.target.value.trim());
+        });
+      }
+
+      refreshMobileQuestionLockUI(0);
 
       if (typeof Peer === 'undefined') {
         document.getElementById('voterFeedback').innerText = "PeerJS nicht verfügbar.";
@@ -1696,17 +2046,48 @@
       window.peerClient.on('open', () => {
         window.voterConn = window.peerClient.connect(roomId);
         window.voterConn.on('open', () => {
-          document.getElementById('voterFeedback').innerText = "Mit der Studio-Show verbunden!";
+          if (!localStorage.getItem(getQuestionVoteLockKey(window.mobileCurrentQIdx))) {
+            document.getElementById('voterFeedback').innerText = "Mit der Studio-Show verbunden! Jetzt mitraten.";
+          }
+        });
+        window.voterConn.on('data', (data) => {
+          if (!data) return;
+          if (data.type === 'question_sync') {
+            if (data.sessionId) window.mobileSessionId = data.sessionId;
+            refreshMobileQuestionLockUI(data.qIdx || 0);
+          } else if (data.type === 'vote_ack') {
+            if (data.accepted) {
+              localStorage.setItem(getQuestionVoteLockKey(data.qIdx), data.choice);
+              refreshMobileQuestionLockUI(data.qIdx);
+            }
+          }
         });
       });
     }
 
     function sendMobileVote(choice) {
+      const qIdx = window.mobileCurrentQIdx || 0;
+      const lockKey = getQuestionVoteLockKey(qIdx);
+      if (localStorage.getItem(lockKey)) {
+        refreshMobileQuestionLockUI(qIdx);
+        return;
+      }
+
+      const nameInput = document.getElementById('mobilePlayerNameInput');
+      const playerName = (nameInput && nameInput.value.trim()) || localStorage.getItem('wwm_player_name') || 'Gast';
+      localStorage.setItem('wwm_player_name', playerName);
+
+      localStorage.setItem(lockKey, choice);
+      refreshMobileQuestionLockUI(qIdx);
+
       if (window.voterConn && window.voterConn.open) {
-        window.voterConn.send({ type: 'vote', choice: choice });
-        document.getElementById('voterFeedback').innerHTML = `<span class="text-green-400 font-bold">Stimme für ${choice} gesendet!</span>`;
-      } else {
-        document.getElementById('voterFeedback').innerText = `Stimme für ${choice} gewählt.`;
+        window.voterConn.send({
+          type: 'vote',
+          choice: choice,
+          qIdx: qIdx,
+          voterId: window.mobileVoterId,
+          playerName: playerName
+        });
       }
     }
 
@@ -1736,6 +2117,7 @@
 
       document.getElementById('endGamePrize').innerText = winAmount;
       openModal('modalEndGame');
+      renderLeaderboard();
     }
 
     function triggerVictory() {
@@ -1745,6 +2127,7 @@
       document.getElementById('endGameMessage').innerText = `Unfassbar! Du hast alle 15 Fragen richtig beantwortet und gewinnst den Hauptpreis:`;
       document.getElementById('endGamePrize').innerText = topPrize;
       openModal('modalEndGame');
+      renderLeaderboard();
     }
 
     function resetGame() {
@@ -1757,113 +2140,66 @@
 
 
     /* --------------------------------------------------------------------------
-       10. ADMINBEREICH MANAGERS & IMAGE / AUDIO UPLOADS
+       10. ADMIN EDITOR & DATA MANAGEMENT
        -------------------------------------------------------------------------- */
-    function switchAdminTab(tab) {
-      document.querySelectorAll('.admin-tab-btn').forEach(b => {
-        b.className = 'admin-tab-btn flex-1 py-2 px-3 rounded-lg transition text-slate-300 hover:text-white font-bold';
+    function switchAdminTab(tabName) {
+      document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+        btn.className = 'admin-tab-btn flex-1 py-2 px-3 rounded-lg transition text-slate-300 hover:text-white';
       });
-      document.querySelectorAll('.admin-tab-content').forEach(c => c.classList.add('hidden'));
+      document.querySelectorAll('.admin-tab-content').forEach(el => el.classList.add('hidden'));
 
-      if (tab === 'questions') {
-        document.getElementById('adminTabBtnQuestions').className = 'admin-tab-btn flex-1 py-2 px-3 rounded-lg transition bg-amber-500 text-slate-950 font-bold';
-        document.getElementById('adminTabQuestions').classList.remove('hidden');
-        renderAdminQuestions();
-      } else if (tab === 'audio') {
-        document.getElementById('adminTabBtnAudio').className = 'admin-tab-btn flex-1 py-2 px-3 rounded-lg transition bg-amber-500 text-slate-950 font-bold';
-        document.getElementById('adminTabAudio').classList.remove('hidden');
-      } else if (tab === 'prizes') {
-        document.getElementById('adminTabBtnPrizes').className = 'admin-tab-btn flex-1 py-2 px-3 rounded-lg transition bg-amber-500 text-slate-950 font-bold';
-        document.getElementById('adminTabPrizes').classList.remove('hidden');
-        renderAdminPrizes();
-      } else if (tab === 'audienceAdmin') {
-        document.getElementById('adminTabBtnAudienceAdmin').className = 'admin-tab-btn flex-1 py-2 px-3 rounded-lg transition bg-amber-500 text-slate-950 font-bold';
-        document.getElementById('adminTabAudienceAdmin').classList.remove('hidden');
-      }
+      const map = {
+        questions: { btn: 'adminTabBtnQuestions', panel: 'adminTabQuestions' },
+        audio: { btn: 'adminTabBtnAudio', panel: 'adminTabAudio' },
+        prizes: { btn: 'adminTabBtnPrizes', panel: 'adminTabPrizes' },
+        audienceAdmin: { btn: 'adminTabBtnAudienceAdmin', panel: 'adminTabAudienceAdmin' }
+      };
+      const target = map[tabName];
+      if (!target) return;
+      document.getElementById(target.btn).className = 'admin-tab-btn flex-1 py-2 px-3 rounded-lg transition bg-amber-500 text-slate-950';
+      document.getElementById(target.panel).classList.remove('hidden');
+
+      if (tabName === 'prizes') renderAdminPrizes();
     }
 
     function renderAdminQuestions() {
-      const list = document.getElementById('adminQuestionsList');
-      if (!list) return;
-      list.innerHTML = '';
+      const container = document.getElementById('adminQuestionsList');
+      if (!container) return;
+      container.innerHTML = '';
 
       state.questions.forEach((q, idx) => {
-        const item = document.createElement('div');
-        item.className = 'bg-slate-800/80 border border-slate-700 rounded-xl p-4 text-xs space-y-3';
-
-        item.innerHTML = `
-          <div class="flex items-center justify-between font-bold text-amber-400 border-b border-slate-700 pb-2">
-            <span>Stufe ${idx + 1} (${state.moneyLevels[idx] ? state.moneyLevels[idx].amount : ''})</span>
-            <span class="text-slate-400">Frage #${idx + 1}</span>
-          </div>
-
-          <div>
-            <label class="block font-bold text-slate-300 mb-1">Fragentext:</label>
-            <input type="text" data-idx="${idx}" data-field="text" value="${escapeHtml(q.text)}" class="admin-input w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white">
-          </div>
-
-          <div class="bg-slate-900/60 p-2.5 rounded-lg border border-slate-700/80 space-y-2">
-            <label class="block font-bold text-amber-300"><i class="fa-solid fa-image mr-1"></i> Bild für diese Frage (optional):</label>
-            <div class="flex flex-wrap items-center gap-2">
-              <input type="file" accept="image/*" onchange="handleQuestionImageUpload(${idx}, this)" class="bg-slate-800 border border-slate-700 rounded px-2 py-1 text-slate-300 text-[11px] flex-1">
-              <input type="text" data-idx="${idx}" data-field="image" placeholder="Oder Bild-URL..." value="${escapeHtml(q.image || '')}" class="admin-input bg-slate-800 border border-slate-700 rounded px-2 py-1 text-white text-[11px] flex-1">
-              ${q.image ? `<button onclick="removeQuestionImage(${idx})" class="bg-red-900/60 hover:bg-red-800 text-red-200 px-2 py-1 rounded border border-red-700 font-bold">Entfernen</button>` : ''}
-            </div>
-            ${q.image ? `<img src="${q.image}" class="max-h-20 rounded border border-slate-700 mt-1">` : ''}
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div>
-              <label class="block font-bold text-slate-300">Antwort A:</label>
-              <input type="text" data-idx="${idx}" data-field="a" value="${escapeHtml(q.a)}" class="admin-input w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white">
-            </div>
-            <div>
-              <label class="block font-bold text-slate-300">Antwort B:</label>
-              <input type="text" data-idx="${idx}" data-field="b" value="${escapeHtml(q.b)}" class="admin-input w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white">
-            </div>
-            <div>
-              <label class="block font-bold text-slate-300">Antwort C:</label>
-              <input type="text" data-idx="${idx}" data-field="c" value="${escapeHtml(q.c)}" class="admin-input w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white">
-            </div>
-            <div>
-              <label class="block font-bold text-slate-300">Antwort D:</label>
-              <input type="text" data-idx="${idx}" data-field="d" value="${escapeHtml(q.d)}" class="admin-input w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white">
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-700/60">
-            <div class="flex items-center space-x-3">
-              <span class="font-bold text-slate-300">Richtige Antwort:</span>
-              ${['A','B','C','D'].map(letter => `
+        const prizeLabel = state.moneyLevels[idx] ? state.moneyLevels[idx].amount : `Frage ${idx + 1}`;
+        const card = document.createElement('div');
+        card.className = 'bg-slate-800/80 border border-slate-700 rounded-xl p-3.5 space-y-2.5 text-xs';
+        card.innerHTML = `
+          <div class="flex items-center justify-between border-b border-slate-700 pb-1.5">
+            <span class="font-bold text-amber-400">Frage ${idx + 1} (${escapeHtml(prizeLabel)})</span>
+            <div class="flex items-center space-x-2">
+              <span class="text-slate-400">Richtig:</span>
+              ${['A', 'B', 'C', 'D'].map(letter => `
                 <label class="inline-flex items-center space-x-1 cursor-pointer">
-                  <input type="radio" name="correct_${idx}" value="${letter}" ${q.correct.toUpperCase() === letter ? 'checked' : ''} class="admin-radio text-amber-500 focus:ring-0">
-                  <span class="text-white font-bold">${letter}</span>
+                  <input type="radio" name="correct_${idx}" value="${letter}" ${q.correct === letter ? 'checked' : ''} class="accent-amber-400">
+                  <span class="font-bold">${letter}</span>
                 </label>
               `).join('')}
             </div>
-
-            <div class="flex-1 min-w-[200px]">
-              <input type="text" data-idx="${idx}" data-field="hint" placeholder="Telefonjoker-Hinweis..." value="${escapeHtml(q.hint || '')}" class="admin-input w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-slate-300 text-[11px]">
-            </div>
+          </div>
+          <div>
+            <input type="text" data-field="text" value="${escapeHtml(q.text)}" placeholder="Fragetext" class="admin-input w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white font-semibold">
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input type="text" data-field="a" value="${escapeHtml(q.a)}" placeholder="Antwort A" class="admin-input bg-slate-900 border border-slate-700 rounded px-2.5 py-1 text-white">
+            <input type="text" data-field="b" value="${escapeHtml(q.b)}" placeholder="Antwort B" class="admin-input bg-slate-900 border border-slate-700 rounded px-2.5 py-1 text-white">
+            <input type="text" data-field="c" value="${escapeHtml(q.c)}" placeholder="Antwort C" class="admin-input bg-slate-900 border border-slate-700 rounded px-2.5 py-1 text-white">
+            <input type="text" data-field="d" value="${escapeHtml(q.d)}" placeholder="Antwort D" class="admin-input bg-slate-900 border border-slate-700 rounded px-2.5 py-1 text-white">
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input type="text" data-field="hint" value="${escapeHtml(q.hint || '')}" placeholder="Telefonjoker-Hinweis (optional)" class="admin-input bg-slate-900 border border-slate-700 rounded px-2.5 py-1 text-slate-300">
+            <input type="text" data-field="image" value="${escapeHtml(q.image || '')}" placeholder="Bild-URL (optional)" class="admin-input bg-slate-900 border border-slate-700 rounded px-2.5 py-1 text-slate-300">
           </div>
         `;
-
-        list.appendChild(item);
+        container.appendChild(card);
       });
-    }
-
-    function handleQuestionImageUpload(idx, input) {
-      if (input.files && input.files[0]) {
-        compressImage(input.files[0], (base64) => {
-          state.questions[idx].image = base64;
-          renderAdminQuestions();
-        });
-      }
-    }
-
-    function removeQuestionImage(idx) {
-      state.questions[idx].image = "";
-      renderAdminQuestions();
     }
 
     function compressImage(file, callback) {
@@ -1978,6 +2314,7 @@
       if (document.getElementById('audioPresetLockIn')) audio.presets.lockIn = document.getElementById('audioPresetLockIn').value;
       if (document.getElementById('audioPresetCorrect')) audio.presets.correct = document.getElementById('audioPresetCorrect').value;
       if (document.getElementById('audioPresetWrong')) audio.presets.wrong = document.getElementById('audioPresetWrong').value;
+      if (document.getElementById('audioPresetPhone')) audio.presets.phone = document.getElementById('audioPresetPhone').value;
 
       saveStateToStorage();
       updateHeader();
@@ -2055,6 +2392,7 @@
       }
       if (id === 'modalPhone') {
         clearInterval(state.phoneTimerInterval);
+        audio.stopPhoneAudio();
       }
     }
 
@@ -2214,28 +2552,53 @@
       document.getElementById('fileLockInUpload').addEventListener('change', (e) => handleAudioFileUpload('lockIn', e.target));
       document.getElementById('fileCorrectUpload').addEventListener('change', (e) => handleAudioFileUpload('correct', e.target));
       document.getElementById('fileWrongUpload').addEventListener('change', (e) => handleAudioFileUpload('wrong', e.target));
+      document.getElementById('filePhoneUpload').addEventListener('change', (e) => handleAudioFileUpload('phone', e.target));
 
       // Audio Test & Stop Buttons (No endless loop!)
       document.getElementById('btnTestBgm1').addEventListener('click', () => audio.testSound('bgm1'));
-      document.getElementById('btnStopBgm1').addEventListener('click', () => audio.stopBGM());
+      document.getElementById('btnStopBgm1').addEventListener('click', () => audio.stopAllPreviewAudio());
       
       document.getElementById('btnTestBgm2').addEventListener('click', () => audio.testSound('bgm2'));
-      document.getElementById('btnStopBgm2').addEventListener('click', () => audio.stopBGM());
+      document.getElementById('btnStopBgm2').addEventListener('click', () => audio.stopAllPreviewAudio());
 
       document.getElementById('btnTestBgm3').addEventListener('click', () => audio.testSound('bgm3'));
-      document.getElementById('btnStopBgm3').addEventListener('click', () => audio.stopBGM());
+      document.getElementById('btnStopBgm3').addEventListener('click', () => audio.stopAllPreviewAudio());
 
       document.getElementById('btnTestLockIn').addEventListener('click', () => audio.testSound('lockIn'));
-      document.getElementById('btnStopLockIn').addEventListener('click', () => audio.stopBGM());
+      document.getElementById('btnStopLockIn').addEventListener('click', () => audio.stopAllPreviewAudio());
 
       document.getElementById('btnTestCorrect').addEventListener('click', () => audio.testSound('correct'));
-      document.getElementById('btnStopCorrect').addEventListener('click', () => audio.stopBGM());
+      document.getElementById('btnStopCorrect').addEventListener('click', () => audio.stopAllPreviewAudio());
 
       document.getElementById('btnTestWrong').addEventListener('click', () => audio.testSound('wrong'));
-      document.getElementById('btnStopWrong').addEventListener('click', () => audio.stopBGM());
+      document.getElementById('btnStopWrong').addEventListener('click', () => audio.stopAllPreviewAudio());
+
+      document.getElementById('btnTestPhone').addEventListener('click', () => audio.testSound('phone'));
+      document.getElementById('btnStopPhone').addEventListener('click', () => audio.stopAllPreviewAudio());
+
+      // Co-Play QR & Leaderboard Modals
+      document.getElementById('btnOpenCoPlayQR').addEventListener('click', () => {
+        if (!state.peer) initPeerJSHost();
+        openModal('modalCoPlayQR');
+      });
+      document.getElementById('btnCloseCoPlayQR').addEventListener('click', () => closeModal('modalCoPlayQR'));
+      document.getElementById('btnDoneCoPlayQR').addEventListener('click', () => closeModal('modalCoPlayQR'));
+
+      document.getElementById('btnOpenLeaderboard').addEventListener('click', () => {
+        renderLeaderboard();
+        openModal('modalLeaderboard');
+      });
+      document.getElementById('btnCloseLeaderboard').addEventListener('click', () => closeModal('modalLeaderboard'));
+      document.getElementById('btnDoneLeaderboard').addEventListener('click', () => closeModal('modalLeaderboard'));
+      document.getElementById('btnResetLeaderboard').addEventListener('click', () => {
+        state.leaderboard = {};
+        state.questionVotesByVoter = {};
+        renderLeaderboard();
+        showToast("Gäste-Punkte zurückgesetzt", true);
+      });
 
       // Audio Presets Dropdown Change Handlers
-      ['Bgm1', 'Bgm2', 'Bgm3', 'LockIn', 'Correct', 'Wrong'].forEach(k => {
+      ['Bgm1', 'Bgm2', 'Bgm3', 'LockIn', 'Correct', 'Wrong', 'Phone'].forEach(k => {
         const el = document.getElementById(`audioPreset${k}`);
         if (el) {
           el.addEventListener('change', (e) => {
@@ -2328,4 +2691,3 @@
   </script>
 </body>
 </html>
-```
