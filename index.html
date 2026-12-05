@@ -143,6 +143,12 @@
 
       <!-- Controls Header -->
       <div class="flex items-center flex-wrap gap-2">
+        <!-- Willkommens-Jingle Button -->
+        <button id="btnIntroJingle" title="Willkommens-Jingle starten / stoppen" class="bg-gradient-to-r from-amber-600 to-yellow-500 hover:from-amber-500 hover:to-yellow-400 text-slate-950 font-black text-xs px-3 py-2 rounded-xl border border-amber-300 shadow-glow-gold transition flex items-center space-x-1.5">
+          <i class="fa-solid fa-clapperboard" id="introJingleIcon"></i>
+          <span id="introJingleText">Intro-Jingle</span>
+        </button>
+
         <!-- Audio Quick Controls -->
         <div class="flex items-center bg-slate-800/90 rounded-xl p-1.5 border border-slate-700 space-x-2">
           <button id="btnBgmToggle" title="Hintergrundmusik an/aus" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-700 hover:bg-slate-600 transition flex items-center space-x-1.5">
@@ -173,7 +179,7 @@
         </button>
 
         <!-- Auswahlrunde (Fastest Finger First) Button -->
-        <button id="btnOpenFastestFinger" title="Auswahlrunde (Sortierfrage) starten" class="bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs px-3 py-2 rounded-xl border border-amber-400 transition flex items-center space-x-1.5">
+        <button id="btnOpenFastestFinger" title="Auswahlrunde (Sortierfrage) öffnen" class="bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs px-3 py-2 rounded-xl border border-amber-400 transition flex items-center space-x-1.5">
           <i class="fa-solid fa-arrow-down-1-9"></i>
           <span>Auswahlrunde</span>
         </button>
@@ -279,10 +285,17 @@
 
       <!-- MODERATOR CONTROL BAR -->
       <div id="moderatorControlBar" class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 shadow-lg">
-        <button id="btnWalkAway" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-4 py-2 rounded-xl text-xs sm:text-sm border border-slate-700 transition flex items-center space-x-2">
-          <i class="fa-solid fa-sack-dollar text-amber-400"></i>
-          <span>Aufhören & Gewinn sichern</span>
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnWalkAway" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm border border-slate-700 transition flex items-center space-x-2">
+            <i class="fa-solid fa-sack-dollar text-amber-400"></i>
+            <span>Aufhören & Gewinn sichern</span>
+          </button>
+
+          <button id="btnEndAfterWrong" class="hidden bg-red-600/90 hover:bg-red-500 text-white font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm border border-red-400 transition flex items-center space-x-2">
+            <i class="fa-solid fa-flag-checkered"></i>
+            <span>Spiel beenden (Sicherheitsstufe)</span>
+          </button>
+        </div>
 
         <div class="flex items-center space-x-2 ml-auto">
           <button id="btnReveal" disabled class="disabled:opacity-40 disabled:cursor-not-allowed bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-5 py-2 rounded-xl text-xs sm:text-sm shadow-glow-gold transition flex items-center space-x-2">
@@ -439,6 +452,32 @@
           <div>
             <p class="font-bold text-amber-300">Zuverlässige Speicherung großer Audio-Dateien (IndexedDB):</p>
             <p class="text-[11px] text-slate-400">Hochgeladene Dateien erscheinen sofort im Dropdown (`📁 Eigene Datei: ...`). Mit Stopp kannst du jede Vorschau sofort anhalten.</p>
+          </div>
+        </div>
+
+        <h3 class="font-bold text-amber-400 text-sm pt-1 border-b border-slate-800 pb-1">Show-Intro & Willkommens-Jingle</h3>
+
+        <div class="bg-slate-800/80 border border-amber-500/50 rounded-xl p-3.5 space-y-2">
+          <div class="flex justify-between items-center font-bold text-amber-300">
+            <span>🎬 Willkommens-Jingle („Wer wird Millionär?“ Show-Start)</span>
+            <div class="flex items-center space-x-2">
+              <button id="btnTestIntroJingle" class="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 rounded text-amber-300 font-bold"><i class="fa-solid fa-play mr-1"></i> Testen</button>
+              <button id="btnStopIntroJingle" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 rounded text-red-400 font-bold"><i class="fa-solid fa-square mr-1"></i> Stopp</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-400 mb-1">Ausgewählter Sound / Preset:</label>
+              <select id="audioPresetIntroJingle" class="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1 text-white">
+                <option value="wwm_show_intro">Klassische Show-Eröffnungs-Fanfare</option>
+                <option value="mute">Stumm</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-400 mb-1">Eigene MP3/WAV uploaden:</label>
+              <input type="file" accept="audio/*" id="fileIntroJingleUpload" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-slate-300 text-[11px]">
+              <span id="statusIntroJingleUpload" class="text-[10px] text-green-400 font-bold block mt-1"></span>
+            </div>
           </div>
         </div>
 
@@ -958,12 +997,12 @@
         <i class="fa-solid fa-xmark text-xl"></i>
       </button>
       <div class="text-center space-y-1">
-        <span class="text-[11px] uppercase tracking-widest font-bold text-amber-400 bg-amber-500/10 border border-amber-400/40 px-3 py-0.5 rounded-full">Auswahlrunde · Fastest Finger First</span>
+        <span id="fastestStatusPill" class="text-[11px] uppercase tracking-widest font-bold text-amber-300 bg-amber-500/15 border border-amber-400/50 px-3 py-0.5 rounded-full">Bereit zum Start · Gäste warten</span>
         <h3 id="fastestPromptDisplay" class="text-lg sm:text-xl font-black text-white pt-1">Sortierfrage</h3>
-        <p class="text-xs text-slate-300">Alle verbundenen Handys können jetzt die 4 Begriffe in die richtige Reihenfolge tippen!</p>
+        <p id="fastestSubInstruction" class="text-xs text-slate-300">Drücke auf „Frage jetzt für alle starten!“, damit die Aufgabe gleichzeitig auf allen Handys erscheint.</p>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+      <div id="fastestItemsPreviewGrid" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
         <div class="wwm-box px-4 py-3 flex items-center space-x-3"><span class="font-mono font-black text-amber-400">A:</span><span id="fastestItemA" class="font-semibold">---</span></div>
         <div class="wwm-box px-4 py-3 flex items-center space-x-3"><span class="font-mono font-black text-amber-400">B:</span><span id="fastestItemB" class="font-semibold">---</span></div>
         <div class="wwm-box px-4 py-3 flex items-center space-x-3"><span class="font-mono font-black text-amber-400">C:</span><span id="fastestItemC" class="font-semibold">---</span></div>
@@ -981,7 +1020,7 @@
           <button id="btnResetFastestSubmissions" type="button" class="text-slate-400 hover:text-red-300 underline">Runde zurücksetzen</button>
         </div>
         <div id="fastestResultsList" class="max-h-48 overflow-y-auto space-y-1.5 text-xs">
-          <p class="text-slate-400 italic">Warte auf Eingaben der Teilnehmer...</p>
+          <p class="text-slate-400 italic">Noch nicht gestartet – klicke unten auf „Frage jetzt für alle starten!“.</p>
         </div>
       </div>
 
@@ -989,11 +1028,14 @@
         <button id="btnOpenCoPlayFromFastest" type="button" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-4 py-2 rounded-xl text-xs">
           <i class="fa-solid fa-qrcode mr-1"></i> Mitrate-QR zeigen
         </button>
-        <div class="flex items-center gap-2 ml-auto">
-          <button id="btnRevealFastest" type="button" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-5 py-2 rounded-xl text-xs shadow-glow-gold">
+        <div class="flex flex-wrap items-center gap-2 ml-auto">
+          <button id="btnLaunchFastestNow" type="button" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-5 py-2 rounded-xl text-xs shadow-glow-green">
+            <i class="fa-solid fa-play mr-1"></i> Frage jetzt für alle starten!
+          </button>
+          <button id="btnRevealFastest" type="button" disabled class="disabled:opacity-40 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-5 py-2 rounded-xl text-xs shadow-glow-gold">
             <i class="fa-solid fa-key mr-1"></i> Reihenfolge auflösen
           </button>
-          <button id="btnStartMainFromFastest" type="button" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-5 py-2 rounded-xl text-xs">
+          <button id="btnStartMainFromFastest" type="button" class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-4 py-2 rounded-xl text-xs">
             Hauptspiel starten <i class="fa-solid fa-arrow-right ml-1"></i>
           </button>
         </div>
@@ -1025,6 +1067,15 @@
       <button id="mobileBtnB" onclick="sendMobileVote('B')" class="mobile-vote-btn w-full py-8 bg-blue-900 border-2 border-amber-400 hover:bg-amber-500 hover:text-slate-950 rounded-2xl font-black text-3xl text-amber-300 shadow-glow-gold active:scale-95 transition">B</button>
       <button id="mobileBtnC" onclick="sendMobileVote('C')" class="mobile-vote-btn w-full py-8 bg-blue-900 border-2 border-amber-400 hover:bg-amber-500 hover:text-slate-950 rounded-2xl font-black text-3xl text-amber-300 shadow-glow-gold active:scale-95 transition">C</button>
       <button id="mobileBtnD" onclick="sendMobileVote('D')" class="mobile-vote-btn w-full py-8 bg-blue-900 border-2 border-amber-400 hover:bg-amber-500 hover:text-slate-950 rounded-2xl font-black text-3xl text-amber-300 shadow-glow-gold active:scale-95 transition">D</button>
+    </div>
+
+    <!-- Fastest Finger First Waiting Screen on Mobile -->
+    <div id="mobileFastestWaitBox" class="hidden my-auto max-w-sm mx-auto bg-slate-900/90 border-2 border-amber-400/70 rounded-2xl p-6 space-y-3 text-center">
+      <div class="inline-flex p-3 rounded-full bg-amber-500/20 text-amber-400 text-2xl animate-pulse">
+        <i class="fa-solid fa-hourglass-half"></i>
+      </div>
+      <h3 class="text-lg font-black text-amber-300">Gleich startet die Auswahlrunde!</h3>
+      <p class="text-xs text-slate-300">Gib oben schon mal deinen Namen ein. Sobald der Moderator die Frage startet, erscheinen hier sofort die 4 Begriffe zum Sortieren!</p>
     </div>
 
     <!-- Fastest Finger First Sorting View on Mobile -->
@@ -1192,10 +1243,13 @@
         this.bgmInterval = null;
         this.currentBgmAudio = null;
         this.currentSfxAudio = null;
+        this.currentIntroAudio = null;
+        this.introPlaying = false;
         this.testTimeout = null;
         this.phoneInterval = null;
         this.currentPhoneAudio = null;
         this.presets = {
+          introJingle: 'wwm_show_intro',
           bgm1: 'classic',
           bgm2: 'heartbeat',
           bgm3: 'dramatic',
@@ -1226,10 +1280,11 @@
         if (this.currentBgmAudio) this.currentBgmAudio.volume = val;
         if (this.currentSfxAudio) this.currentSfxAudio.volume = val;
         if (this.currentPhoneAudio) this.currentPhoneAudio.volume = val;
+        if (this.currentIntroAudio) this.currentIntroAudio.volume = val;
       }
 
       async loadCustomAudiosFromDB() {
-        const keys = ['bgm1', 'bgm2', 'bgm3', 'lockIn', 'correct', 'wrong', 'phone', 'fiftyFifty', 'safetyLevel', 'nextQuestionWin', 'millionWin'];
+        const keys = ['introJingle', 'bgm1', 'bgm2', 'bgm3', 'lockIn', 'correct', 'wrong', 'phone', 'fiftyFifty', 'safetyLevel', 'nextQuestionWin', 'millionWin'];
         for (const k of keys) {
           try {
             const blob = await audioDB.getAudio(k);
@@ -1270,10 +1325,57 @@
         clearTimeout(this.testTimeout);
         this.stopBGM();
         this.stopPhoneAudio();
+        this.stopIntroJingle();
         if (this.currentSfxAudio) {
           this.currentSfxAudio.pause();
           this.currentSfxAudio.currentTime = 0;
           this.currentSfxAudio = null;
+        }
+      }
+
+      playIntroJingle(onEndedCb) {
+        this.stopIntroJingle();
+        const preset = this.presets.introJingle;
+        if (preset === 'mute') return;
+        this.introPlaying = true;
+
+        if (preset === 'custom' && this.customFiles.introJingle) {
+          this.currentIntroAudio = new Audio(this.customFiles.introJingle.url);
+          this.currentIntroAudio.volume = this.volume;
+          this.currentIntroAudio.onended = () => {
+            this.introPlaying = false;
+            this.currentIntroAudio = null;
+            if (onEndedCb) onEndedCb();
+          };
+          this.currentIntroAudio.play().catch(() => {});
+          return;
+        }
+
+        const seq = [
+          { f: 146.8, d: 0.35, t: 0 },
+          { f: 220.0, d: 0.35, t: 220 },
+          { f: 293.7, d: 0.45, t: 440 },
+          { f: 349.2, d: 0.45, t: 720 },
+          { f: 440.0, d: 0.65, t: 1000 },
+          { f: 587.3, d: 1.1, t: 1420 }
+        ];
+        seq.forEach(n => {
+          setTimeout(() => {
+            if (this.introPlaying) this.playTone(n.f, 'triangle', n.d, 0.32);
+          }, n.t);
+        });
+        this.testTimeout = setTimeout(() => {
+          this.introPlaying = false;
+          if (onEndedCb) onEndedCb();
+        }, 2600);
+      }
+
+      stopIntroJingle() {
+        this.introPlaying = false;
+        if (this.currentIntroAudio) {
+          this.currentIntroAudio.pause();
+          this.currentIntroAudio.currentTime = 0;
+          this.currentIntroAudio = null;
         }
       }
 
@@ -1423,7 +1525,9 @@
 
       testSound(key) {
         this.stopAllPreviewAudio();
-        if (key === 'bgm1') {
+        if (key === 'introJingle') {
+          this.playIntroJingle();
+        } else if (key === 'bgm1') {
           this.startBGM(0);
           this.testTimeout = setTimeout(() => this.stopBGM(), 8000);
         } else if (key === 'bgm2') {
@@ -1464,7 +1568,9 @@
       moneyLevels: [],
       fastestFinger: JSON.parse(JSON.stringify(DEFAULT_FASTEST_FINGER)),
       fastestActive: false,
+      fastestStarted: false,
       fastestRevealed: false,
+      fastestStartEpoch: 0,
       fastestSubmissions: {},
       birthdayName: "Das Geburtstagskind",
       gameVariant: "classic",
@@ -1475,6 +1581,8 @@
       selectedAnswer: null,
       isLocked: false,
       isRevealed: false,
+      lastAnswerCorrect: true,
+      questionResults: {},
       eliminatedAnswers: [],
       usedJokers: { fiftyFifty: false, audience: false, phone: false, guest: false },
       manualVotes: { A: 0, B: 0, C: 0, D: 0 },
@@ -1557,21 +1665,25 @@
       for (let i = state.moneyLevels.length - 1; i >= 0; i--) {
         const lvl = state.moneyLevels[i];
         const isCurrent = i === state.currentLevelIdx;
-        const isPassed = i < state.currentLevelIdx;
+        const result = state.questionResults[i];
+        const isWrong = result === 'wrong';
+        const isPassed = result === 'correct' || (!isWrong && i < state.currentLevelIdx);
         const isSafety = lvl.safety && !(state.gameVariant === 'risk' && i === 9);
 
         const row = document.createElement('div');
         row.className = `flex items-center justify-between px-3 py-1 rounded-lg transition ${
           isCurrent
             ? 'bg-amber-500 text-slate-950 font-black shadow-glow-gold'
-            : isPassed
-              ? 'text-emerald-400 bg-slate-800/40'
-              : isSafety
-                ? 'text-white font-extrabold'
-                : 'text-amber-300/80'
+            : isWrong
+              ? 'bg-red-900/70 text-red-200 border border-red-500/70'
+              : isPassed
+                ? 'text-emerald-400 bg-slate-800/40'
+                : isSafety
+                  ? 'text-white font-extrabold'
+                  : 'text-amber-300/80'
         }`;
         row.innerHTML = `
-          <span class="w-7">${lvl.level}</span>
+          <span class="w-9">${lvl.level}${isWrong ? ' ✘' : ''}</span>
           <span>${escapeHtml(lvl.amount)}</span>
         `;
         container.appendChild(row);
@@ -1595,6 +1707,9 @@
       state.isLocked = false;
       state.isRevealed = false;
       state.eliminatedAnswers = [];
+
+      const endWrongBtn = document.getElementById('btnEndAfterWrong');
+      if (endWrongBtn) endWrongBtn.classList.add('hidden');
 
       syncAudienceVotesFromCoPlay(idx);
 
@@ -1656,6 +1771,8 @@
       const q = state.questions[state.currentLevelIdx];
       const correctLetter = (q.correct || 'A').toUpperCase();
       const isCorrect = (state.selectedAnswer === correctLetter);
+      state.lastAnswerCorrect = isCorrect;
+      state.questionResults[state.currentLevelIdx] = isCorrect ? 'correct' : 'wrong';
 
       if (q.revealImage && q.revealImage.trim() !== '') {
         const imgContainer = document.getElementById('questionImageContainer');
@@ -1677,7 +1794,9 @@
       });
 
       awardPointsForQuestion(state.currentLevelIdx, correctLetter);
+      renderPyramid();
       document.getElementById('btnReveal').disabled = true;
+      document.getElementById('btnNext').disabled = false;
 
       if (isCorrect) {
         const isFinalQuestion = state.currentLevelIdx >= state.questions.length - 1;
@@ -1692,10 +1811,11 @@
             setTimeout(() => audio.playSafetyLevelSFX(), 650);
           }
         }
-        document.getElementById('btnNext').disabled = false;
       } else {
         audio.playWrongSFX();
-        setTimeout(() => triggerGameOver(false), 1800);
+        const endWrongBtn = document.getElementById('btnEndAfterWrong');
+        if (endWrongBtn) endWrongBtn.classList.remove('hidden');
+        showToast("Falsch beantwortet (rot markiert) – du kannst trotzdem mit „Nächste Frage“ weiterspielen!", false);
       }
     }
 
@@ -2037,14 +2157,26 @@
         return;
       }
 
-      const peerInstance = new Peer(state.hostPeerId);
+      renderAllHostQRCodes(state.hostPeerId);
+
+      let peerInstance;
+      try {
+        peerInstance = new Peer(state.hostPeerId);
+      } catch (err) {
+        const ps = document.getElementById('peerStatus');
+        if (ps) ps.innerText = "Live-WebSocket in Vorschau blockiert (auf GitHub Pages aktiv)";
+        return;
+      }
       state.peer = peerInstance;
 
       peerInstance.on('error', (err) => {
         if (err && err.type === 'unavailable-id') {
           state.peer = null;
           initPeerJSHost(true);
+          return;
         }
+        const ps = document.getElementById('peerStatus');
+        if (ps) ps.innerText = "Live-WebSocket in Vorschau eingeschränkt (auf GitHub Pages aktiv)";
       });
 
       peerInstance.on('open', (id) => {
@@ -2060,19 +2192,7 @@
         updateConnectedClientsBadge();
 
         conn.on('open', () => {
-          conn.send({
-            type: 'question_sync',
-            qIdx: state.currentLevelIdx,
-            sessionId: state.sessionId,
-            mode: state.fastestActive ? 'fastest' : 'quiz',
-            fastestData: state.fastestActive ? {
-              prompt: state.fastestFinger.prompt,
-              a: state.fastestFinger.a,
-              b: state.fastestFinger.b,
-              c: state.fastestFinger.c,
-              d: state.fastestFinger.d
-            } : null
-          });
+          conn.send(buildSyncPayload(conn));
         });
 
         conn.on('close', () => {
@@ -2096,30 +2216,19 @@
                 renderLeaderboard();
               }
             }
-            const currentScore = (conn.voterId && state.leaderboard[conn.voterId]) ? state.leaderboard[conn.voterId].score : 0;
-            conn.send({
-              type: 'question_sync',
-              qIdx: state.currentLevelIdx,
-              sessionId: state.sessionId,
-              score: currentScore,
-              mode: state.fastestActive ? 'fastest' : 'quiz',
-              fastestData: state.fastestActive ? {
-                prompt: state.fastestFinger.prompt,
-                a: state.fastestFinger.a,
-                b: state.fastestFinger.b,
-                c: state.fastestFinger.c,
-                d: state.fastestFinger.d
-              } : null
-            });
+            conn.send(buildSyncPayload(conn));
             return;
           }
 
           if (data.type === 'fastest_submit') {
+            if (!state.fastestStarted) return;
             const voterId = String(data.voterId || conn.peer || 'anon');
             conn.voterId = voterId;
             const playerName = String(data.playerName || 'Gast').trim().slice(0, 24) || 'Gast';
             const order = String(data.order || '').toUpperCase().replace(/[^ABCD]/g, '').slice(0, 4);
-            const timeSec = typeof data.timeSec === 'number' ? data.timeSec : 0;
+            const serverElapsed = state.fastestStartEpoch > 0 ? Math.max(0.1, (Date.now() - state.fastestStartEpoch) / 1000) : 0;
+            const clientTime = typeof data.timeSec === 'number' && data.timeSec > 0 ? data.timeSec : serverElapsed;
+            const timeSec = Number(clientTime.toFixed(2));
             if (order.length === 4 && !state.fastestSubmissions[voterId]) {
               state.fastestSubmissions[voterId] = { voterId, name: playerName, order, timeSec };
               if (!state.leaderboard[voterId]) {
@@ -2172,6 +2281,26 @@
       });
     }
 
+    function buildSyncPayload(conn) {
+      const score = (conn && conn.voterId && state.leaderboard[conn.voterId]) ? state.leaderboard[conn.voterId].score : 0;
+      const mode = state.fastestActive ? (state.fastestStarted ? 'fastest_go' : 'fastest_wait') : 'quiz';
+      return {
+        type: 'question_sync',
+        qIdx: state.currentLevelIdx,
+        sessionId: state.sessionId,
+        score,
+        mode,
+        fastestData: state.fastestStarted ? {
+          prompt: state.fastestFinger.prompt,
+          a: state.fastestFinger.a,
+          b: state.fastestFinger.b,
+          c: state.fastestFinger.c,
+          d: state.fastestFinger.d,
+          roundEpoch: state.fastestStartEpoch
+        } : null
+      };
+    }
+
     function updateConnectedClientsBadge() {
       const countStr = String(state.peerConnections.length);
       const el1 = document.getElementById('connectedClientsCount');
@@ -2208,21 +2337,7 @@
     function broadcastQuestionToVoters(qIdx) {
       state.peerConnections.forEach(conn => {
         if (conn && conn.open) {
-          const score = (conn.voterId && state.leaderboard[conn.voterId]) ? state.leaderboard[conn.voterId].score : 0;
-          conn.send({
-            type: 'question_sync',
-            qIdx,
-            sessionId: state.sessionId,
-            score,
-            mode: state.fastestActive ? 'fastest' : 'quiz',
-            fastestData: state.fastestActive ? {
-              prompt: state.fastestFinger.prompt,
-              a: state.fastestFinger.a,
-              b: state.fastestFinger.b,
-              c: state.fastestFinger.c,
-              d: state.fastestFinger.d
-            } : null
-          });
+          conn.send(buildSyncPayload(conn));
         }
       });
     }
@@ -2232,16 +2347,47 @@
         state.fastestSubmissions = {};
       }
       state.fastestActive = true;
+      state.fastestStarted = false;
       state.fastestRevealed = false;
+      state.fastestStartEpoch = 0;
+
       const ff = state.fastestFinger || DEFAULT_FASTEST_FINGER;
-      document.getElementById('fastestPromptDisplay').innerText = ff.prompt;
+      document.getElementById('fastestStatusPill').innerText = 'Bereit zum Start · Gäste warten';
+      document.getElementById('fastestStatusPill').className = 'text-[11px] uppercase tracking-widest font-bold text-amber-300 bg-amber-500/15 border border-amber-400/50 px-3 py-0.5 rounded-full';
+      document.getElementById('fastestPromptDisplay').innerText = 'Auswahlrunde vorbereitet';
+      document.getElementById('fastestSubInstruction').innerText = 'Drücke unten auf „Frage jetzt für alle starten!“, damit die Aufgabe gleichzeitig auf allen Handys erscheint und die Zeit startet.';
+      document.getElementById('fastestItemsPreviewGrid').classList.add('hidden');
       document.getElementById('fastestItemA').innerText = ff.a;
       document.getElementById('fastestItemB').innerText = ff.b;
       document.getElementById('fastestItemC').innerText = ff.c;
       document.getElementById('fastestItemD').innerText = ff.d;
       document.getElementById('fastestSolutionBox').classList.add('hidden');
+      document.getElementById('btnRevealFastest').disabled = true;
+      document.getElementById('btnLaunchFastestNow').disabled = false;
+      document.getElementById('btnLaunchFastestNow').innerHTML = '<i class="fa-solid fa-play mr-1"></i> Frage jetzt für alle starten!';
+
       renderFastestFingerResults();
       openModal('modalFastestFinger');
+      broadcastQuestionToVoters(state.currentLevelIdx);
+    }
+
+    function launchFastestFingerNow() {
+      const ff = state.fastestFinger || DEFAULT_FASTEST_FINGER;
+      state.fastestStarted = true;
+      state.fastestRevealed = false;
+      state.fastestStartEpoch = Date.now();
+
+      document.getElementById('fastestStatusPill').innerText = '● LÄUFT LIVE · Zeitmessung aktiv';
+      document.getElementById('fastestStatusPill').className = 'text-[11px] uppercase tracking-widest font-bold text-emerald-300 bg-emerald-500/20 border border-emerald-400 px-3 py-0.5 rounded-full';
+      document.getElementById('fastestPromptDisplay').innerText = ff.prompt;
+      document.getElementById('fastestSubInstruction').innerText = 'Die Aufgabe ist jetzt auf allen Handys sichtbar – die Zeit läuft!';
+      document.getElementById('fastestItemsPreviewGrid').classList.remove('hidden');
+      document.getElementById('btnRevealFastest').disabled = false;
+      document.getElementById('btnLaunchFastestNow').disabled = true;
+      document.getElementById('btnLaunchFastestNow').innerHTML = '<i class="fa-solid fa-bolt mr-1"></i> Runde läuft!';
+
+      audio.playLockInSFX();
+      renderFastestFingerResults();
       broadcastQuestionToVoters(state.currentLevelIdx);
     }
 
@@ -2271,7 +2417,9 @@
       if (!container) return;
 
       if (all.length === 0) {
-        container.innerHTML = '<p class="text-slate-400 italic">Warte auf Eingaben der Teilnehmer...</p>';
+        container.innerHTML = state.fastestStarted
+          ? '<p class="text-slate-400 italic">Warte auf Eingaben der Teilnehmer...</p>'
+          : '<p class="text-slate-400 italic">Noch nicht gestartet – klicke unten auf „Frage jetzt für alle starten!“.</p>';
         return;
       }
 
@@ -2355,7 +2503,12 @@
       }
 
       if (!window.peerClient || window.peerClient.destroyed) {
-        window.peerClient = new Peer();
+        try {
+          window.peerClient = new Peer();
+        } catch (err) {
+          setMobileConnStatus('WebSocket in Vorschau blockiert (auf GitHub Pages aktiv)', false);
+          return;
+        }
         window.peerClient.on('open', () => {
           openMobileDataConn();
         });
@@ -2399,7 +2552,9 @@
             const scEl = document.getElementById('mobileScoreText');
             if (scEl) scEl.innerText = String(data.score);
           }
-          if (data.mode === 'fastest' && data.fastestData) {
+          if (data.mode === 'fastest_wait') {
+            showMobileFastestWaitMode();
+          } else if (data.mode === 'fastest_go' && data.fastestData) {
             showMobileFastestMode(data.fastestData);
           } else {
             showMobileQuizMode();
@@ -2477,13 +2632,28 @@
       document.getElementById('mobileModeTitle').innerText = 'LIVE-MITRATEN';
       document.getElementById('mobileSubHeader').classList.remove('hidden');
       document.getElementById('mobileStandardGrid').classList.remove('hidden');
+      document.getElementById('mobileFastestWaitBox').classList.add('hidden');
       document.getElementById('mobileFastestBox').classList.add('hidden');
+    }
+
+    function showMobileFastestWaitMode() {
+      window.mobileFastestStartTime = null;
+      window.mobileSortSubmitted = false;
+      window.mobileSortOrder = [];
+      document.getElementById('mobileModeTitle').innerText = 'AUSWAHLRUNDE';
+      document.getElementById('mobileSubHeader').classList.add('hidden');
+      document.getElementById('mobileStandardGrid').classList.add('hidden');
+      document.getElementById('mobileFastestBox').classList.add('hidden');
+      document.getElementById('mobileFastestWaitBox').classList.remove('hidden');
+      const fb = document.getElementById('voterFeedback');
+      if (fb) fb.innerText = 'Bereitmachen – gleich startet die Sortierfrage!';
     }
 
     function showMobileFastestMode(fastestData) {
       document.getElementById('mobileModeTitle').innerText = 'AUSWAHLRUNDE';
       document.getElementById('mobileSubHeader').classList.add('hidden');
       document.getElementById('mobileStandardGrid').classList.add('hidden');
+      document.getElementById('mobileFastestWaitBox').classList.add('hidden');
       document.getElementById('mobileFastestBox').classList.remove('hidden');
 
       document.getElementById('mobileFastestPrompt').innerText = fastestData.prompt || 'Bringe die 4 Begriffe in die richtige Reihenfolge:';
@@ -2491,10 +2661,11 @@
         document.getElementById(`mobileSortLabel${k}`).innerText = `${k}: ${fastestData[k.toLowerCase()] || ''}`;
       });
 
-      if (!window.mobileFastestStartTime) {
+      if (window.mobileFastestEpoch !== fastestData.roundEpoch) {
+        window.mobileFastestEpoch = fastestData.roundEpoch;
         window.mobileFastestStartTime = performance.now();
-      }
-      if (!window.mobileSortSubmitted) {
+        window.mobileSortSubmitted = false;
+        document.getElementById('btnMobileSortReset').disabled = false;
         resetMobileSortSelection();
       }
     }
@@ -2580,8 +2751,8 @@
           }
         }
         winAmount = safetyIdx >= 0 ? state.moneyLevels[safetyIdx].amount : "0 €";
-        document.getElementById('endGameTitle').innerText = "LEIDER FALSCH!";
-        document.getElementById('endGameMessage').innerText = `Das war leider nicht die richtige Antwort. Du fällst zurück auf deine Sicherheitsstufe:`;
+        document.getElementById('endGameTitle').innerText = "SPIEL BEENDET";
+        document.getElementById('endGameMessage').innerText = `Du nimmst den Gewinn deiner erreichten Sicherheitsstufe mit:`;
       }
 
       document.getElementById('endGamePrize').innerText = winAmount;
@@ -2593,7 +2764,7 @@
       audio.playMillionWinMelody();
       const topPrize = state.moneyLevels[state.moneyLevels.length - 1].amount;
       document.getElementById('endGameTitle').innerText = "👑 MILLIONÄR! 👑";
-      document.getElementById('endGameMessage').innerText = `Unfassbar! Du hast alle 15 Fragen richtig beantwortet und gewinnst den Hauptpreis:`;
+      document.getElementById('endGameMessage').innerText = `Unfassbar! Alle 15 Fragen sind geschafft – hier ist der Hauptpreis:`;
       document.getElementById('endGamePrize').innerText = topPrize;
       openModal('modalEndGame');
       renderLeaderboard();
@@ -2601,6 +2772,8 @@
 
     function resetGame() {
       state.currentLevelIdx = 0;
+      state.questionResults = {};
+      state.lastAnswerCorrect = true;
       state.usedJokers = { fiftyFifty: false, audience: false, phone: false, guest: false };
       updateJokerUI();
       loadQuestion(0);
@@ -2816,6 +2989,7 @@
         }
       });
 
+      if (document.getElementById('audioPresetIntroJingle')) audio.presets.introJingle = document.getElementById('audioPresetIntroJingle').value;
       if (document.getElementById('audioPresetBgm1')) audio.presets.bgm1 = document.getElementById('audioPresetBgm1').value;
       if (document.getElementById('audioPresetBgm2')) audio.presets.bgm2 = document.getElementById('audioPresetBgm2').value;
       if (document.getElementById('audioPresetBgm3')) audio.presets.bgm3 = document.getElementById('audioPresetBgm3').value;
@@ -2850,7 +3024,7 @@
       toast.classList.remove('hidden');
       setTimeout(() => {
         toast.classList.add('hidden');
-      }, 3000);
+      }, 3200);
     }
 
     function showConfirmModal(title, msg, onConfirm) {
@@ -2908,6 +3082,7 @@
       }
       if (id === 'modalFastestFinger') {
         state.fastestActive = false;
+        state.fastestStarted = false;
         broadcastQuestionToVoters(state.currentLevelIdx);
       }
     }
@@ -2917,6 +3092,23 @@
        10. DOM INITIALIZATION & EVENT BINDINGS
        -------------------------------------------------------------------------- */
     document.addEventListener('DOMContentLoaded', () => {
+
+      // Willkommens-Jingle Button im Header
+      const introBtn = document.getElementById('btnIntroJingle');
+      const resetIntroBtnUI = () => {
+        document.getElementById('introJingleIcon').className = 'fa-solid fa-clapperboard';
+        document.getElementById('introJingleText').innerText = 'Intro-Jingle';
+      };
+      introBtn.addEventListener('click', () => {
+        if (audio.introPlaying) {
+          audio.stopIntroJingle();
+          resetIntroBtnUI();
+        } else {
+          document.getElementById('introJingleIcon').className = 'fa-solid fa-stop';
+          document.getElementById('introJingleText').innerText = 'Stopp Intro';
+          audio.playIntroJingle(resetIntroBtnUI);
+        }
+      });
 
       // Header Audio Controls
       document.getElementById('btnBgmToggle').addEventListener('click', () => {
@@ -3013,6 +3205,7 @@
       });
 
       document.getElementById('btnOpenFastestFinger').addEventListener('click', () => openFastestFingerRound(false));
+      document.getElementById('btnLaunchFastestNow').addEventListener('click', launchFastestFingerNow);
       document.getElementById('btnCloseFastestFinger').addEventListener('click', () => closeModal('modalFastestFinger'));
       document.getElementById('btnRevealFastest').addEventListener('click', revealFastestFingerRound);
       document.getElementById('btnResetFastestSubmissions').addEventListener('click', () => openFastestFingerRound(true));
@@ -3048,7 +3241,9 @@
       document.getElementById('btnReveal').addEventListener('click', revealAnswer);
       
       document.getElementById('btnNext').addEventListener('click', () => {
-        audio.playNextQuestionWinSFX();
+        if (state.lastAnswerCorrect) {
+          audio.playNextQuestionWinSFX();
+        }
         state.currentLevelIdx++;
         loadQuestion(state.currentLevelIdx);
       });
@@ -3059,6 +3254,10 @@
           "Möchtest du wirklich aufhören und den aktuellen Gewinn mitnehmen?",
           () => triggerGameOver(true)
         );
+      });
+
+      document.getElementById('btnEndAfterWrong').addEventListener('click', () => {
+        triggerGameOver(false);
       });
 
       document.getElementById('btnResetGame').addEventListener('click', () => {
@@ -3094,6 +3293,7 @@
       document.getElementById('adminTabBtnAudienceAdmin').addEventListener('click', () => switchAdminTab('audienceAdmin'));
       document.getElementById('btnSaveAdmin').addEventListener('click', saveAdminChanges);
 
+      document.getElementById('fileIntroJingleUpload').addEventListener('change', (e) => handleAudioFileUpload('introJingle', e.target));
       document.getElementById('fileBgm1Upload').addEventListener('change', (e) => handleAudioFileUpload('bgm1', e.target));
       document.getElementById('fileBgm2Upload').addEventListener('change', (e) => handleAudioFileUpload('bgm2', e.target));
       document.getElementById('fileBgm3Upload').addEventListener('change', (e) => handleAudioFileUpload('bgm3', e.target));
@@ -3106,6 +3306,8 @@
       document.getElementById('fileNextQuestionWinUpload').addEventListener('change', (e) => handleAudioFileUpload('nextQuestionWin', e.target));
       document.getElementById('fileMillionWinUpload').addEventListener('change', (e) => handleAudioFileUpload('millionWin', e.target));
 
+      document.getElementById('btnTestIntroJingle').addEventListener('click', () => audio.testSound('introJingle'));
+      document.getElementById('btnStopIntroJingle').addEventListener('click', () => audio.stopAllPreviewAudio());
       document.getElementById('btnTestBgm1').addEventListener('click', () => audio.testSound('bgm1'));
       document.getElementById('btnStopBgm1').addEventListener('click', () => audio.stopAllPreviewAudio());
       document.getElementById('btnTestBgm2').addEventListener('click', () => audio.testSound('bgm2'));
@@ -3138,7 +3340,7 @@
         showToast("Gäste-Punkte zurückgesetzt", true);
       });
 
-      ['Bgm1', 'Bgm2', 'Bgm3', 'LockIn', 'Correct', 'Wrong', 'Phone', 'FiftyFifty', 'SafetyLevel', 'NextQuestionWin', 'MillionWin'].forEach(k => {
+      ['IntroJingle', 'Bgm1', 'Bgm2', 'Bgm3', 'LockIn', 'Correct', 'Wrong', 'Phone', 'FiftyFifty', 'SafetyLevel', 'NextQuestionWin', 'MillionWin'].forEach(k => {
         const el = document.getElementById(`audioPreset${k}`);
         if (el) {
           el.addEventListener('change', (e) => {
@@ -3220,9 +3422,17 @@
         }
       });
 
+      window.addEventListener('unhandledrejection', (event) => {
+        const msg = event && event.reason ? String(event.reason.message || event.reason) : '';
+        if (msg.includes('peerjs') || msg.includes('WebSocket') || (event.reason && event.reason.name === 'SecurityError')) {
+          event.preventDefault();
+          const ps = document.getElementById('peerStatus');
+          if (ps) ps.innerText = "Live-WebSocket in Vorschau blockiert (auf GitHub Pages aktiv)";
+        }
+      });
+
       initApp();
     });
   </script>
 </body>
 </html>
-```
