@@ -684,25 +684,25 @@
         </div>
 
         <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-3.5 space-y-2">
-          <div class="flex justify-between items-center font-bold text-emerald-300">
-            <span>🛡️ Sound nach Sicherheitsstufe</span>
+          <div class="flex justify-between items-center font-bold text-purple-300">
+            <span>👥 Publikumsjoker Sound</span>
             <div class="flex items-center space-x-2">
-              <button id="btnTestSafetyLevel" class="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 text-white rounded"><i class="fa-solid fa-play mr-1"></i> Testen</button>
-              <button id="btnStopSafetyLevel" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 rounded text-red-400 font-bold"><i class="fa-solid fa-square mr-1"></i> Stopp</button>
+              <button id="btnTestAudience" class="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 text-white rounded"><i class="fa-solid fa-play mr-1"></i> Testen</button>
+              <button id="btnStopAudience" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 rounded text-red-400 font-bold"><i class="fa-solid fa-square mr-1"></i> Stopp</button>
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-slate-400 mb-1 font-bold">Preset:</label>
-              <select id="audioPresetSafetyLevel" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white">
-                <option value="shield_chime">Sicherheitsstufen-Akkord</option>
+              <select id="audioPresetAudience" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white">
+                <option value="audience_think">Publikums-Denk-Puls</option>
                 <option value="mute">Stumm</option>
               </select>
             </div>
             <div>
               <label class="block text-slate-400 mb-1 font-bold">Eigene Datei:</label>
-              <input type="file" accept="audio/*" id="fileSafetyLevelUpload" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-slate-300 text-[11px]">
-              <span id="statusSafetyLevelUpload" class="text-[10px] text-green-400 font-bold block mt-1"></span>
+              <input type="file" accept="audio/*" id="fileAudienceUpload" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-slate-300 text-[11px]">
+              <span id="statusAudienceUpload" class="text-[10px] text-green-400 font-bold block mt-1"></span>
             </div>
           </div>
         </div>
@@ -1248,6 +1248,8 @@
         this.testTimeout = null;
         this.phoneInterval = null;
         this.currentPhoneAudio = null;
+        this.audienceInterval = null;
+        this.currentAudienceAudio = null;
         this.presets = {
           introJingle: 'wwm_show_intro',
           bgm1: 'classic',
@@ -1258,6 +1260,7 @@
           wrong: 'buzzer',
           phone: 'ring_suspense',
           fiftyFifty: 'sweep_drop',
+          audience: 'audience_think',
           safetyLevel: 'shield_chime',
           nextQuestionWin: 'step_up',
           millionWin: 'million_anthem'
@@ -1271,7 +1274,7 @@
           if (AudioCtx) this.ctx = new AudioCtx();
         }
         if (this.ctx && this.ctx.state === 'suspended') {
-          this.ctx.resume();
+          this.ctx.resume().catch(() => {});
         }
       }
 
@@ -1280,17 +1283,30 @@
         if (this.currentBgmAudio) this.currentBgmAudio.volume = val;
         if (this.currentSfxAudio) this.currentSfxAudio.volume = val;
         if (this.currentPhoneAudio) this.currentPhoneAudio.volume = val;
+        if (this.currentAudienceAudio) this.currentAudienceAudio.volume = val;
         if (this.currentIntroAudio) this.currentIntroAudio.volume = val;
+        Object.values(this.customFiles).forEach(item => {
+          if (item && item.el) item.el.volume = val;
+        });
+      }
+
+      createPreloadedAudio(url) {
+        const el = new Audio(url);
+        el.preload = 'auto';
+        el.volume = this.volume;
+        try { el.load(); } catch (e) {}
+        return el;
       }
 
       async loadCustomAudiosFromDB() {
-        const keys = ['introJingle', 'bgm1', 'bgm2', 'bgm3', 'lockIn', 'correct', 'wrong', 'phone', 'fiftyFifty', 'safetyLevel', 'nextQuestionWin', 'millionWin'];
+        const keys = ['introJingle', 'bgm1', 'bgm2', 'bgm3', 'lockIn', 'correct', 'wrong', 'phone', 'fiftyFifty', 'audience', 'safetyLevel', 'nextQuestionWin', 'millionWin'];
         for (const k of keys) {
           try {
             const blob = await audioDB.getAudio(k);
             if (blob) {
               const url = URL.createObjectURL(blob);
-              this.customFiles[k] = { url, name: blob.name || 'Eigene Datei' };
+              const el = this.createPreloadedAudio(url);
+              this.customFiles[k] = { url, name: blob.name || 'Eigene Datei', el };
               const cap = k.charAt(0).toUpperCase() + k.slice(1);
               const sel = document.getElementById(`audioPreset${cap}`);
               if (sel && !sel.querySelector('option[value="custom"]')) {
@@ -1309,22 +1325,24 @@
       playTone(freq, type = 'sine', duration = 0.3, gainFactor = 0.25) {
         this.initCtx();
         if (!this.ctx) return;
+        const now = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
         osc.type = type;
-        osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
-        gain.gain.setValueAtTime(this.volume * gainFactor, this.ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(Math.max(0.001, this.volume * gainFactor), now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
         osc.connect(gain);
         gain.connect(this.ctx.destination);
-        osc.start();
-        osc.stop(this.ctx.currentTime + duration);
+        osc.start(now);
+        osc.stop(now + duration);
       }
 
       stopAllPreviewAudio() {
         clearTimeout(this.testTimeout);
         this.stopBGM();
         this.stopPhoneAudio();
+        this.stopAudienceAudio();
         this.stopIntroJingle();
         if (this.currentSfxAudio) {
           this.currentSfxAudio.pause();
@@ -1340,14 +1358,16 @@
         this.introPlaying = true;
 
         if (preset === 'custom' && this.customFiles.introJingle) {
-          this.currentIntroAudio = new Audio(this.customFiles.introJingle.url);
-          this.currentIntroAudio.volume = this.volume;
-          this.currentIntroAudio.onended = () => {
+          const el = this.customFiles.introJingle.el || this.createPreloadedAudio(this.customFiles.introJingle.url);
+          el.currentTime = 0;
+          el.volume = this.volume;
+          this.currentIntroAudio = el;
+          el.onended = () => {
             this.introPlaying = false;
             this.currentIntroAudio = null;
             if (onEndedCb) onEndedCb();
           };
-          this.currentIntroAudio.play().catch(() => {});
+          el.play().catch(() => {});
           return;
         }
 
@@ -1387,10 +1407,12 @@
         this.bgmPlaying = true;
 
         if (preset === 'custom' && this.customFiles[zone]) {
-          this.currentBgmAudio = new Audio(this.customFiles[zone].url);
-          this.currentBgmAudio.loop = true;
-          this.currentBgmAudio.volume = this.volume;
-          this.currentBgmAudio.play().catch(() => {});
+          const el = this.customFiles[zone].el || this.createPreloadedAudio(this.customFiles[zone].url);
+          el.currentTime = 0;
+          el.loop = true;
+          el.volume = this.volume;
+          this.currentBgmAudio = el;
+          el.play().catch(() => {});
           return;
         }
 
@@ -1423,6 +1445,7 @@
       }
 
       playCustomOrSynth(key, synthFn) {
+        this.initCtx();
         if (this.currentSfxAudio) {
           this.currentSfxAudio.pause();
           this.currentSfxAudio.currentTime = 0;
@@ -1431,9 +1454,12 @@
         const preset = this.presets[key];
         if (preset === 'mute') return;
         if (preset === 'custom' && this.customFiles[key]) {
-          this.currentSfxAudio = new Audio(this.customFiles[key].url);
-          this.currentSfxAudio.volume = this.volume;
-          this.currentSfxAudio.play().catch(() => {});
+          const el = this.customFiles[key].el || this.createPreloadedAudio(this.customFiles[key].url);
+          el.loop = false;
+          el.currentTime = 0;
+          el.volume = this.volume;
+          this.currentSfxAudio = el;
+          el.play().catch(() => {});
           return;
         }
         synthFn(preset);
@@ -1465,53 +1491,69 @@
 
       playFiftyFiftySFX() {
         this.playCustomOrSynth('fiftyFifty', () => {
-          this.playTone(580, 'sine', 0.15, 0.25);
-          setTimeout(() => this.playTone(320, 'sine', 0.25, 0.25), 110);
+          this.playTone(660, 'triangle', 0.16, 0.3);
+          setTimeout(() => this.playTone(330, 'triangle', 0.28, 0.3), 90);
         });
       }
 
-      playSafetyLevelSFX() {
-        this.playCustomOrSynth('safetyLevel', () => {
-          [261.6, 329.6, 392, 523.3].forEach((f, i) => setTimeout(() => this.playTone(f, 'sine', 0.55, 0.28), i * 120));
-        });
+      playAudienceJokerAudio(isPreview = false) {
+        this.stopAudienceAudio();
+        this.initCtx();
+        const preset = this.presets.audience;
+        if (preset === 'mute') return;
+        if (preset === 'custom' && this.customFiles.audience) {
+          const el = this.customFiles.audience.el || this.createPreloadedAudio(this.customFiles.audience.url);
+          el.loop = !isPreview;
+          el.currentTime = 0;
+          el.volume = this.volume;
+          this.currentAudienceAudio = el;
+          el.play().catch(() => {});
+          return;
+        }
+        let step = 0;
+        const notes = [196, 246.9, 293.7, 246.9];
+        const tick = () => {
+          this.playTone(notes[step % notes.length], 'sine', 0.28, 0.18);
+          step++;
+        };
+        tick();
+        this.audienceInterval = setInterval(tick, 450);
       }
 
-      playNextQuestionWinSFX() {
-        this.playCustomOrSynth('nextQuestionWin', () => {
-          [330, 392, 523.3].forEach((f, i) => setTimeout(() => this.playTone(f, 'triangle', 0.3, 0.24), i * 95));
-        });
+      stopAudienceAudio() {
+        clearInterval(this.audienceInterval);
+        if (this.currentAudienceAudio) {
+          this.currentAudienceAudio.pause();
+          this.currentAudienceAudio.currentTime = 0;
+          this.currentAudienceAudio = null;
+        }
       }
-
-      playMillionWinMelody() {
-        this.playCustomOrSynth('millionWin', () => {
-          const melody = [261.6, 329.6, 392, 523.3, 392, 523.3, 659.3, 784];
-          melody.forEach((f, i) => setTimeout(() => this.playTone(f, 'triangle', 0.55, 0.35), i * 160));
-        });
-      }
-
       playPhoneJokerAudio(isPreview = false) {
         this.stopPhoneAudio();
+        this.initCtx();
         const preset = this.presets.phone;
         if (preset === 'mute') return;
         if (preset === 'custom' && this.customFiles.phone) {
-          this.currentPhoneAudio = new Audio(this.customFiles.phone.url);
-          this.currentPhoneAudio.loop = !isPreview;
-          this.currentPhoneAudio.volume = this.volume;
-          this.currentPhoneAudio.play().catch(() => {});
+          const el = this.customFiles.phone.el || this.createPreloadedAudio(this.customFiles.phone.url);
+          el.loop = !isPreview;
+          el.currentTime = 0;
+          el.volume = this.volume;
+          this.currentPhoneAudio = el;
+          el.play().catch(() => {});
           return;
         }
         let ringCount = 0;
         const doRing = () => {
           if (ringCount < 2) {
-            this.playTone(440, 'sine', 0.35, 0.22);
-            setTimeout(() => this.playTone(480, 'sine', 0.35, 0.22), 180);
+            this.playTone(440, 'sine', 0.3, 0.28);
+            setTimeout(() => this.playTone(480, 'sine', 0.3, 0.28), 140);
             ringCount++;
           } else if (preset === 'ring_suspense') {
-            this.playTone(196, 'sine', 0.14, 0.14);
+            this.playTone(220, 'triangle', 0.14, 0.18);
           }
         };
         doRing();
-        this.phoneInterval = setInterval(doRing, 1100);
+        this.phoneInterval = setInterval(doRing, 900);
       }
 
       stopPhoneAudio() {
@@ -1547,6 +1589,9 @@
           this.testTimeout = setTimeout(() => this.stopPhoneAudio(), 6000);
         } else if (key === 'fiftyFifty') {
           this.playFiftyFiftySFX();
+        } else if (key === 'audience') {
+          this.playAudienceJokerAudio(true);
+          this.testTimeout = setTimeout(() => this.stopAudienceAudio(), 6000);
         } else if (key === 'safetyLevel') {
           this.playSafetyLevelSFX();
         } else if (key === 'nextQuestionWin') {
@@ -1880,6 +1925,7 @@
         switchAudienceTab('manual');
       }
       openModal('modalAudience');
+      audio.playAudienceJokerAudio(false);
     }
 
     function useJokerPhone() {
@@ -2920,7 +2966,8 @@
       try {
         await audioDB.saveAudio(key, file);
         const url = URL.createObjectURL(file);
-        audio.customFiles[key] = { url, name: file.name };
+        const el = audio.createPreloadedAudio(url);
+        audio.customFiles[key] = { url, name: file.name, el };
 
         const cap = key.charAt(0).toUpperCase() + key.slice(1);
         const sel = document.getElementById(`audioPreset${cap}`);
@@ -2998,6 +3045,7 @@
       if (document.getElementById('audioPresetWrong')) audio.presets.wrong = document.getElementById('audioPresetWrong').value;
       if (document.getElementById('audioPresetPhone')) audio.presets.phone = document.getElementById('audioPresetPhone').value;
       if (document.getElementById('audioPresetFiftyFifty')) audio.presets.fiftyFifty = document.getElementById('audioPresetFiftyFifty').value;
+      if (document.getElementById('audioPresetAudience')) audio.presets.audience = document.getElementById('audioPresetAudience').value;
       if (document.getElementById('audioPresetSafetyLevel')) audio.presets.safetyLevel = document.getElementById('audioPresetSafetyLevel').value;
       if (document.getElementById('audioPresetNextQuestionWin')) audio.presets.nextQuestionWin = document.getElementById('audioPresetNextQuestionWin').value;
       if (document.getElementById('audioPresetMillionWin')) audio.presets.millionWin = document.getElementById('audioPresetMillionWin').value;
@@ -3079,6 +3127,9 @@
       if (id === 'modalPhone') {
         clearInterval(state.phoneTimerInterval);
         audio.stopPhoneAudio();
+      }
+      if (id === 'modalAudience') {
+        audio.stopAudienceAudio();
       }
       if (id === 'modalFastestFinger') {
         state.fastestActive = false;
@@ -3302,6 +3353,7 @@
       document.getElementById('fileWrongUpload').addEventListener('change', (e) => handleAudioFileUpload('wrong', e.target));
       document.getElementById('filePhoneUpload').addEventListener('change', (e) => handleAudioFileUpload('phone', e.target));
       document.getElementById('fileFiftyFiftyUpload').addEventListener('change', (e) => handleAudioFileUpload('fiftyFifty', e.target));
+      document.getElementById('fileAudienceUpload').addEventListener('change', (e) => handleAudioFileUpload('audience', e.target));
       document.getElementById('fileSafetyLevelUpload').addEventListener('change', (e) => handleAudioFileUpload('safetyLevel', e.target));
       document.getElementById('fileNextQuestionWinUpload').addEventListener('change', (e) => handleAudioFileUpload('nextQuestionWin', e.target));
       document.getElementById('fileMillionWinUpload').addEventListener('change', (e) => handleAudioFileUpload('millionWin', e.target));
@@ -3324,6 +3376,8 @@
       document.getElementById('btnStopPhone').addEventListener('click', () => audio.stopAllPreviewAudio());
       document.getElementById('btnTestFiftyFifty').addEventListener('click', () => audio.testSound('fiftyFifty'));
       document.getElementById('btnStopFiftyFifty').addEventListener('click', () => audio.stopAllPreviewAudio());
+      document.getElementById('btnTestAudience').addEventListener('click', () => audio.testSound('audience'));
+      document.getElementById('btnStopAudience').addEventListener('click', () => audio.stopAllPreviewAudio());
       document.getElementById('btnTestSafetyLevel').addEventListener('click', () => audio.testSound('safetyLevel'));
       document.getElementById('btnStopSafetyLevel').addEventListener('click', () => audio.stopAllPreviewAudio());
       document.getElementById('btnTestNextQuestionWin').addEventListener('click', () => audio.testSound('nextQuestionWin'));
@@ -3340,7 +3394,7 @@
         showToast("Gäste-Punkte zurückgesetzt", true);
       });
 
-      ['IntroJingle', 'Bgm1', 'Bgm2', 'Bgm3', 'LockIn', 'Correct', 'Wrong', 'Phone', 'FiftyFifty', 'SafetyLevel', 'NextQuestionWin', 'MillionWin'].forEach(k => {
+      ['IntroJingle', 'Bgm1', 'Bgm2', 'Bgm3', 'LockIn', 'Correct', 'Wrong', 'Phone', 'FiftyFifty', 'Audience', 'SafetyLevel', 'NextQuestionWin', 'MillionWin'].forEach(k => {
         const el = document.getElementById(`audioPreset${k}`);
         if (el) {
           el.addEventListener('change', (e) => {
