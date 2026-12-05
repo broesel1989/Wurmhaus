@@ -2374,4 +2374,1282 @@
           return;
         }
         const ps = document.getElementById('peerStatus');
-        if (ps) ps.innerText = "Live-WebSocket in Vorsch
+        if (ps) ps.innerText = "Live-WebSocket in Vorschau eingeschränkt (auf GitHub Pages aktiv)";
+      });
+
+      peerInstance.on('open', (id) => {
+        state.hostPeerId = id;
+        state.sessionId = id;
+        localStorage.setItem('wwm_host_peer_id', id);
+        renderAllHostQRCodes(id);
+      });
+
+      peerInstance.on('connection', (conn) => {
+        state.peerConnections = state.peerConnections.filter(c => c && c.open && c.peer !== conn.peer);
+        state.peerConnections.push(conn);
+        updateConnectedClientsBadge();
+
+        conn.on('open', () => {
+          conn.send(buildSyncPayload(conn));
+        });
+
+        conn.on('close', () => {
+          state.peerConnections = state.peerConnections.filter(c => c !== conn);
+          updateConnectedClientsBadge();
+        });
+
+        conn.on('data', (data) => {
+          if (!data) return;
+
+          if (data.type === 'hello' || data.type === 'sync_request') {
+            if (data.voterId) {
+              conn.voterId = String(data.voterId);
+              if (data.playerName) {
+                const cleanName = String(data.playerName).trim().slice(0, 24) || 'Gast';
+                if (!state.leaderboard[conn.voterId]) {
+                  state.leaderboard[conn.voterId] = { name: cleanName, score: 0, answered: 0, correct: 0 };
+                } else {
+                  state.leaderboard[conn.voterId].name = cleanName;
+                }
+                renderLeaderboard();
+              }
+            }
+            conn.send(buildSyncPayload(conn));
+            return;
+          }
+
+          if (data.type === 'fastest_submit') {
+            if (!state.fastestStarted) return;
+            const voterId = String(data.voterId || conn.peer || 'anon');
+            conn.voterId = voterId;
+            const playerName = String(data.playerName || 'Gast').trim().slice(0, 24) || 'Gast';
+            const order = String(data.order || '').toUpperCase().replace(/[^ABCD]/g, '').slice(0, 4);
+            const serverElapsed = state.fastestStartEpoch > 0 ? Math.max(0.1, (Date.now() - state.fastestStartEpoch) / 1000) : 0;
+            const clientTime = typeof data.timeSec === 'number' && data.timeSec > 0 ? data.timeSec : serverElapsed;
+            const timeSec = Number(clientTime.toFixed(2));
+            if (order.length === 4 && !state.fastestSubmissions[voterId]) {
+              state.fastestSubmissions[voterId] = { voterId, name: playerName, order, timeSec };
+              if (!state.leaderboard[voterId]) {
+                state.leaderboard[voterId] = { name: playerName, score: 0, answered: 0, correct: 0 };
+              } else {
+                state.leaderboard[voterId].name = playerName;
+              }
+              renderFastestFingerResults();
+              renderLeaderboard();
+              conn.send({ type: 'fastest_ack', accepted: true, order, timeSec });
+            }
+            return;
+          }
+
+          if (data.type !== 'vote') return;
+          const choice = data.choice;
+          if (!['A', 'B', 'C', 'D'].includes(choice)) return;
+          const qIdx = typeof data.qIdx === 'number' ? data.qIdx : state.currentLevelIdx;
+          if (qIdx !== state.currentLevelIdx || state.isRevealed) return;
+
+          const voterId = String(data.voterId || conn.peer || 'anon');
+          conn.voterId = voterId;
+          const playerName = String(data.playerName || 'Gast').trim().slice(0, 24) || 'Gast';
+
+          if (!state.questionVotesByVoter[qIdx]) {
+            state.questionVotesByVoter[qIdx] = {};
+          }
+          if (state.questionVotesByVoter[qIdx][voterId]) {
+            conn.send({ type: 'vote_ack', accepted: false, qIdx, reason: 'already_voted' });
+            return;
+          }
+
+          state.questionVotesByVoter[qIdx][voterId] = {
+            choice,
+            name: playerName,
+            ts: Date.now()
+          };
+
+          if (!state.leaderboard[voterId]) {
+            state.leaderboard[voterId] = { name: playerName, score: 0, answered: 0, correct: 0 };
+          } else {
+            state.leaderboard[voterId].name = playerName;
+          }
+
+          state.manualVotes[choice]++;
+          updateAudienceBarsFromManual();
+          renderLeaderboard();
+          conn.send({ type: 'vote_ack', accepted: true, qIdx, choice });
+        });
+      });
+    }
+
+    function buildSyncPayload(conn) {
+      const score = (conn && conn.voterId && state.leaderboard[conn.voterId]) ? state.leaderboard[conn.voterId].score : 0;
+      const mode = state.fastestActive ? (state.fastestStarted ? 'fastest_go' : 'fastest_wait') : 'quiz';
+      return {
+        type: 'question_sync',
+        qIdx: state.currentLevelIdx,
+        sessionId: state.sessionId,
+        score,
+        mode,
+        fastestData: state.fastestStarted ? {
+          prompt: state.fastestFinger.prompt,
+          a: state.fastestFinger.a,
+          b: state.fastestFinger.b,
+          c: state.fastestFinger.c,
+          d: state.fastestFinger.d,
+          roundEpoch: state.fastestStartEpoch
+        } : null
+      };
+    }
+
+    function updateConnectedClientsBadge() {
+      const countStr = String(state.peerConnections.length);
+      const el1 = document.getElementById('connectedClientsCount');
+      const el2 = document.getElementById('coPlayPlayersCount');
+      if (el1) el1.innerText = countStr;
+      if (el2) el2.innerText = countStr;
+    }
+
+    function renderAllHostQRCodes(id) {
+      let baseUrl = state.customHostUrl && state.customHostUrl.trim() !== '' 
+        ? state.customHostUrl.trim() 
+        : window.location.href.split('?')[0];
+
+      const voteUrl = `${baseUrl}?vote=${id}`;
+      const vUrlEl = document.getElementById('votingUrlText');
+      const cUrlEl = document.getElementById('coPlayUrlText');
+      const roomDisp = document.getElementById('adminRoomIdDisplay');
+      if (vUrlEl) vUrlEl.innerText = voteUrl;
+      if (cUrlEl) cUrlEl.innerText = voteUrl;
+      if (roomDisp) roomDisp.innerText = id;
+
+      ['qrcode', 'coPlayQrcode'].forEach(containerId => {
+        const qrContainer = document.getElementById(containerId);
+        if (!qrContainer) return;
+        qrContainer.innerHTML = '';
+        if (typeof QRCode !== 'undefined') {
+          new QRCode(qrContainer, { text: voteUrl, width: 150, height: 150 });
+        } else {
+          qrContainer.innerText = "QR-Code Generierung aktiv.";
+        }
+      });
+    }
+
+    function broadcastQuestionToVoters(qIdx) {
+      state.peerConnections.forEach(conn => {
+        if (conn && conn.open) {
+          conn.send(buildSyncPayload(conn));
+        }
+      });
+    }
+
+    function openFastestFingerRound(resetSubmissions = false) {
+      audio.stopFastestTickAudio();
+      if (resetSubmissions) {
+        state.fastestSubmissions = {};
+      }
+      state.fastestActive = true;
+      state.fastestStarted = false;
+      state.fastestRevealed = false;
+      state.fastestStartEpoch = 0;
+
+      const ff = state.fastestFinger || DEFAULT_FASTEST_FINGER;
+      document.getElementById('fastestStatusPill').innerText = 'Bereit zum Start · Gäste warten';
+      document.getElementById('fastestStatusPill').className = 'text-[11px] uppercase tracking-widest font-bold text-amber-300 bg-amber-500/15 border border-amber-400/50 px-3 py-0.5 rounded-full';
+      document.getElementById('fastestPromptDisplay').innerText = 'Auswahlrunde vorbereitet';
+      document.getElementById('fastestSubInstruction').innerText = 'Drücke unten auf „Frage jetzt für alle starten!“, damit die Aufgabe gleichzeitig auf allen Handys erscheint und die Zeit startet.';
+      document.getElementById('fastestItemsPreviewGrid').classList.add('hidden');
+      document.getElementById('fastestItemA').innerText = ff.a;
+      document.getElementById('fastestItemB').innerText = ff.b;
+      document.getElementById('fastestItemC').innerText = ff.c;
+      document.getElementById('fastestItemD').innerText = ff.d;
+      document.getElementById('fastestSolutionBox').classList.add('hidden');
+      document.getElementById('btnRevealFastest').disabled = true;
+      document.getElementById('btnLaunchFastestNow').disabled = false;
+      document.getElementById('btnLaunchFastestNow').innerHTML = '<i class="fa-solid fa-play mr-1"></i> Frage jetzt für alle starten!';
+
+      renderFastestFingerResults();
+      openModal('modalFastestFinger');
+      broadcastQuestionToVoters(state.currentLevelIdx);
+    }
+
+    function launchFastestFingerNow() {
+      const ff = state.fastestFinger || DEFAULT_FASTEST_FINGER;
+      state.fastestStarted = true;
+      state.fastestRevealed = false;
+      state.fastestStartEpoch = Date.now();
+
+      document.getElementById('fastestStatusPill').innerText = '● LÄUFT LIVE · Zeitmessung aktiv';
+      document.getElementById('fastestStatusPill').className = 'text-[11px] uppercase tracking-widest font-bold text-emerald-300 bg-emerald-500/20 border border-emerald-400 px-3 py-0.5 rounded-full';
+      document.getElementById('fastestPromptDisplay').innerText = ff.prompt;
+      document.getElementById('fastestSubInstruction').innerText = 'Die Aufgabe ist jetzt auf allen Handys sichtbar – die Zeit läuft!';
+      document.getElementById('fastestItemsPreviewGrid').classList.remove('hidden');
+      document.getElementById('btnRevealFastest').disabled = false;
+      document.getElementById('btnLaunchFastestNow').disabled = true;
+      document.getElementById('btnLaunchFastestNow').innerHTML = '<i class="fa-solid fa-bolt mr-1"></i> Runde läuft!';
+
+      audio.playFastestTickAudio(false);
+      renderFastestFingerResults();
+      broadcastQuestionToVoters(state.currentLevelIdx);
+    }
+
+    function revealFastestFingerRound() {
+      audio.stopFastestTickAudio();
+      state.fastestRevealed = true;
+      const ff = state.fastestFinger || DEFAULT_FASTEST_FINGER;
+      const cleanOrder = (ff.correctOrder || 'ABCD').toUpperCase().replace(/[^ABCD]/g, '').slice(0, 4);
+      const labels = cleanOrder.split('').map(k => `${k}: ${ff[k.toLowerCase()] || ''}`).join('  →  ');
+      document.getElementById('fastestSolutionText').innerText = `${cleanOrder.split('').join(' - ')} (${labels})`;
+      document.getElementById('fastestSolutionBox').classList.remove('hidden');
+
+      const entries = Object.values(state.fastestSubmissions).filter(s => s.order === cleanOrder).sort((a, b) => a.timeSec - b.timeSec);
+      if (entries.length > 0 && state.leaderboard[entries[0].voterId]) {
+        state.leaderboard[entries[0].voterId].score += 1;
+        renderLeaderboard();
+        broadcastScoreUpdates();
+      }
+      renderFastestFingerResults();
+      audio.playFastestRevealSFX();
+    }
+
+    function renderFastestFingerResults() {
+      const container = document.getElementById('fastestResultsList');
+      const countEl = document.getElementById('fastestSubmissionCount');
+      const all = Object.values(state.fastestSubmissions);
+      if (countEl) countEl.innerText = String(all.length);
+      if (!container) return;
+
+      if (all.length === 0) {
+        container.innerHTML = state.fastestStarted
+          ? '<p class="text-slate-400 italic">Warte auf Eingaben der Teilnehmer...</p>'
+          : '<p class="text-slate-400 italic">Noch nicht gestartet – klicke unten auf „Frage jetzt für alle starten!“.</p>';
+        return;
+      }
+
+      const ff = state.fastestFinger || DEFAULT_FASTEST_FINGER;
+      const cleanOrder = (ff.correctOrder || 'ABCD').toUpperCase().replace(/[^ABCD]/g, '').slice(0, 4);
+
+      const sorted = [...all].sort((a, b) => {
+        if (state.fastestRevealed) {
+          const aOk = a.order === cleanOrder ? 0 : 1;
+          const bOk = b.order === cleanOrder ? 0 : 1;
+          if (aOk !== bOk) return aOk - bOk;
+        }
+        return a.timeSec - b.timeSec;
+      });
+
+      container.innerHTML = sorted.map((item, idx) => {
+        const isRight = item.order === cleanOrder;
+        const badge = state.fastestRevealed
+          ? (isRight
+              ? `<span class="text-emerald-400 font-bold">${idx === 0 ? '👑 SIEGER · ' : '✔ '}Richtig (${item.order})</span>`
+              : `<span class="text-red-400">✘ Falsch (${item.order})</span>`)
+          : `<span class="text-amber-300 font-mono">Eingeloggt</span>`;
+        return `
+          <div class="flex items-center justify-between bg-slate-900/90 border border-slate-700 rounded-lg px-3 py-2">
+            <div>
+              <span class="font-bold text-white">${escapeHtml(item.name)}</span>
+              <span class="ml-2 font-mono text-slate-400">${item.timeSec.toFixed(2)} Sek.</span>
+            </div>
+            <div>${badge}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+
+    /* --------------------------------------------------------------------------
+       6. SMARTPHONE CLIENT VIEW
+       -------------------------------------------------------------------------- */
+    function initSmartphoneVoterView(roomId) {
+      document.querySelector('main').classList.add('hidden');
+      document.querySelector('header').classList.add('hidden');
+      document.querySelector('footer').classList.add('hidden');
+      const container = document.getElementById('mobileVoterContainer');
+      container.classList.remove('hidden');
+
+      window.mobileRoomId = roomId;
+      window.mobileVoterId = getOrCreateVoterId();
+      window.mobileSessionId = roomId;
+      window.mobileCurrentQIdx = 0;
+
+      const nameInput = document.getElementById('mobilePlayerNameInput');
+      const savedName = localStorage.getItem('wwm_player_name') || '';
+      if (nameInput) {
+        nameInput.value = savedName;
+        nameInput.addEventListener('input', (e) => {
+          localStorage.setItem('wwm_player_name', e.target.value.trim());
+        });
+      }
+
+      refreshMobileQuestionLockUI(0);
+      connectMobileToHost();
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          reconnectMobilePeer();
+        }
+      });
+    }
+
+    function setMobileConnStatus(text, isOk = false) {
+      const el = document.getElementById('mobileConnStatus');
+      if (!el) return;
+      el.innerText = text;
+      el.className = isOk ? 'text-emerald-400 font-semibold' : 'text-amber-300 font-semibold';
+    }
+
+    function connectMobileToHost() {
+      if (typeof Peer === 'undefined') {
+        setMobileConnStatus('PeerJS nicht verfügbar', false);
+        return;
+      }
+
+      if (!window.peerClient || window.peerClient.destroyed) {
+        try {
+          window.peerClient = new Peer();
+        } catch (err) {
+          setMobileConnStatus('WebSocket in Vorschau blockiert (auf GitHub Pages aktiv)', false);
+          return;
+        }
+        window.peerClient.on('open', () => {
+          openMobileDataConn();
+        });
+        window.peerClient.on('error', () => {
+          setMobileConnStatus('Verbindung unterbrochen – tippe auf Aktualisieren', false);
+        });
+      } else if (window.peerClient.open) {
+        openMobileDataConn();
+      }
+    }
+
+    function openMobileDataConn() {
+      if (!window.peerClient || !window.mobileRoomId) return;
+      if (window.voterConn && window.voterConn.open) {
+        window.voterConn.send({
+          type: 'sync_request',
+          voterId: window.mobileVoterId,
+          playerName: localStorage.getItem('wwm_player_name') || ''
+        });
+        return;
+      }
+
+      setMobileConnStatus('Verbinde mit Studio...', false);
+      const conn = window.peerClient.connect(window.mobileRoomId, { reliable: true });
+      window.voterConn = conn;
+
+      conn.on('open', () => {
+        setMobileConnStatus('Verbunden ● Live', true);
+        conn.send({
+          type: 'hello',
+          voterId: window.mobileVoterId,
+          playerName: localStorage.getItem('wwm_player_name') || ''
+        });
+      });
+
+      conn.on('data', (data) => {
+        if (!data) return;
+        if (data.type === 'question_sync') {
+          if (data.sessionId) window.mobileSessionId = data.sessionId;
+          if (typeof data.score === 'number') {
+            const scEl = document.getElementById('mobileScoreText');
+            if (scEl) scEl.innerText = String(data.score);
+          }
+          if (data.mode === 'fastest_wait') {
+            showMobileFastestWaitMode();
+          } else if (data.mode === 'fastest_go' && data.fastestData) {
+            showMobileFastestMode(data.fastestData);
+          } else {
+            showMobileQuizMode();
+            refreshMobileQuestionLockUI(typeof data.qIdx === 'number' ? data.qIdx : 0);
+          }
+        } else if (data.type === 'score_update') {
+          const scEl = document.getElementById('mobileScoreText');
+          if (scEl && typeof data.score === 'number') scEl.innerText = String(data.score);
+        } else if (data.type === 'vote_ack') {
+          if (data.accepted) {
+            localStorage.setItem(getQuestionVoteLockKey(data.qIdx), data.choice);
+            refreshMobileQuestionLockUI(data.qIdx);
+          }
+        } else if (data.type === 'fastest_ack') {
+          const fb = document.getElementById('voterFeedback');
+          if (fb) fb.innerHTML = `<span class="text-emerald-400"><i class="fa-solid fa-check mr-1"></i> Reihenfolge ${data.order} in ${Number(data.timeSec).toFixed(2)} Sek. gesendet!</span>`;
+        }
+      });
+
+      conn.on('close', () => {
+        setMobileConnStatus('Getrennt – tippe auf Aktualisieren', false);
+      });
+    }
+
+    function reconnectMobilePeer() {
+      if (!window.peerClient || window.peerClient.destroyed) {
+        connectMobileToHost();
+      } else if (window.voterConn && window.voterConn.open) {
+        window.voterConn.send({
+          type: 'sync_request',
+          voterId: window.mobileVoterId,
+          playerName: localStorage.getItem('wwm_player_name') || ''
+        });
+      } else {
+        openMobileDataConn();
+      }
+    }
+
+    function sendMobileVote(choice) {
+      const qIdx = window.mobileCurrentQIdx || 0;
+      const lockKey = getQuestionVoteLockKey(qIdx);
+      if (localStorage.getItem(lockKey)) {
+        refreshMobileQuestionLockUI(qIdx);
+        return;
+      }
+
+      const nameInput = document.getElementById('mobilePlayerNameInput');
+      const playerName = (nameInput && nameInput.value.trim()) || localStorage.getItem('wwm_player_name') || 'Gast';
+      localStorage.setItem('wwm_player_name', playerName);
+
+      localStorage.setItem(lockKey, choice);
+      refreshMobileQuestionLockUI(qIdx);
+
+      const payload = {
+        type: 'vote',
+        choice: choice,
+        qIdx: qIdx,
+        voterId: window.mobileVoterId,
+        playerName: playerName
+      };
+
+      if (window.voterConn && window.voterConn.open) {
+        window.voterConn.send(payload);
+      } else {
+        connectMobileToHost();
+        setTimeout(() => {
+          if (window.voterConn && window.voterConn.open) {
+            window.voterConn.send(payload);
+          }
+        }, 900);
+      }
+    }
+
+    function showMobileQuizMode() {
+      document.getElementById('mobileModeTitle').innerText = 'LIVE-MITRATEN';
+      document.getElementById('mobileSubHeader').classList.remove('hidden');
+      document.getElementById('mobileStandardGrid').classList.remove('hidden');
+      document.getElementById('mobileFastestWaitBox').classList.add('hidden');
+      document.getElementById('mobileFastestBox').classList.add('hidden');
+    }
+
+    function showMobileFastestWaitMode() {
+      window.mobileFastestStartTime = null;
+      window.mobileSortSubmitted = false;
+      window.mobileSortOrder = [];
+      document.getElementById('mobileModeTitle').innerText = 'AUSWAHLRUNDE';
+      document.getElementById('mobileSubHeader').classList.add('hidden');
+      document.getElementById('mobileStandardGrid').classList.add('hidden');
+      document.getElementById('mobileFastestBox').classList.add('hidden');
+      document.getElementById('mobileFastestWaitBox').classList.remove('hidden');
+      const fb = document.getElementById('voterFeedback');
+      if (fb) fb.innerText = 'Bereitmachen – gleich startet die Sortierfrage!';
+    }
+
+    function showMobileFastestMode(fastestData) {
+      document.getElementById('mobileModeTitle').innerText = 'AUSWAHLRUNDE';
+      document.getElementById('mobileSubHeader').classList.add('hidden');
+      document.getElementById('mobileStandardGrid').classList.add('hidden');
+      document.getElementById('mobileFastestWaitBox').classList.add('hidden');
+      document.getElementById('mobileFastestBox').classList.remove('hidden');
+
+      document.getElementById('mobileFastestPrompt').innerText = fastestData.prompt || 'Bringe die 4 Begriffe in die richtige Reihenfolge:';
+      ['A', 'B', 'C', 'D'].forEach(k => {
+        document.getElementById(`mobileSortLabel${k}`).innerText = `${k}: ${fastestData[k.toLowerCase()] || ''}`;
+      });
+
+      if (window.mobileFastestEpoch !== fastestData.roundEpoch) {
+        window.mobileFastestEpoch = fastestData.roundEpoch;
+        window.mobileFastestStartTime = performance.now();
+        window.mobileSortSubmitted = false;
+        document.getElementById('btnMobileSortReset').disabled = false;
+        resetMobileSortSelection();
+      }
+    }
+
+    function tapMobileSortItem(letter) {
+      if (window.mobileSortSubmitted) return;
+      if (!window.mobileSortOrder) window.mobileSortOrder = [];
+      if (window.mobileSortOrder.includes(letter)) return;
+      window.mobileSortOrder.push(letter);
+      updateMobileSortUI();
+    }
+
+    function resetMobileSortSelection() {
+      if (window.mobileSortSubmitted) return;
+      window.mobileSortOrder = [];
+      updateMobileSortUI();
+      const fb = document.getElementById('voterFeedback');
+      if (fb) fb.innerText = 'Tippe nacheinander alle 4 Begriffe in der richtigen Reihenfolge an!';
+    }
+
+    function updateMobileSortUI() {
+      const seq = window.mobileSortOrder || [];
+      document.getElementById('mobileFastestSequenceDisplay').innerText = seq.length > 0 ? seq.join(' → ') : '---';
+      ['A', 'B', 'C', 'D'].forEach(k => {
+        const pos = seq.indexOf(k);
+        const btn = document.getElementById(`mobileSortBtn${k}`);
+        const badge = document.getElementById(`mobileSortBadge${k}`);
+        if (pos >= 0) {
+          btn.classList.add('border-emerald-400', 'bg-emerald-950/60', 'opacity-70');
+          badge.innerText = `#${pos + 1}`;
+        } else {
+          btn.classList.remove('border-emerald-400', 'bg-emerald-950/60', 'opacity-70');
+          badge.innerText = '';
+        }
+      });
+      document.getElementById('btnMobileSortSubmit').disabled = seq.length !== 4;
+    }
+
+    function submitMobileSortOrder() {
+      const seq = window.mobileSortOrder || [];
+      if (seq.length !== 4 || window.mobileSortSubmitted) return;
+      window.mobileSortSubmitted = true;
+      const elapsedSec = Math.max(0.1, (performance.now() - (window.mobileFastestStartTime || performance.now())) / 1000);
+      const nameInput = document.getElementById('mobilePlayerNameInput');
+      const playerName = (nameInput && nameInput.value.trim()) || localStorage.getItem('wwm_player_name') || 'Gast';
+      localStorage.setItem('wwm_player_name', playerName);
+
+      document.getElementById('btnMobileSortSubmit').disabled = true;
+      document.getElementById('btnMobileSortReset').disabled = true;
+
+      const payload = {
+        type: 'fastest_submit',
+        order: seq.join(''),
+        timeSec: Number(elapsedSec.toFixed(2)),
+        voterId: window.mobileVoterId,
+        playerName
+      };
+
+      if (window.voterConn && window.voterConn.open) {
+        window.voterConn.send(payload);
+      }
+      const fb = document.getElementById('voterFeedback');
+      if (fb) fb.innerHTML = `<span class="text-emerald-400">Reihenfolge ${seq.join('-')} (${elapsedSec.toFixed(2)} Sek.) abgeschickt!</span>`;
+    }
+
+
+    /* --------------------------------------------------------------------------
+       7. GAME ENDING & VICTORY LOGIC
+       -------------------------------------------------------------------------- */
+    function triggerGameOver(walkedAway = false) {
+      let winAmount = "0 €";
+      
+      if (walkedAway) {
+        winAmount = state.currentLevelIdx > 0 ? state.moneyLevels[state.currentLevelIdx - 1].amount : "0 €";
+        document.getElementById('endGameTitle').innerText = "GUT GESPIELT!";
+        document.getElementById('endGameMessage').innerText = `Du hast dich entschieden aufzuhören. Herzlichen Glückwunsch!`;
+      } else {
+        let safetyIdx = -1;
+        for (let i = state.currentLevelIdx - 1; i >= 0; i--) {
+          if (state.moneyLevels[i].safety && !(state.gameVariant === 'risk' && i === 9)) {
+            safetyIdx = i;
+            break;
+          }
+        }
+        winAmount = safetyIdx >= 0 ? state.moneyLevels[safetyIdx].amount : "0 €";
+        document.getElementById('endGameTitle').innerText = "SPIEL BEENDET";
+        document.getElementById('endGameMessage').innerText = `Du nimmst den Gewinn deiner erreichten Sicherheitsstufe mit:`;
+      }
+
+      document.getElementById('endGamePrize').innerText = winAmount;
+      openModal('modalEndGame');
+      renderLeaderboard();
+    }
+
+    function triggerVictory() {
+      audio.playMillionWinMelody();
+      const topPrize = state.moneyLevels[state.moneyLevels.length - 1].amount;
+      document.getElementById('endGameTitle').innerText = "👑 MILLIONÄR! 👑";
+      document.getElementById('endGameMessage').innerText = `Unfassbar! Alle 15 Fragen sind geschafft – hier ist der Hauptpreis:`;
+      document.getElementById('endGamePrize').innerText = topPrize;
+      openModal('modalEndGame');
+      renderLeaderboard();
+    }
+
+    function resetGame() {
+      state.currentLevelIdx = 0;
+      state.questionResults = {};
+      state.lastAnswerCorrect = true;
+      state.usedJokers = { fiftyFifty: false, audience: false, phone: false, guest: false };
+      updateJokerUI();
+      loadQuestion(0);
+      closeModal('modalEndGame');
+    }
+
+
+    /* --------------------------------------------------------------------------
+       8. ADMIN EDITOR & DATA MANAGEMENT
+       -------------------------------------------------------------------------- */
+    function switchAdminTab(tabName) {
+      document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+        btn.className = 'admin-tab-btn flex-1 py-2 px-3 rounded-lg transition text-slate-300 hover:text-white';
+      });
+      document.querySelectorAll('.admin-tab-content').forEach(el => el.classList.add('hidden'));
+
+      const map = {
+        fastest: { btn: 'adminTabBtnFastest', panel: 'adminTabFastest' },
+        questions: { btn: 'adminTabBtnQuestions', panel: 'adminTabQuestions' },
+        audio: { btn: 'adminTabBtnAudio', panel: 'adminTabAudio' },
+        prizes: { btn: 'adminTabBtnPrizes', panel: 'adminTabPrizes' },
+        audienceAdmin: { btn: 'adminTabBtnAudienceAdmin', panel: 'adminTabAudienceAdmin' }
+      };
+
+      const target = map[tabName];
+      if (target) {
+        const b = document.getElementById(target.btn);
+        const p = document.getElementById(target.panel);
+        if (b) b.className = 'admin-tab-btn flex-1 py-2 px-3 rounded-lg transition bg-amber-500 text-slate-950';
+        if (p) p.classList.remove('hidden');
+      }
+
+      if (tabName === 'prizes') renderAdminPrizes();
+      if (tabName === 'questions') renderAdminQuestions();
+    }
+
+    function renderAdminQuestions() {
+      const container = document.getElementById('adminQuestionsList');
+      if (!container) return;
+
+      container.innerHTML = state.questions.map((q, idx) => `
+        <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-4 space-y-2.5 text-xs">
+          <div class="flex items-center justify-between font-bold text-amber-400">
+            <span>Frage ${idx + 1} (${escapeHtml(state.moneyLevels[idx] ? state.moneyLevels[idx].amount : '')})</span>
+            <div class="flex items-center space-x-2">
+              <span class="text-slate-400">Richtig:</span>
+              ${['A', 'B', 'C', 'D'].map(letter => `
+                <label class="inline-flex items-center space-x-1 cursor-pointer">
+                  <input type="radio" name="correct_${idx}" value="${letter}" ${q.correct === letter ? 'checked' : ''} class="accent-amber-400">
+                  <span>${letter}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+
+          <input type="text" data-field="text" value="${escapeHtml(q.text)}" placeholder="Fragentext..." class="admin-input w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white font-semibold">
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input type="text" data-field="a" value="${escapeHtml(q.a)}" placeholder="Antwort A" class="admin-input bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white">
+            <input type="text" data-field="b" value="${escapeHtml(q.b)}" placeholder="Antwort B" class="admin-input bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white">
+            <input type="text" data-field="c" value="${escapeHtml(q.c)}" placeholder="Antwort C" class="admin-input bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white">
+            <input type="text" data-field="d" value="${escapeHtml(q.d)}" placeholder="Antwort D" class="admin-input bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white">
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-0.5">Frage-Bild (URL oder Upload):</label>
+              <div class="flex gap-1">
+                <input type="text" data-field="image" id="qImgUrl_${idx}" value="${escapeHtml(q.image || '')}" placeholder="https://..." class="admin-input flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white">
+                <label class="bg-slate-700 hover:bg-slate-600 px-2 py-1 rounded-lg cursor-pointer text-amber-300 font-bold" title="Bild hochladen">
+                  <i class="fa-solid fa-upload"></i>
+                  <input type="file" accept="image/*" class="hidden" onchange="handleQuestionImageUpload(${idx}, 'image', this)">
+                </label>
+              </div>
+            </div>
+            <div>
+              <label class="block text-[10px] text-emerald-400 mb-0.5">Auflösungs-Bild (nach Antwort):</label>
+              <div class="flex gap-1">
+                <input type="text" data-field="revealImage" id="qRevealImgUrl_${idx}" value="${escapeHtml(q.revealImage || '')}" placeholder="https://..." class="admin-input flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white">
+                <label class="bg-slate-700 hover:bg-slate-600 px-2 py-1 rounded-lg cursor-pointer text-emerald-300 font-bold" title="Auflösungs-Bild hochladen">
+                  <i class="fa-solid fa-upload"></i>
+                  <input type="file" accept="image/*" class="hidden" onchange="handleQuestionImageUpload(${idx}, 'revealImage', this)">
+                </label>
+              </div>
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-0.5">Telefonjoker-Hinweis:</label>
+              <input type="text" data-field="hint" value="${escapeHtml(q.hint || '')}" placeholder="Tipp für den Anruf..." class="admin-input w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white">
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function handleQuestionImageUpload(qIdx, fieldName, inputEl) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxDim = 900;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          state.questions[qIdx][fieldName] = dataUrl;
+          const targetInputId = fieldName === 'revealImage' ? `qRevealImgUrl_${qIdx}` : `qImgUrl_${qIdx}`;
+          const targetInput = document.getElementById(targetInputId);
+          if (targetInput) targetInput.value = dataUrl;
+          showToast(`Bild für Frage ${qIdx + 1} übernommen!`, true);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderAdminPrizes() {
+      const container = document.getElementById('adminPrizeList');
+      if (!container) return;
+
+      container.innerHTML = state.moneyLevels.map((lvl, idx) => `
+        <div class="flex items-center space-x-3 bg-slate-800/80 border border-slate-700 rounded-lg px-3 py-2 text-xs">
+          <span class="font-mono font-bold text-amber-400 w-16">Stufe ${lvl.level}</span>
+          <input type="text" value="${escapeHtml(lvl.amount)}" class="prize-input flex-1 bg-slate-900 border border-slate-700 rounded px-2.5 py-1 text-white font-mono">
+          <label class="inline-flex items-center space-x-1.5 cursor-pointer text-slate-300">
+            <input type="checkbox" ${lvl.safety ? 'checked' : ''} class="prize-safety-check accent-amber-400">
+            <span>Sicherheitsstufe</span>
+          </label>
+        </div>
+      `).join('');
+    }
+
+    async function handleAudioFileUpload(key, inputEl) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+      try {
+        await audioDB.saveAudio(key, file);
+        const url = URL.createObjectURL(file);
+        const el = audio.createPreloadedAudio(url);
+        audio.customFiles[key] = { url, name: file.name, el };
+
+        const cap = key.charAt(0).toUpperCase() + key.slice(1);
+        const sel = document.getElementById(`audioPreset${cap}`);
+        const statusEl = document.getElementById(`status${cap}Upload`);
+        if (sel) {
+          let opt = sel.querySelector('option[value="custom"]');
+          if (!opt) {
+            opt = document.createElement('option');
+            opt.value = 'custom';
+            sel.insertBefore(opt, sel.firstChild);
+          }
+          opt.textContent = `📁 Eigene Datei: ${file.name}`;
+          sel.value = 'custom';
+          audio.presets[key] = 'custom';
+        }
+        if (statusEl) statusEl.innerText = `Gespeichert: ${file.name}`;
+        showToast(`Audio "${file.name}" gespeichert!`, true);
+      } catch (err) {
+        showToast('Fehler beim Speichern der Audiodatei.', false);
+      }
+    }
+
+    function saveAdminChanges() {
+      const nameInput = document.getElementById('inputBirthdayName');
+      const variantSelect = document.getElementById('selectGameVariant');
+      const customHostInput = document.getElementById('inputCustomHostUrl');
+
+      if (nameInput) state.birthdayName = nameInput.value.trim() || "Das Geburtstagskind";
+      if (variantSelect) state.gameVariant = variantSelect.value;
+      if (customHostInput) state.customHostUrl = customHostInput.value.trim();
+
+      const chkFastest = document.getElementById('chkFastestEnabled');
+      if (chkFastest) {
+        const rawOrder = (document.getElementById('inputFastestOrder').value || 'ABCD').toUpperCase().replace(/[^ABCD]/g, '');
+        state.fastestFinger = {
+          enabled: chkFastest.checked,
+          prompt: document.getElementById('inputFastestPrompt').value.trim() || DEFAULT_FASTEST_FINGER.prompt,
+          a: document.getElementById('inputFastestA').value.trim() || 'A',
+          b: document.getElementById('inputFastestB').value.trim() || 'B',
+          c: document.getElementById('inputFastestC').value.trim() || 'C',
+          d: document.getElementById('inputFastestD').value.trim() || 'D',
+          correctOrder: rawOrder.length === 4 ? rawOrder : 'ABCD'
+        };
+      }
+
+      const qItems = document.querySelectorAll('#adminQuestionsList > div');
+      qItems.forEach((item, idx) => {
+        const inputs = item.querySelectorAll('.admin-input');
+        inputs.forEach(inp => {
+          const field = inp.getAttribute('data-field');
+          state.questions[idx][field] = inp.value;
+        });
+
+        const checkedRadio = item.querySelector(`input[name="correct_${idx}"]:checked`);
+        if (checkedRadio) {
+          state.questions[idx].correct = checkedRadio.value;
+        }
+      });
+
+      const prizeInputs = document.querySelectorAll('.prize-input');
+      const safetyChecks = document.querySelectorAll('.prize-safety-check');
+      prizeInputs.forEach((inp, idx) => {
+        if (state.moneyLevels[idx]) {
+          state.moneyLevels[idx].amount = inp.value;
+          state.moneyLevels[idx].safety = safetyChecks[idx].checked;
+        }
+      });
+
+      if (document.getElementById('audioPresetIntroJingle')) audio.presets.introJingle = document.getElementById('audioPresetIntroJingle').value;
+      if (document.getElementById('audioPresetFastestTick')) audio.presets.fastestTick = document.getElementById('audioPresetFastestTick').value;
+      if (document.getElementById('audioPresetFastestReveal')) audio.presets.fastestReveal = document.getElementById('audioPresetFastestReveal').value;
+      if (document.getElementById('audioPresetBgm1')) audio.presets.bgm1 = document.getElementById('audioPresetBgm1').value;
+      if (document.getElementById('audioPresetBgm2')) audio.presets.bgm2 = document.getElementById('audioPresetBgm2').value;
+      if (document.getElementById('audioPresetBgm3')) audio.presets.bgm3 = document.getElementById('audioPresetBgm3').value;
+      if (document.getElementById('audioPresetLockIn')) audio.presets.lockIn = document.getElementById('audioPresetLockIn').value;
+      if (document.getElementById('audioPresetCorrect')) audio.presets.correct = document.getElementById('audioPresetCorrect').value;
+      if (document.getElementById('audioPresetWrong')) audio.presets.wrong = document.getElementById('audioPresetWrong').value;
+      if (document.getElementById('audioPresetPhone')) audio.presets.phone = document.getElementById('audioPresetPhone').value;
+      if (document.getElementById('audioPresetFiftyFifty')) audio.presets.fiftyFifty = document.getElementById('audioPresetFiftyFifty').value;
+      if (document.getElementById('audioPresetAudience')) audio.presets.audience = document.getElementById('audioPresetAudience').value;
+      if (document.getElementById('audioPresetSafetyLevel')) audio.presets.safetyLevel = document.getElementById('audioPresetSafetyLevel').value;
+      if (document.getElementById('audioPresetNextQuestionWin')) audio.presets.nextQuestionWin = document.getElementById('audioPresetNextQuestionWin').value;
+      if (document.getElementById('audioPresetMillionWin')) audio.presets.millionWin = document.getElementById('audioPresetMillionWin').value;
+
+      saveStateToStorage();
+      updateHeader();
+      loadQuestion(state.currentLevelIdx);
+      closeModal('modalAdmin');
+      showToast("Einstellungen erfolgreich gespeichert!", true);
+    }
+
+
+    /* --------------------------------------------------------------------------
+       9. CUSTOM TOAST & CONFIRM MODAL HELPERS
+       -------------------------------------------------------------------------- */
+    function showToast(msg, isSuccess = true) {
+      const toast = document.getElementById('toastNotification');
+      const msgEl = document.getElementById('toastMessage');
+      const iconEl = document.getElementById('toastIcon');
+
+      msgEl.innerText = msg;
+      iconEl.className = isSuccess ? 'fa-solid fa-circle-check text-green-400 text-lg' : 'fa-solid fa-triangle-exclamation text-amber-400 text-lg';
+      
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3200);
+    }
+
+    function showConfirmModal(title, msg, onConfirm) {
+      document.getElementById('confirmTitle').innerText = title;
+      document.getElementById('confirmMessage').innerText = msg;
+
+      const yesBtn = document.getElementById('btnConfirmYes');
+      const noBtn = document.getElementById('btnConfirmNo');
+
+      const handleYes = () => {
+        closeModal('modalConfirm');
+        yesBtn.removeEventListener('click', handleYes);
+        noBtn.removeEventListener('click', handleNo);
+        onConfirm();
+      };
+
+      const handleNo = () => {
+        closeModal('modalConfirm');
+        yesBtn.removeEventListener('click', handleYes);
+        noBtn.removeEventListener('click', handleNo);
+      };
+
+      yesBtn.addEventListener('click', handleYes);
+      noBtn.addEventListener('click', handleNo);
+      openModal('modalConfirm');
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      }
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+      if (id === 'modalPhone') {
+        clearInterval(state.phoneTimerInterval);
+        audio.stopPhoneAudio();
+      }
+      if (id === 'modalAudience') {
+        audio.stopAudienceAudio();
+      }
+      if (id === 'modalFastestFinger') {
+        audio.stopFastestTickAudio();
+        state.fastestActive = false;
+        state.fastestStarted = false;
+        broadcastQuestionToVoters(state.currentLevelIdx);
+      }
+    }
+
+
+    /* --------------------------------------------------------------------------
+       10. DOM INITIALIZATION & EVENT BINDINGS
+       -------------------------------------------------------------------------- */
+    document.addEventListener('DOMContentLoaded', () => {
+
+      // Willkommens-Jingle Button im Header
+      const introBtn = document.getElementById('btnIntroJingle');
+      const resetIntroBtnUI = () => {
+        document.getElementById('introJingleIcon').className = 'fa-solid fa-clapperboard';
+        document.getElementById('introJingleText').innerText = 'Intro-Jingle';
+      };
+      introBtn.addEventListener('click', () => {
+        if (audio.introPlaying) {
+          audio.stopIntroJingle();
+          resetIntroBtnUI();
+        } else {
+          document.getElementById('introJingleIcon').className = 'fa-solid fa-stop';
+          document.getElementById('introJingleText').innerText = 'Stopp Intro';
+          audio.playIntroJingle(resetIntroBtnUI);
+        }
+      });
+
+      // Header Audio Controls
+      document.getElementById('btnBgmToggle').addEventListener('click', () => {
+        if (audio.bgmPlaying) {
+          audio.stopBGM();
+          document.getElementById('bgmIcon').className = 'fa-solid fa-music-slash text-slate-400';
+          document.getElementById('bgmBtnText').innerText = 'Musik aus';
+        } else {
+          audio.startBGM(state.currentLevelIdx);
+          document.getElementById('bgmIcon').className = 'fa-solid fa-music text-amber-400';
+          document.getElementById('bgmBtnText').innerText = 'Musik an';
+        }
+      });
+
+      document.getElementById('volumeSlider').addEventListener('input', (e) => {
+        audio.setVolume(parseFloat(e.target.value));
+      });
+
+      // Beamer Fullscreen & Floating Exit Button Logic
+      const floatingExitBtn = document.getElementById('btnFloatingExitBeamer');
+
+      const updateBeamerModeUI = () => {
+        const isClean = document.body.classList.contains('clean-beamer-mode');
+        const isFullscreen = !!document.fullscreenElement;
+        if (isClean || isFullscreen) {
+          floatingExitBtn.classList.remove('hidden');
+        } else {
+          floatingExitBtn.classList.add('hidden');
+        }
+      };
+
+      const toggleFullscreen = () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().then(updateBeamerModeUI).catch(() => {});
+        } else {
+          document.exitFullscreen().then(updateBeamerModeUI).catch(() => {});
+        }
+      };
+
+      const exitAllBeamerModes = () => {
+        document.body.classList.remove('clean-beamer-mode');
+        document.getElementById('iconCleanBeamer').className = 'fa-solid fa-eye-slash text-amber-400';
+        if (document.fullscreenElement) {
+          document.exitFullscreen().catch(() => {});
+        }
+        updateBeamerModeUI();
+        showToast("Beamer-Modus beendet");
+      };
+
+      document.getElementById('btnBeamerFullscreen').addEventListener('click', toggleFullscreen);
+      floatingExitBtn.addEventListener('click', exitAllBeamerModes);
+
+      document.getElementById('btnToggleCleanBeamer').addEventListener('click', () => {
+        document.body.classList.toggle('clean-beamer-mode');
+        const isClean = document.body.classList.contains('clean-beamer-mode');
+        document.getElementById('iconCleanBeamer').className = isClean ? 'fa-solid fa-eye text-amber-400' : 'fa-solid fa-eye-slash text-amber-400';
+        updateBeamerModeUI();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        const key = e.key.toUpperCase();
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+
+        if (key === 'F') {
+          toggleFullscreen();
+        } else if (key === 'ESCAPE' || key === 'B') {
+          exitAllBeamerModes();
+        }
+      });
+
+      document.addEventListener('fullscreenchange', updateBeamerModeUI);
+
+      document.getElementById('btnOpenAdmin').addEventListener('click', () => {
+        const nameInput = document.getElementById('inputBirthdayName');
+        const variantSelect = document.getElementById('selectGameVariant');
+        const customHostInput = document.getElementById('inputCustomHostUrl');
+        const roomDisp = document.getElementById('adminRoomIdDisplay');
+        if (nameInput) nameInput.value = state.birthdayName;
+        if (variantSelect) variantSelect.value = state.gameVariant;
+        if (customHostInput) customHostInput.value = state.customHostUrl || '';
+        if (roomDisp) roomDisp.innerText = state.hostPeerId || '';
+
+        const ff = state.fastestFinger || DEFAULT_FASTEST_FINGER;
+        document.getElementById('chkFastestEnabled').checked = !!ff.enabled;
+        document.getElementById('inputFastestPrompt').value = ff.prompt || '';
+        document.getElementById('inputFastestA').value = ff.a || '';
+        document.getElementById('inputFastestB').value = ff.b || '';
+        document.getElementById('inputFastestC').value = ff.c || '';
+        document.getElementById('inputFastestD').value = ff.d || '';
+        document.getElementById('inputFastestOrder').value = ff.correctOrder || 'ABCD';
+
+        renderAdminQuestions();
+        openModal('modalAdmin');
+      });
+
+      document.getElementById('btnOpenFastestFinger').addEventListener('click', () => openFastestFingerRound(false));
+      document.getElementById('btnLaunchFastestNow').addEventListener('click', launchFastestFingerNow);
+      document.getElementById('btnCloseFastestFinger').addEventListener('click', () => closeModal('modalFastestFinger'));
+      document.getElementById('btnRevealFastest').addEventListener('click', revealFastestFingerRound);
+      document.getElementById('btnResetFastestSubmissions').addEventListener('click', () => openFastestFingerRound(true));
+      document.getElementById('btnStartMainFromFastest').addEventListener('click', () => closeModal('modalFastestFinger'));
+      document.getElementById('btnOpenCoPlayFromFastest').addEventListener('click', () => {
+        initPeerJSHost(false);
+        openModal('modalCoPlayQR');
+      });
+
+      document.getElementById('btnOpenCoPlayQR').addEventListener('click', () => {
+        initPeerJSHost(false);
+        openModal('modalCoPlayQR');
+      });
+      document.getElementById('btnCloseCoPlayQR').addEventListener('click', () => closeModal('modalCoPlayQR'));
+      document.getElementById('btnDoneCoPlayQR').addEventListener('click', () => closeModal('modalCoPlayQR'));
+
+      document.getElementById('btnRegenerateRoomId').addEventListener('click', () => {
+        initPeerJSHost(true);
+        showToast("Neuer QR-Raum erzeugt!", true);
+      });
+
+      document.getElementById('btnOpenLeaderboard').addEventListener('click', () => {
+        renderLeaderboard();
+        openModal('modalLeaderboard');
+      });
+
+      ['A', 'B', 'C', 'D'].forEach(letter => {
+        document.getElementById(`btnAnswer${letter}`).addEventListener('click', () => {
+          selectAnswer(letter);
+        });
+      });
+
+      document.getElementById('btnReveal').addEventListener('click', revealAnswer);
+      
+      document.getElementById('btnNext').addEventListener('click', () => {
+        if (state.lastAnswerCorrect) {
+          audio.playNextQuestionWinSFX();
+        }
+        state.currentLevelIdx++;
+        loadQuestion(state.currentLevelIdx);
+      });
+
+      document.getElementById('btnWalkAway').addEventListener('click', () => {
+        showConfirmModal(
+          "Gewinn sichern?",
+          "Möchtest du wirklich aufhören und den aktuellen Gewinn mitnehmen?",
+          () => triggerGameOver(true)
+        );
+      });
+
+      document.getElementById('btnEndAfterWrong').addEventListener('click', () => {
+        triggerGameOver(false);
+      });
+
+      document.getElementById('btnResetGame').addEventListener('click', () => {
+        showConfirmModal(
+          "Neustart bestätigen",
+          "Möchtest du das aktuelle Spiel komplett auf Frage 1 zurücksetzen?",
+          () => resetGame()
+        );
+      });
+
+      document.getElementById('joker5050').addEventListener('click', useJoker5050);
+      document.getElementById('jokerAudience').addEventListener('click', useJokerAudience);
+      document.getElementById('jokerPhone').addEventListener('click', useJokerPhone);
+      document.getElementById('jokerGuest').addEventListener('click', useJokerGuest);
+
+      document.getElementById('questionImage').addEventListener('click', (e) => {
+        document.getElementById('lightboxImage').src = e.target.src;
+        openModal('modalLightbox');
+      });
+      document.getElementById('modalLightbox').addEventListener('click', () => closeModal('modalLightbox'));
+
+      document.getElementById('btnCloseAdmin').addEventListener('click', () => closeModal('modalAdmin'));
+      document.getElementById('btnCloseAudience').addEventListener('click', () => closeModal('modalAudience'));
+      document.getElementById('btnFinishAudience').addEventListener('click', () => closeModal('modalAudience'));
+      document.getElementById('btnClosePhone').addEventListener('click', () => closeModal('modalPhone'));
+      document.getElementById('btnDonePhone').addEventListener('click', () => closeModal('modalPhone'));
+      document.getElementById('btnRestartFromEnd').addEventListener('click', resetGame);
+
+      document.getElementById('adminTabBtnFastest').addEventListener('click', () => switchAdminTab('fastest'));
+      document.getElementById('adminTabBtnQuestions').addEventListener('click', () => switchAdminTab('questions'));
+      document.getElementById('adminTabBtnAudio').addEventListener('click', () => switchAdminTab('audio'));
+      document.getElementById('adminTabBtnPrizes').addEventListener('click', () => switchAdminTab('prizes'));
+      document.getElementById('adminTabBtnAudienceAdmin').addEventListener('click', () => switchAdminTab('audienceAdmin'));
+      document.getElementById('btnSaveAdmin').addEventListener('click', saveAdminChanges);
+
+      document.getElementById('fileIntroJingleUpload').addEventListener('change', (e) => handleAudioFileUpload('introJingle', e.target));
+      document.getElementById('fileFastestTickUpload').addEventListener('change', (e) => handleAudioFileUpload('fastestTick', e.target));
+      document.getElementById('fileFastestRevealUpload').addEventListener('change', (e) => handleAudioFileUpload('fastestReveal', e.target));
+      document.getElementById('fileBgm1Upload').addEventListener('change', (e) => handleAudioFileUpload('bgm1', e.target));
+      document.getElementById('fileBgm2Upload').addEventListener('change', (e) => handleAudioFileUpload('bgm2', e.target));
+      document.getElementById('fileBgm3Upload').addEventListener('change', (e) => handleAudioFileUpload('bgm3', e.target));
+      document.getElementById('fileLockInUpload').addEventListener('change', (e) => handleAudioFileUpload('lockIn', e.target));
+      document.getElementById('fileCorrectUpload').addEventListener('change', (e) => handleAudioFileUpload('correct', e.target));
+      document.getElementById('fileWrongUpload').addEventListener('change', (e) => handleAudioFileUpload('wrong', e.target));
+      document.getElementById('filePhoneUpload').addEventListener('change', (e) => handleAudioFileUpload('phone', e.target));
+      document.getElementById('fileFiftyFiftyUpload').addEventListener('change', (e) => handleAudioFileUpload('fiftyFifty', e.target));
+      document.getElementById('fileAudienceUpload').addEventListener('change', (e) => handleAudioFileUpload('audience', e.target));
+      document.getElementById('fileSafetyLevelUpload').addEventListener('change', (e) => handleAudioFileUpload('safetyLevel', e.target));
+      document.getElementById('fileNextQuestionWinUpload').addEventListener('change', (e) => handleAudioFileUpload('nextQuestionWin', e.target));
+      document.getElementById('fileMillionWinUpload').addEventListener('change', (e) => handleAudioFileUpload('millionWin', e.target));
+
+      document.getElementById('btnTestIntroJingle').addEventListener('click', () => audio.testSound('introJingle'));
+      document.getElementById('btnStopIntroJingle').addEventListener('click', () => audio.stopAllPreviewAudio());
+      document.getElementById('btnTestFastestTick').addEventListener('click', () => audio.testSound('fastestTick'));
+      document.getElementById('btnStopFastestTick').addEventListener('click', () => audio.stopAllPreviewAudio());
+      document.getElementById('btnTestFastestReveal').addEventListener('click', () => audio.testSound('fastestReveal'));
+      document.getElementById('btnStopFastestReveal').addEventListener('click', () => audio.stopAllPreviewAudio());
+      document.getElementById('btnTestBgm1').addEventListener('click', () => audio.testSound('bgm1'));
+      document.getElementById('btnStopBgm1').addEventListener('click', () => audio.stopAllPreviewAudio());
+      document.getElementById('btnTestBgm2').addEventListener('click', () => audio.testSound('bgm2'));
+      document.getElementById('btnStopBgm2').addEventListener('click', () => audio.stopAllPreviewAudio());
+      document.getElementById('btnTestBgm3').addEventListener('click', () => audio.testSound('bgm3'));
+      document.getElementById('btnStopBgm3').addEventListener('click', () => audio.stopAllPreviewAudio());
+      document.getElementById('btnTestLockIn').addEventListener('click', () => audio.testSound('lockIn'));
+      document.getElementById('btnStopLockIn').addEventListener('click', () => audio.stopAllPreviewAudio());
+      document.getElementById('btnTestCorrect').addEventListener('click', () => audio.testSound('correct'));
+      document.getElementById('btnStopCorrect').addEventListener('click', () => audio.stopAllPreviewAudio());
+      document.getElementById('btnTestWrong').addEventListener('click', () => audio.testSound('wrong'));
+      document.getElementById('btnStopWrong').addEventListener('click', () => audio.stopAllPreviewAudio());
+      document.getElementById('btnTestPhone').addEventListener('click', () => audio.testSound('phone'));
+      document.getElementById('btnStopPhone').addEventListener('click', () => audio.stopAllPreviewAudio());
+      document.getElementById('btnTestFiftyFifty').addEventListener('click', () => audio.testSound('fiftyFifty'));
+      document.getElementById('btnStopFiftyFifty').addEventListener('click', () => audio.stopAllPreviewAudio());
+      document.getElementById('btnTestAudience').addEventListener('click', () => audio.testSound('audience'));
+      document.getElementById('btnStopAudience').addEventListener('click', () => audio.stopAllPreviewAudio());
+      document.getElementById('btnTestSafetyLevel').addEventListener('click', () => audio.testSound('safetyLevel'));
+      document.getElementById('btnStopSafetyLevel').addEventListener('click', () => audio.stopAllPreviewAudio());
+      document.getElementById('btnTestNextQuestionWin').addEventListener('click', () => audio.testSound('nextQuestionWin'));
+      document.getElementById('btnStopNextQuestionWin').addEventListener('click', () => audio.stopAllPreviewAudio());
+      document.getElementById('btnTestMillionWin').addEventListener('click', () => audio.testSound('millionWin'));
+      document.getElementById('btnStopMillionWin').addEventListener('click', () => audio.stopAllPreviewAudio());
+
+      document.getElementById('btnCloseLeaderboard').addEventListener('click', () => closeModal('modalLeaderboard'));
+      document.getElementById('btnDoneLeaderboard').addEventListener('click', () => closeModal('modalLeaderboard'));
+      document.getElementById('btnResetLeaderboard').addEventListener('click', () => {
+        state.leaderboard = {};
+        state.questionVotesByVoter = {};
+        renderLeaderboard();
+        showToast("Gäste-Punkte zurückgesetzt", true);
+      });
+
+      ['IntroJingle', 'FastestTick', 'FastestReveal', 'Bgm1', 'Bgm2', 'Bgm3', 'LockIn', 'Correct', 'Wrong', 'Phone', 'FiftyFifty', 'Audience', 'SafetyLevel', 'NextQuestionWin', 'MillionWin'].forEach(k => {
+        const el = document.getElementById(`audioPreset${k}`);
+        if (el) {
+          el.addEventListener('change', (e) => {
+            const keyLower = k.charAt(0).toLowerCase() + k.slice(1);
+            audio.presets[keyLower] = e.target.value;
+          });
+        }
+      });
+
+      document.getElementById('btnPresetEuro').addEventListener('click', () => { state.moneyLevels = JSON.parse(JSON.stringify(DEFAULT_MONEY_LEVELS)); renderAdminPrizes(); });
+      document.getElementById('btnPresetParty').addEventListener('click', () => { state.moneyLevels = JSON.parse(JSON.stringify(PARTY_PRESET)); renderAdminPrizes(); });
+      document.getElementById('btnPresetPoints').addEventListener('click', () => { state.moneyLevels = JSON.parse(JSON.stringify(POINTS_PRESET)); renderAdminPrizes(); });
+
+      document.getElementById('btnResetDefaultQuestions').addEventListener('click', () => {
+        showConfirmModal(
+          "Standardfragen laden",
+          "Möchtest du alle 15 Geburtstagsfragen auf die Ursprungseinstellungen zurücksetzen?",
+          () => {
+            state.questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+            renderAdminQuestions();
+            showToast("Standardfragen wiederhergestellt!", true);
+          }
+        );
+      });
+
+      document.getElementById('btnExportJSON').addEventListener('click', () => {
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state.questions, null, 2));
+        const anchor = document.createElement('a');
+        anchor.setAttribute("href", dataStr);
+        anchor.setAttribute("download", `WWM_Geburtstag_Fragen.json`);
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        showToast("Fragen-Export heruntergeladen!", true);
+      });
+
+      document.getElementById('fileImportJSON').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          try {
+            const parsed = JSON.parse(evt.target.result);
+            if (Array.isArray(parsed) && parsed.length === 15) {
+              state.questions = parsed;
+              renderAdminQuestions();
+              showToast("15 Fragen erfolgreich importiert!", true);
+            } else {
+              showToast("Fehler: Datei muss genau 15 Fragen enthalten.", false);
+            }
+          } catch(err) { showToast("Ungültige JSON-Datei.", false); }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('tabBtnAudienceManual').addEventListener('click', () => switchAudienceTab('manual'));
+      document.getElementById('tabBtnAudienceQR').addEventListener('click', () => switchAudienceTab('qr'));
+      document.getElementById('tabBtnAudienceSim').addEventListener('click', () => switchAudienceTab('sim'));
+
+      ['A','B','C','D'].forEach(k => {
+        document.getElementById(`btnManualInc${k}`).addEventListener('click', () => changeManualVote(k, 1));
+        document.getElementById(`btnManualDec${k}`).addEventListener('click', () => changeManualVote(k, -1));
+      });
+      document.getElementById('btnResetManualVotes').addEventListener('click', resetManualVotes);
+      document.getElementById('btnSimulateAudience').addEventListener('click', generateSimulatedAudience);
+
+      document.getElementById('btnStartPhoneTimer').addEventListener('click', startPhoneTimer);
+      document.getElementById('btnPausePhoneTimer').addEventListener('click', pausePhoneTimer);
+      document.getElementById('btnResetPhoneTimer').addEventListener('click', resetPhoneTimer);
+
+      document.addEventListener('keydown', (e) => {
+        if (document.getElementById('modalAudience').classList.contains('hidden')) return;
+        const key = e.key.toUpperCase();
+        if (['A','B','C','D'].includes(key)) {
+          changeManualVote(key, 1);
+        } else if (['1','2','3','4'].includes(key)) {
+          const map = { '1': 'A', '2': 'B', '3': 'C', '4': 'D' };
+          changeManualVote(map[key], 1);
+        }
+      });
+
+      window.addEventListener('unhandledrejection', (event) => {
+        const msg = event && event.reason ? String(event.reason.message || event.reason) : '';
+        if (msg.includes('peerjs') || msg.includes('WebSocket') || (event.reason && event.reason.name === 'SecurityError')) {
+          event.preventDefault();
+          const ps = document.getElementById('peerStatus');
+          if (ps) ps.innerText = "Live-WebSocket in Vorschau blockiert (auf GitHub Pages aktiv)";
+        }
+      });
+
+      initApp();
+    });
+  </script>
+</body>
+</html>
