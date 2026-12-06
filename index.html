@@ -247,170 +247,140 @@
       <div class="w-full my-auto py-2">
         <div id="questionBox" class="wwm-box w-full p-6 sm:p-8 text-center min-h-[150px] sm:min-h-[170px] flex flex-col items-center justify-center cursor-default gap-3">
           
-          <div id="questionImageContainer" class="hidden mb-1">
-            <img id="questionImage" src="" alt="Fragenbild" class="max-h-48 sm:max-h-56 object-contain rounded-xl border-2 border-amber-400/80 shadow-glow-gold cursor-pointer hover:scale-105 transition duration-300">
-            <span id="questionImageCaption" class="text-[10px] text-amber-300/90 block mt-1"><i class="fa-solid fa-magnifying-glass-plus"></i> Klick für Großansicht</span>
+          <!-- Pre-Game Welcome Screen before Host actively starts Question 1 -->
+          <div id="preGameStartBox" class="flex flex-col items-center justify-center space-y-3 py-2">
+            <span class="text-xs uppercase tracking-widest font-bold text-amber-300 bg-amber-500/15 border border-amber-400/50 px-3 py-1 rounded-full">
+              Show-Vorbereitung · Hauptspiel noch nicht gestartet
+            </span>
+            <h2 id="preGameWelcomeTitle" class="text-xl sm:text-2xl font-black text-white">
+              Willkommen bei „Wer wird Millionär?“!
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-300 max-w-lg">
+              Starte zuerst optional die Auswahlrunde oder das Intro-Jingle – sobald du bereit bist, schalte hier Frage 1 für Beamer &amp; alle Handys frei.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+              <button id="btnStartMainGameNow" type="button" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-5 py-2.5 rounded-xl text-xs sm:text-sm shadow-glow-green transition flex items-center space-x-2">
+                <i class="fa-solid fa-play"></i>
+                <span>Hauptspiel starten (Frage 1)</span>
+              </button>
+            </div>
           </div>
 
-          <p id="questionText" class="text-base sm:text-xl md:text-2xl font-bold leading-relaxed text-slate-100 drop-shadow-md">
-            Frage wird geladen...
-          </p>
+          <div id="activeQuestionContent" class="hidden w-full flex flex-col items-center justify-center gap-3">
+            <div id="questionImageContainer" class="hidden mb-1">
+              <img id="questionImage" src="" alt="Fragenbild" class="max-h-48 sm:max-h-56 object-contain rounded-xl border-2 border-amber-400/80 shadow-glow-gold cursor-pointer hover:scale-105 transition duration-300">
+              <span id="questionImageCaption" class="text-[10px] text-amber-300/90 block mt-1"><i class="fa-solid fa-magnifying-glass-plus"></i> Klick für Großansicht</span>
+            </div>
+
+            <p id="questionText" class="text-base sm:text-xl md:text-2xl font-bold leading-relaxed text-slate-100 drop-shadow-md">
+              Frage wird geladen...
+            </p>
+          </div>
         </div>
       </div>
 
-
-      <!-- ANSWERS GRID (2x2) -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 py-2">
-        <button id="btnAnswerA" class="answer-btn wwm-box w-full p-4 text-left flex items-center space-x-3 group text-sm sm:text-base">
-          <span class="font-black text-amber-400 font-mono text-base sm:text-lg min-w-[24px]">A:</span>
-          <span id="textAnswerA" class="font-semibold text-slate-100 group-hover:text-amber-200 transition">---</span>
+      <!-- ANSWERS GRID (A - D) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+        <button id="btnAnswerA" class="wwm-box w-full px-6 py-4 flex items-center space-x-3 text-left group">
+          <span class="font-mono font-black text-amber-400 text-lg sm:text-xl">A:</span>
+          <span id="textAnswerA" class="font-semibold text-sm sm:text-base text-slate-100 group-hover:text-white">---</span>
         </button>
 
-        <button id="btnAnswerB" class="answer-btn wwm-box w-full p-4 text-left flex items-center space-x-3 group text-sm sm:text-base">
-          <span class="font-black text-amber-400 font-mono text-base sm:text-lg min-w-[24px]">B:</span>
-          <span id="textAnswerB" class="font-semibold text-slate-100 group-hover:text-amber-200 transition">---</span>
+        <button id="btnAnswerB" class="wwm-box w-full px-6 py-4 flex items-center space-x-3 text-left group">
+          <span class="font-mono font-black text-amber-400 text-lg sm:text-xl">B:</span>
+          <span id="textAnswerB" class="font-semibold text-sm sm:text-base text-slate-100 group-hover:text-white">---</span>
         </button>
 
-        <button id="btnAnswerC" class="answer-btn wwm-box w-full p-4 text-left flex items-center space-x-3 group text-sm sm:text-base">
-          <span class="font-black text-amber-400 font-mono text-base sm:text-lg min-w-[24px]">C:</span>
-          <span id="textAnswerC" class="font-semibold text-slate-100 group-hover:text-amber-200 transition">---</span>
+        <button id="btnAnswerC" class="wwm-box w-full px-6 py-4 flex items-center space-x-3 text-left group">
+          <span class="font-mono font-black text-amber-400 text-lg sm:text-xl">C:</span>
+          <span id="textAnswerC" class="font-semibold text-sm sm:text-base text-slate-100 group-hover:text-white">---</span>
         </button>
 
-        <button id="btnAnswerD" class="answer-btn wwm-box w-full p-4 text-left flex items-center space-x-3 group text-sm sm:text-base">
-          <span class="font-black text-amber-400 font-mono text-base sm:text-lg min-w-[24px]">D:</span>
-          <span id="textAnswerD" class="font-semibold text-slate-100 group-hover:text-amber-200 transition">---</span>
+        <button id="btnAnswerD" class="wwm-box w-full px-6 py-4 flex items-center space-x-3 text-left group">
+          <span class="font-mono font-black text-amber-400 text-lg sm:text-xl">D:</span>
+          <span id="textAnswerD" class="font-semibold text-sm sm:text-base text-slate-100 group-hover:text-white">---</span>
         </button>
       </div>
-
 
       <!-- MODERATOR CONTROL BAR -->
-      <div id="moderatorControlBar" class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+      <div id="moderatorControlBar" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3 backdrop-blur shadow-xl">
         <div class="flex flex-wrap items-center gap-2">
-          <button id="btnWalkAway" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm border border-slate-700 transition flex items-center space-x-2">
-            <i class="fa-solid fa-sack-dollar text-amber-400"></i>
-            <span>Aufhören & Gewinn sichern</span>
+          <button id="btnReveal" disabled class="disabled:opacity-40 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-4 py-2 rounded-xl text-xs sm:text-sm transition shadow-glow-gold">
+            <i class="fa-solid fa-eye mr-1.5"></i> Auflösen
           </button>
 
-          <button id="btnEndAfterWrong" class="hidden bg-red-600/90 hover:bg-red-500 text-white font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm border border-red-400 transition flex items-center space-x-2">
-            <i class="fa-solid fa-flag-checkered"></i>
-            <span>Spiel beenden (Sicherheitsstufe)</span>
-          </button>
-        </div>
-
-        <div class="flex items-center space-x-2 ml-auto">
-          <button id="btnReveal" disabled class="disabled:opacity-40 disabled:cursor-not-allowed bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-5 py-2 rounded-xl text-xs sm:text-sm shadow-glow-gold transition flex items-center space-x-2">
-            <i class="fa-solid fa-key"></i>
-            <span>Auflösen</span>
+          <button id="btnNext" disabled class="disabled:opacity-40 bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm transition">
+            Nächste Frage <i class="fa-solid fa-arrow-right ml-1.5"></i>
           </button>
 
-          <button id="btnNext" disabled class="disabled:opacity-40 disabled:cursor-not-allowed bg-blue-600 hover:bg-blue-500 text-white font-bold px-5 py-2 rounded-xl text-xs sm:text-sm border border-blue-400 shadow-glow-blue transition flex items-center space-x-2">
-            <span>Nächste Frage</span>
-            <i class="fa-solid fa-arrow-right"></i>
+          <button id="btnEndAfterWrong" class="hidden bg-red-600 hover:bg-red-500 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm transition">
+            <i class="fa-solid fa-flag-checkered mr-1.5"></i> Spiel beenden (Sicherheitsstufe)
           </button>
         </div>
-      </div>
 
-    </div>
-
-
-    <!-- RIGHT COLUMN: 15-LEVEL PRIZE LADDER -->
-    <div class="w-full lg:w-80 bg-slate-900/80 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between shadow-2xl backdrop-blur">
-      <div class="text-center pb-3 border-b border-slate-800 flex justify-between items-center">
-        <h2 class="text-xs uppercase tracking-widest font-bold text-slate-400">Gewinnstufe</h2>
-        <span class="text-xs font-mono text-amber-400 font-bold" id="pyramidStatusText">Frage 1 / 15</span>
-      </div>
-
-      <div id="pyramidContainer" class="flex flex-col space-y-1 my-3 text-xs sm:text-sm font-mono font-bold"></div>
-
-      <div class="pt-3 border-t border-slate-800 flex justify-between items-center text-xs">
-        <button id="btnResetGame" class="text-slate-400 hover:text-red-400 transition flex items-center space-x-1">
-          <i class="fa-solid fa-rotate-left"></i>
-          <span>Neustart</span>
-        </button>
-        <span class="text-slate-500 text-[10px]">WWM Geburtstags-Edition</span>
+        <div class="flex items-center gap-2 ml-auto">
+          <button id="btnWalkAway" class="bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold px-3.5 py-2 rounded-xl text-xs border border-slate-700 transition">
+            <i class="fa-solid fa-hand-holding-dollar mr-1"></i> Aufhören &amp; Sichern
+          </button>
+          <button id="btnResetGame" class="bg-slate-800 hover:bg-red-900/60 text-slate-300 hover:text-red-200 font-bold px-3 py-2 rounded-xl text-xs border border-slate-700 transition" title="Spiel neu starten">
+            <i class="fa-solid fa-rotate-left"></i>
+          </button>
+        </div>
       </div>
     </div>
 
+    <!-- RIGHT COLUMN: MONEY PYRAMID -->
+    <aside class="w-full lg:w-72 bg-slate-900/80 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between backdrop-blur shadow-xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-2">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-amber-400">Gewinnleiter</span>
+        <span id="pyramidStatusText" class="text-[11px] font-mono text-slate-400">Frage 1 / 15</span>
+      </div>
+      <div id="pyramidContainer" class="flex-1 flex flex-col justify-between space-y-1 text-xs font-mono"></div>
+    </aside>
   </main>
 
-
-  <!-- FOOTER -->
-  <footer class="text-center py-2 text-[11px] text-slate-500 border-t border-slate-900 bg-slate-950/90">
-    Wer wird Millionär? — Geburtstags-Show Edition
+  <footer class="text-center text-[11px] text-slate-500 py-2 px-4">
+    Wer wird Millionär? · Geburtstags-Edition
   </footer>
 
 
   <!-- ==================== MODAL 1: ADMINBEREICH ==================== -->
-  <div id="modalAdmin" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 hidden flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-    <div class="bg-slate-900 border border-amber-400/60 rounded-2xl max-w-4xl w-full p-4 sm:p-6 my-auto shadow-2xl flex flex-col max-h-[92vh]">
-      
-      <div class="flex items-center justify-between pb-3 border-b border-slate-800 mb-3">
-        <div class="flex items-center space-x-2.5">
-          <i class="fa-solid fa-user-gear text-amber-400 text-2xl"></i>
-          <div>
-            <h2 class="text-xl font-bold text-white">Adminbereich & Einstellungen</h2>
-            <p class="text-[11px] text-slate-400">Auswahlrunde, Fragen, Bilder, Stufen-Audio & Gewinnstufen konfigurieren</p>
-          </div>
-        </div>
-        <button id="btnCloseAdmin" class="text-slate-400 hover:text-white text-xl p-1">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
+  <div id="modalAdmin" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 hidden flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-slate-900 border-2 border-amber-400 rounded-2xl p-4 sm:p-6 max-w-4xl w-full max-h-[92vh] flex flex-col shadow-glow-gold relative">
+      <button id="btnCloseAdmin" class="absolute top-4 right-4 text-slate-400 hover:text-white">
+        <i class="fa-solid fa-xmark text-xl"></i>
+      </button>
 
-      <!-- Admin Tabs Navigation -->
-      <div class="flex bg-slate-800/90 p-1 rounded-xl mb-4 text-xs font-bold border border-slate-700 flex-wrap gap-1">
-        <button id="adminTabBtnFastest" class="admin-tab-btn flex-1 py-2 px-3 rounded-lg transition text-slate-300 hover:text-white">
-          <i class="fa-solid fa-arrow-down-1-9 mr-1"></i> 0. Auswahlrunde
-        </button>
-        <button id="adminTabBtnQuestions" class="admin-tab-btn flex-1 py-2 px-3 rounded-lg transition bg-amber-500 text-slate-950">
-          <i class="fa-solid fa-clipboard-question mr-1"></i> 1. Fragen & Bilder
-        </button>
-        <button id="adminTabBtnAudio" class="admin-tab-btn flex-1 py-2 px-3 rounded-lg transition text-slate-300 hover:text-white">
-          <i class="fa-solid fa-volume-high mr-1"></i> 2. Musik & Sounds
-        </button>
-        <button id="adminTabBtnPrizes" class="admin-tab-btn flex-1 py-2 px-3 rounded-lg transition text-slate-300 hover:text-white">
-          <i class="fa-solid fa-coins mr-1"></i> 3. Gewinnstufen
-        </button>
-        <button id="adminTabBtnAudienceAdmin" class="admin-tab-btn flex-1 py-2 px-3 rounded-lg transition text-slate-300 hover:text-white">
-          <i class="fa-solid fa-qrcode mr-1"></i> 4. Live-Voting Host
-        </button>
+      <h2 class="text-xl font-black text-amber-400 mb-3"><i class="fa-solid fa-user-gear mr-2"></i>Show-Adminbereich</h2>
+
+      <div class="flex flex-wrap gap-1.5 bg-slate-800 p-1 rounded-xl text-xs font-bold mb-3">
+        <button id="adminTabBtnFastest" class="admin-tab-btn flex-1 py-2 px-3 rounded-lg transition text-slate-300 hover:text-white">0. Auswahlrunde</button>
+        <button id="adminTabBtnQuestions" class="admin-tab-btn flex-1 py-2 px-3 rounded-lg transition bg-amber-500 text-slate-950">1. Fragen &amp; Bilder</button>
+        <button id="adminTabBtnAudio" class="admin-tab-btn flex-1 py-2 px-3 rounded-lg transition text-slate-300 hover:text-white">2. Musik &amp; Sounds</button>
+        <button id="adminTabBtnPrizes" class="admin-tab-btn flex-1 py-2 px-3 rounded-lg transition text-slate-300 hover:text-white">3. Gewinnstufen</button>
+        <button id="adminTabBtnAudienceAdmin" class="admin-tab-btn flex-1 py-2 px-3 rounded-lg transition text-slate-300 hover:text-white">4. Live-Voting Host</button>
       </div>
 
       <!-- TAB 0: FASTEST FINGER FIRST -->
-      <div id="adminTabFastest" class="admin-tab-content hidden flex-1 overflow-y-auto space-y-4 pr-1 mb-2 text-xs">
+      <div id="adminTabFastest" class="admin-tab-content hidden flex-1 overflow-y-auto space-y-3 pr-1 mb-2 text-xs">
         <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="font-bold text-amber-400 text-sm">Auswahlrunde („Fastest Finger First“ – Sortierfrage)</h3>
-            <label class="inline-flex items-center space-x-2 cursor-pointer bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-700">
-              <input type="checkbox" id="chkFastestEnabled" class="accent-amber-400">
-              <span class="font-bold text-slate-200">Auswahlrunde aktiv</span>
-            </label>
-          </div>
+          <label class="inline-flex items-center space-x-2 font-bold text-amber-300 cursor-pointer">
+            <input type="checkbox" id="chkFastestEnabled" checked class="accent-amber-400">
+            <span>Auswahlrunde („Fastest Finger First“ Sortierfrage) aktivieren</span>
+          </label>
           <div>
-            <label class="block text-slate-300 font-bold mb-1">Sortier-Aufgabenstellung:</label>
-            <input type="text" id="inputFastestPrompt" placeholder="z. B. Bringe diese Ereignisse in die richtige zeitliche Reihenfolge!" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white font-semibold">
+            <label class="block text-slate-400 font-bold mb-1">Sortier-Aufgabe:</label>
+            <input type="text" id="inputFastestPrompt" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white">
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-amber-400 font-bold mb-1">Element A:</label>
-              <input type="text" id="inputFastestA" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white">
-            </div>
-            <div>
-              <label class="block text-amber-400 font-bold mb-1">Element B:</label>
-              <input type="text" id="inputFastestB" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white">
-            </div>
-            <div>
-              <label class="block text-amber-400 font-bold mb-1">Element C:</label>
-              <input type="text" id="inputFastestC" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white">
-            </div>
-            <div>
-              <label class="block text-amber-400 font-bold mb-1">Element D:</label>
-              <input type="text" id="inputFastestD" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white">
-            </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div><label class="text-amber-400 font-bold">A:</label><input type="text" id="inputFastestA" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white"></div>
+            <div><label class="text-amber-400 font-bold">B:</label><input type="text" id="inputFastestB" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white"></div>
+            <div><label class="text-amber-400 font-bold">C:</label><input type="text" id="inputFastestC" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white"></div>
+            <div><label class="text-amber-400 font-bold">D:</label><input type="text" id="inputFastestD" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white"></div>
           </div>
           <div>
             <label class="block text-emerald-400 font-bold mb-1">Richtige Reihenfolge (4 Buchstaben, z. B. ABDC):</label>
-            <input type="text" id="inputFastestOrder" maxlength="7" placeholder="ABDC" class="w-full sm:w-48 bg-slate-900 border border-emerald-500/60 rounded-lg px-3 py-1.5 font-mono uppercase font-bold text-emerald-300">
+            <input type="text" id="inputFastestOrder" maxlength="4" class="w-32 uppercase font-mono font-bold bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white">
           </div>
         </div>
       </div>
@@ -848,6 +818,10 @@
             <label class="block text-slate-300 font-bold mb-1">Host-URL (z. B. deine GitHub-Pages-Adresse):</label>
             <input type="url" id="inputCustomHostUrl" placeholder="https://broesel1989.github.io/dein-repo/" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white">
           </div>
+          <div>
+            <label class="block text-slate-300 font-bold mb-1">Publikumsjoker-Countdown (Sekunden bis Trend sichtbar wird):</label>
+            <input type="number" id="inputAudienceCountdownSec" min="3" max="120" value="15" class="w-32 bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white font-mono">
+          </div>
           <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 p-3 rounded-xl border border-slate-700">
             <div>
               <span class="text-slate-400 block">Feste Raum-ID (QR-Code bleibt dauerhaft gleich):</span>
@@ -877,7 +851,17 @@
       </button>
       <div class="text-center">
         <h3 class="text-xl font-black text-amber-400"><i class="fa-solid fa-users mr-2"></i>Publikumsjoker</h3>
-        <p class="text-xs text-slate-300">Stimmen gesamt: <span id="totalVotesCount" class="font-mono font-bold text-amber-300">0</span></p>
+        <p class="text-xs text-slate-300">Eingegangene Stimmen: <span id="totalVotesCount" class="font-mono font-bold text-amber-300">0</span></p>
+      </div>
+
+      <!-- Countdown Banner hiding live trend until timer finishes -->
+      <div id="audienceCountdownBanner" class="bg-slate-800/95 border border-amber-400/70 rounded-xl p-4 text-center space-y-2">
+        <div class="text-xs uppercase tracking-wider font-bold text-amber-300">Abstimmung läuft · Trend noch verdeckt</div>
+        <div id="audienceTimerDisplay" class="text-4xl font-black font-mono text-white">00:15</div>
+        <p class="text-[11px] text-slate-300">Sobald die Zeit abgelaufen ist, werden die Prozentbalken für alle sichtbar.</p>
+        <button id="btnRevealAudienceNow" type="button" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-1.5 rounded-lg text-xs">
+          Ergebnis jetzt sofort aufdecken
+        </button>
       </div>
 
       <div class="flex bg-slate-800 p-1 rounded-xl text-xs font-bold">
@@ -886,7 +870,7 @@
         <button id="tabBtnAudienceSim" class="audience-subtab flex-1 py-2 rounded-lg transition text-slate-300 hover:text-white font-bold">Studio-Trend</button>
       </div>
 
-      <div class="space-y-2.5 text-xs">
+      <div id="audienceBarsContainer" class="hidden space-y-2.5 text-xs">
         <div class="space-y-1">
           <div class="flex justify-between font-bold"><span class="text-amber-400">A: <span id="lblAudienceA" class="text-white font-normal">---</span></span><span id="valAudienceA" class="font-mono text-amber-300">0%</span></div>
           <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden"><div id="barAudienceA" class="h-full bg-amber-400 transition-all duration-300" style="width:0%"></div></div>
@@ -933,8 +917,8 @@
 
 
   <!-- ==================== MODAL 3: TELEFONJOKER ==================== -->
-  <div id="modalPhone" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-slate-900 border-2 border-amber-400 rounded-2xl p-6 max-w-md w-full text-center shadow-glow-gold relative">
+  <div id="modalPhone" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-slate-900 border-2 border-amber-400 rounded-2xl p-6 max-w-lg w-full text-center shadow-glow-gold relative my-auto">
       <button id="btnClosePhone" class="absolute top-4 right-4 text-slate-400 hover:text-white">
         <i class="fa-solid fa-xmark text-xl"></i>
       </button>
@@ -943,7 +927,18 @@
         <i class="fa-solid fa-phone-volume text-2xl"></i>
       </div>
       <h3 class="text-xl font-bold text-white mb-1">Telefonjoker</h3>
-      <p class="text-xs text-slate-300 mb-4">30 Sekunden Countdown für das Telefonat</p>
+      <p class="text-xs text-slate-300 mb-3">30 Sekunden Countdown · Frage &amp; Antworten zum Vorlesen</p>
+
+      <!-- Question & Answers display for reading aloud -->
+      <div class="bg-slate-950/90 border border-blue-500/50 rounded-xl p-3.5 text-left mb-4 space-y-2">
+        <div id="phoneQuestionDisplay" class="text-xs sm:text-sm font-bold text-white leading-snug">---</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs pt-1">
+          <div class="bg-slate-900 px-2.5 py-1.5 rounded-lg border border-slate-800"><span class="font-mono font-black text-amber-400 mr-1">A:</span><span id="phoneOptA" class="text-slate-200">---</span></div>
+          <div class="bg-slate-900 px-2.5 py-1.5 rounded-lg border border-slate-800"><span class="font-mono font-black text-amber-400 mr-1">B:</span><span id="phoneOptB" class="text-slate-200">---</span></div>
+          <div class="bg-slate-900 px-2.5 py-1.5 rounded-lg border border-slate-800"><span class="font-mono font-black text-amber-400 mr-1">C:</span><span id="phoneOptC" class="text-slate-200">---</span></div>
+          <div class="bg-slate-900 px-2.5 py-1.5 rounded-lg border border-slate-800"><span class="font-mono font-black text-amber-400 mr-1">D:</span><span id="phoneOptD" class="text-slate-200">---</span></div>
+        </div>
+      </div>
       
       <div class="text-5xl font-black font-mono text-amber-400 mb-4" id="phoneTimerText">00:30</div>
       
@@ -1148,8 +1143,8 @@
       <div class="inline-flex p-3 rounded-full bg-amber-500/20 text-amber-400 text-2xl animate-pulse">
         <i class="fa-solid fa-hourglass-half"></i>
       </div>
-      <h3 class="text-lg font-black text-amber-300">Gleich startet die Auswahlrunde!</h3>
-      <p class="text-xs text-slate-300">Gib oben schon mal deinen Namen ein. Sobald der Moderator die Frage startet, erscheinen hier sofort die 4 Begriffe zum Sortieren!</p>
+      <h3 id="mobileWaitHeading" class="text-lg font-black text-amber-300">Gleich geht’s los!</h3>
+      <p id="mobileWaitDescription" class="text-xs text-slate-300">Gib oben schon mal deinen Namen ein. Sobald der Moderator die Runde startet, erscheinen hier sofort die Antwortmöglichkeiten!</p>
     </div>
 
     <!-- Fastest Finger First Sorting View on Mobile -->
@@ -1764,11 +1759,16 @@
       questions: [],
       moneyLevels: [],
       fastestFinger: JSON.parse(JSON.stringify(DEFAULT_FASTEST_FINGER)),
+      mainGameStarted: false,
       fastestActive: false,
       fastestStarted: false,
       fastestRevealed: false,
       fastestStartEpoch: 0,
       fastestSubmissions: {},
+      audienceCountdownSec: 15,
+      audienceTimerInterval: null,
+      audienceSecondsLeft: 15,
+      audienceResultsRevealed: false,
       birthdayName: "Das Geburtstagskind",
       gameVariant: "classic",
       customHostUrl: "",
@@ -1823,6 +1823,8 @@
       state.birthdayName = localStorage.getItem('wwm_birthday_name') || "Das Geburtstagskind";
       state.gameVariant = localStorage.getItem('wwm_variant') || "classic";
       state.customHostUrl = localStorage.getItem('wwm_custom_host') || "";
+      const savedCountdown = parseInt(localStorage.getItem('wwm_audience_countdown') || '15', 10);
+      state.audienceCountdownSec = (!isNaN(savedCountdown) && savedCountdown >= 3) ? savedCountdown : 15;
       state.hostPeerId = localStorage.getItem('wwm_host_peer_id') || "";
       if (!state.hostPeerId) {
         state.hostPeerId = 'wwmshow' + Math.random().toString(36).slice(2, 10);
@@ -1838,6 +1840,7 @@
       localStorage.setItem('wwm_birthday_name', state.birthdayName);
       localStorage.setItem('wwm_variant', state.gameVariant);
       localStorage.setItem('wwm_custom_host', state.customHostUrl);
+      localStorage.setItem('wwm_audience_countdown', String(state.audienceCountdownSec));
       localStorage.setItem('wwm_host_peer_id', state.hostPeerId);
     }
 
@@ -1910,6 +1913,33 @@
 
       syncAudienceVotesFromCoPlay(idx);
 
+      const preStartBox = document.getElementById('preGameStartBox');
+      const activeContent = document.getElementById('activeQuestionContent');
+
+      if (!state.mainGameStarted) {
+        if (preStartBox) preStartBox.classList.remove('hidden');
+        if (activeContent) activeContent.classList.add('hidden');
+        const welcomeTitle = document.getElementById('preGameWelcomeTitle');
+        if (welcomeTitle) welcomeTitle.innerText = `Willkommen bei „Wer wird Millionär?“ – ${state.birthdayName}!`;
+        ['A', 'B', 'C', 'D'].forEach(letter => {
+          const textEl = document.getElementById(`textAnswer${letter}`);
+          const btnEl = document.getElementById(`btnAnswer${letter}`);
+          if (textEl) textEl.innerText = '---';
+          if (btnEl) {
+            btnEl.classList.remove('locked', 'correct', 'wrong', 'disabled');
+            btnEl.disabled = true;
+          }
+        });
+        document.getElementById('btnReveal').disabled = true;
+        document.getElementById('btnNext').disabled = true;
+        renderPyramid();
+        broadcastQuestionToVoters(idx);
+        return;
+      }
+
+      if (preStartBox) preStartBox.classList.add('hidden');
+      if (activeContent) activeContent.classList.remove('hidden');
+
       const q = state.questions[idx];
       document.getElementById('questionText').innerText = q.text;
 
@@ -1939,6 +1969,13 @@
 
       renderPyramid();
       broadcastQuestionToVoters(idx);
+    }
+
+    function startMainGameNow() {
+      state.mainGameStarted = true;
+      state.fastestActive = false;
+      state.fastestStarted = false;
+      loadQuestion(0);
     }
 
     function selectAnswer(letter) {
@@ -2076,8 +2113,41 @@
       } else {
         switchAudienceTab('manual');
       }
+      startAudienceCountdown();
       openModal('modalAudience');
       audio.playAudienceJokerAudio(false);
+    }
+
+    function startAudienceCountdown() {
+      clearInterval(state.audienceTimerInterval);
+      state.audienceResultsRevealed = false;
+      state.audienceSecondsLeft = state.audienceCountdownSec || 15;
+      document.getElementById('audienceCountdownBanner').classList.remove('hidden');
+      document.getElementById('audienceBarsContainer').classList.add('hidden');
+      updateAudienceTimerDisplay();
+
+      state.audienceTimerInterval = setInterval(() => {
+        if (state.audienceSecondsLeft <= 1) {
+          revealAudienceResults();
+          return;
+        }
+        state.audienceSecondsLeft--;
+        updateAudienceTimerDisplay();
+      }, 1000);
+    }
+
+    function updateAudienceTimerDisplay() {
+      const secs = String(Math.max(0, state.audienceSecondsLeft)).padStart(2, '0');
+      const el = document.getElementById('audienceTimerDisplay');
+      if (el) el.innerText = `00:${secs}`;
+    }
+
+    function revealAudienceResults() {
+      clearInterval(state.audienceTimerInterval);
+      state.audienceResultsRevealed = true;
+      document.getElementById('audienceCountdownBanner').classList.add('hidden');
+      document.getElementById('audienceBarsContainer').classList.remove('hidden');
+      updateAudienceBarsFromManual();
     }
 
     function useJokerPhone() {
@@ -2086,6 +2156,11 @@
       updateJokerUI();
 
       const q = state.questions[state.currentLevelIdx];
+      document.getElementById('phoneQuestionDisplay').innerText = q.text || '---';
+      document.getElementById('phoneOptA').innerText = state.eliminatedAnswers.includes('A') ? '—' : (q.a || '---');
+      document.getElementById('phoneOptB').innerText = state.eliminatedAnswers.includes('B') ? '—' : (q.b || '---');
+      document.getElementById('phoneOptC').innerText = state.eliminatedAnswers.includes('C') ? '—' : (q.c || '---');
+      document.getElementById('phoneOptD').innerText = state.eliminatedAnswers.includes('D') ? '—' : (q.d || '---');
       document.getElementById('phoneHintText').innerText = q.hint && q.hint.trim() !== '' ? q.hint : 'Kein spezieller Hinweis hinterlegt.';
       resetPhoneTimer();
       openModal('modalPhone');
@@ -2272,20 +2347,21 @@
       ['A', 'B', 'C', 'D'].forEach(letter => {
         const btn = document.getElementById(`mobileBtn${letter}`);
         if (!btn) return;
+        btn.blur();
+        btn.classList.remove('opacity-40', 'pointer-events-none', 'bg-amber-500', 'text-slate-950', 'ring-4', 'ring-amber-300');
+        btn.classList.add('bg-blue-900', 'text-amber-300');
+
         if (votedChoice) {
           btn.disabled = true;
-          btn.classList.add('opacity-40', 'pointer-events-none');
+          btn.classList.add('pointer-events-none');
           if (letter === votedChoice) {
-            btn.classList.remove('opacity-40', 'bg-blue-900', 'text-amber-300');
+            btn.classList.remove('bg-blue-900', 'text-amber-300');
             btn.classList.add('bg-amber-500', 'text-slate-950');
           } else {
-            btn.classList.remove('bg-amber-500', 'text-slate-950');
-            btn.classList.add('bg-blue-900', 'text-amber-300');
+            btn.classList.add('opacity-40');
           }
         } else {
           btn.disabled = false;
-          btn.classList.remove('opacity-40', 'pointer-events-none', 'bg-amber-500', 'text-slate-950');
-          btn.classList.add('bg-blue-900', 'text-amber-300');
         }
       });
 
@@ -2481,7 +2557,12 @@
 
     function buildSyncPayload(conn) {
       const score = (conn && conn.voterId && state.leaderboard[conn.voterId]) ? state.leaderboard[conn.voterId].score : 0;
-      const mode = state.fastestActive ? (state.fastestStarted ? 'fastest_go' : 'fastest_wait') : 'quiz';
+      let mode = 'quiz';
+      if (state.fastestActive) {
+        mode = state.fastestStarted ? 'fastest_go' : 'fastest_wait';
+      } else if (!state.mainGameStarted) {
+        mode = 'pregame_wait';
+      }
       return {
         type: 'question_sync',
         qIdx: state.currentLevelIdx,
@@ -2752,79 +2833,63 @@
             const scEl = document.getElementById('mobileScoreText');
             if (scEl) scEl.innerText = String(data.score);
           }
-          if (data.mode === 'fastest_wait') {
-            showMobileFastestWaitMode();
+          if (data.mode === 'pregame_wait') {
+            showMobileWaitingMode(
+              'Gleich startet die Show!',
+              'Gib oben schon mal deinen Namen ein. Sobald der Moderator die erste Runde startet, geht es hier automatisch los!'
+            );
+          } else if (data.mode === 'fastest_wait') {
+            showMobileWaitingMode(
+              'Gleich startet die Auswahlrunde!',
+              'Gib oben schon mal deinen Namen ein. Sobald der Moderator die Frage startet, erscheinen hier sofort die 4 Begriffe zum Sortieren!'
+            );
           } else if (data.mode === 'fastest_go' && data.fastestData) {
             showMobileFastestMode(data.fastestData);
           } else {
             showMobileQuizMode();
             refreshMobileQuestionLockUI(typeof data.qIdx === 'number' ? data.qIdx : 0);
           }
-        } else if (data.type === 'score_update') {
+        } else if (data.type === 'score_update' && typeof data.score === 'number') {
           const scEl = document.getElementById('mobileScoreText');
-          if (scEl && typeof data.score === 'number') scEl.innerText = String(data.score);
+          if (scEl) scEl.innerText = String(data.score);
         } else if (data.type === 'vote_ack') {
-          if (data.accepted) {
-            localStorage.setItem(getQuestionVoteLockKey(data.qIdx), data.choice);
+          if (typeof data.qIdx === 'number') {
             refreshMobileQuestionLockUI(data.qIdx);
           }
-        } else if (data.type === 'fastest_ack') {
-          const fb = document.getElementById('voterFeedback');
-          if (fb) fb.innerHTML = `<span class="text-emerald-400"><i class="fa-solid fa-check mr-1"></i> Reihenfolge ${data.order} in ${Number(data.timeSec).toFixed(2)} Sek. gesendet!</span>`;
         }
       });
 
       conn.on('close', () => {
-        setMobileConnStatus('Getrennt – tippe auf Aktualisieren', false);
+        setMobileConnStatus('Verbindung getrennt – tippe auf Aktualisieren', false);
       });
     }
 
     function reconnectMobilePeer() {
-      if (!window.peerClient || window.peerClient.destroyed) {
-        connectMobileToHost();
-      } else if (window.voterConn && window.voterConn.open) {
-        window.voterConn.send({
-          type: 'sync_request',
-          voterId: window.mobileVoterId,
-          playerName: localStorage.getItem('wwm_player_name') || ''
-        });
-      } else {
-        openMobileDataConn();
+      if (window.voterConn && !window.voterConn.open) {
+        window.voterConn = null;
       }
+      connectMobileToHost();
     }
 
-    function sendMobileVote(choice) {
-      const qIdx = window.mobileCurrentQIdx || 0;
+    function sendMobileVote(letter) {
+      const qIdx = typeof window.mobileCurrentQIdx === 'number' ? window.mobileCurrentQIdx : 0;
       const lockKey = getQuestionVoteLockKey(qIdx);
-      if (localStorage.getItem(lockKey)) {
-        refreshMobileQuestionLockUI(qIdx);
-        return;
-      }
+      if (localStorage.getItem(lockKey)) return;
 
       const nameInput = document.getElementById('mobilePlayerNameInput');
-      const playerName = (nameInput && nameInput.value.trim()) || localStorage.getItem('wwm_player_name') || 'Gast';
+      const playerName = (nameInput ? nameInput.value.trim() : '') || localStorage.getItem('wwm_player_name') || 'Gast';
       localStorage.setItem('wwm_player_name', playerName);
-
-      localStorage.setItem(lockKey, choice);
+      localStorage.setItem(lockKey, letter);
       refreshMobileQuestionLockUI(qIdx);
 
-      const payload = {
-        type: 'vote',
-        choice: choice,
-        qIdx: qIdx,
-        voterId: window.mobileVoterId,
-        playerName: playerName
-      };
-
       if (window.voterConn && window.voterConn.open) {
-        window.voterConn.send(payload);
-      } else {
-        connectMobileToHost();
-        setTimeout(() => {
-          if (window.voterConn && window.voterConn.open) {
-            window.voterConn.send(payload);
-          }
-        }, 900);
+        window.voterConn.send({
+          type: 'vote',
+          choice: letter,
+          qIdx,
+          voterId: window.mobileVoterId,
+          playerName
+        });
       }
     }
 
@@ -2836,17 +2901,21 @@
       document.getElementById('mobileFastestBox').classList.add('hidden');
     }
 
-    function showMobileFastestWaitMode() {
+    function showMobileWaitingMode(headingText, descText) {
       window.mobileFastestStartTime = null;
       window.mobileSortSubmitted = false;
       window.mobileSortOrder = [];
-      document.getElementById('mobileModeTitle').innerText = 'AUSWAHLRUNDE';
+      document.getElementById('mobileModeTitle').innerText = 'BEREITMACHEN';
       document.getElementById('mobileSubHeader').classList.add('hidden');
       document.getElementById('mobileStandardGrid').classList.add('hidden');
       document.getElementById('mobileFastestBox').classList.add('hidden');
       document.getElementById('mobileFastestWaitBox').classList.remove('hidden');
+      const hEl = document.getElementById('mobileWaitHeading');
+      const dEl = document.getElementById('mobileWaitDescription');
+      if (hEl && headingText) hEl.innerText = headingText;
+      if (dEl && descText) dEl.innerText = descText;
       const fb = document.getElementById('voterFeedback');
-      if (fb) fb.innerText = 'Bereitmachen – gleich startet die Sortierfrage!';
+      if (fb) fb.innerText = 'Warte auf den Start des Moderators...';
     }
 
     function showMobileFastestMode(fastestData) {
@@ -2856,24 +2925,24 @@
       document.getElementById('mobileFastestWaitBox').classList.add('hidden');
       document.getElementById('mobileFastestBox').classList.remove('hidden');
 
-      document.getElementById('mobileFastestPrompt').innerText = fastestData.prompt || 'Bringe die 4 Begriffe in die richtige Reihenfolge:';
-      ['A', 'B', 'C', 'D'].forEach(k => {
-        document.getElementById(`mobileSortLabel${k}`).innerText = `${k}: ${fastestData[k.toLowerCase()] || ''}`;
-      });
+      document.getElementById('mobileFastestPrompt').innerText = fastestData.prompt || 'Sortiere A, B, C, D in die richtige Reihenfolge:';
+      document.getElementById('mobileSortLabelA').innerText = `A: ${fastestData.a || ''}`;
+      document.getElementById('mobileSortLabelB').innerText = `B: ${fastestData.b || ''}`;
+      document.getElementById('mobileSortLabelC').innerText = `C: ${fastestData.c || ''}`;
+      document.getElementById('mobileSortLabelD').innerText = `D: ${fastestData.d || ''}`;
 
-      if (window.mobileFastestEpoch !== fastestData.roundEpoch) {
-        window.mobileFastestEpoch = fastestData.roundEpoch;
+      if (window.mobileFastestRoundEpoch !== fastestData.roundEpoch) {
+        window.mobileFastestRoundEpoch = fastestData.roundEpoch;
         window.mobileFastestStartTime = performance.now();
         window.mobileSortSubmitted = false;
-        document.getElementById('btnMobileSortReset').disabled = false;
         resetMobileSortSelection();
       }
     }
 
     function tapMobileSortItem(letter) {
       if (window.mobileSortSubmitted) return;
-      if (!window.mobileSortOrder) window.mobileSortOrder = [];
-      if (window.mobileSortOrder.includes(letter)) return;
+      if (!Array.isArray(window.mobileSortOrder)) window.mobileSortOrder = [];
+      if (window.mobileSortOrder.includes(letter) || window.mobileSortOrder.length >= 4) return;
       window.mobileSortOrder.push(letter);
       updateMobileSortUI();
     }
@@ -2882,79 +2951,71 @@
       if (window.mobileSortSubmitted) return;
       window.mobileSortOrder = [];
       updateMobileSortUI();
-      const fb = document.getElementById('voterFeedback');
-      if (fb) fb.innerText = 'Tippe nacheinander alle 4 Begriffe in der richtigen Reihenfolge an!';
     }
 
     function updateMobileSortUI() {
-      const seq = window.mobileSortOrder || [];
-      document.getElementById('mobileFastestSequenceDisplay').innerText = seq.length > 0 ? seq.join(' → ') : '---';
+      const order = window.mobileSortOrder || [];
+      document.getElementById('mobileFastestSequenceDisplay').innerText = order.length > 0 ? order.join(' - ') : '---';
       ['A', 'B', 'C', 'D'].forEach(k => {
-        const pos = seq.indexOf(k);
-        const btn = document.getElementById(`mobileSortBtn${k}`);
+        const pos = order.indexOf(k);
         const badge = document.getElementById(`mobileSortBadge${k}`);
-        if (pos >= 0) {
-          btn.classList.add('border-emerald-400', 'bg-emerald-950/60', 'opacity-70');
-          badge.innerText = `#${pos + 1}`;
-        } else {
-          btn.classList.remove('border-emerald-400', 'bg-emerald-950/60', 'opacity-70');
-          badge.innerText = '';
+        const btn = document.getElementById(`mobileSortBtn${k}`);
+        if (badge) badge.innerText = pos >= 0 ? `#${pos + 1}` : '';
+        if (btn) {
+          btn.disabled = pos >= 0 || !!window.mobileSortSubmitted;
+          btn.classList.toggle('opacity-50', pos >= 0);
         }
       });
-      document.getElementById('btnMobileSortSubmit').disabled = seq.length !== 4;
+      const submitBtn = document.getElementById('btnMobileSortSubmit');
+      if (submitBtn) submitBtn.disabled = order.length !== 4 || !!window.mobileSortSubmitted;
     }
 
     function submitMobileSortOrder() {
-      const seq = window.mobileSortOrder || [];
-      if (seq.length !== 4 || window.mobileSortSubmitted) return;
+      const order = window.mobileSortOrder || [];
+      if (order.length !== 4 || window.mobileSortSubmitted) return;
       window.mobileSortSubmitted = true;
-      const elapsedSec = Math.max(0.1, (performance.now() - (window.mobileFastestStartTime || performance.now())) / 1000);
+      const elapsedSec = window.mobileFastestStartTime ? (performance.now() - window.mobileFastestStartTime) / 1000 : 1.0;
       const nameInput = document.getElementById('mobilePlayerNameInput');
-      const playerName = (nameInput && nameInput.value.trim()) || localStorage.getItem('wwm_player_name') || 'Gast';
+      const playerName = (nameInput ? nameInput.value.trim() : '') || localStorage.getItem('wwm_player_name') || 'Gast';
       localStorage.setItem('wwm_player_name', playerName);
+      updateMobileSortUI();
 
-      document.getElementById('btnMobileSortSubmit').disabled = true;
-      document.getElementById('btnMobileSortReset').disabled = true;
-
-      const payload = {
-        type: 'fastest_submit',
-        order: seq.join(''),
-        timeSec: Number(elapsedSec.toFixed(2)),
-        voterId: window.mobileVoterId,
-        playerName
-      };
+      const fb = document.getElementById('voterFeedback');
+      if (fb) fb.innerHTML = `<span class="text-emerald-400">Reihenfolge ${order.join(' - ')} in ${elapsedSec.toFixed(2)} Sek. gesendet!</span>`;
 
       if (window.voterConn && window.voterConn.open) {
-        window.voterConn.send(payload);
+        window.voterConn.send({
+          type: 'fastest_submit',
+          voterId: window.mobileVoterId,
+          playerName,
+          order: order.join(''),
+          timeSec: Number(elapsedSec.toFixed(2))
+        });
       }
-      const fb = document.getElementById('voterFeedback');
-      if (fb) fb.innerHTML = `<span class="text-emerald-400">Reihenfolge ${seq.join('-')} (${elapsedSec.toFixed(2)} Sek.) abgeschickt!</span>`;
     }
 
 
     /* --------------------------------------------------------------------------
-       7. GAME ENDING & VICTORY LOGIC
+       7. GAME OVER & VICTORY HANDLERS
        -------------------------------------------------------------------------- */
     function triggerGameOver(walkedAway = false) {
       let winAmount = "0 €";
-      
-      if (walkedAway) {
-        winAmount = state.currentLevelIdx > 0 ? state.moneyLevels[state.currentLevelIdx - 1].amount : "0 €";
-        document.getElementById('endGameTitle').innerText = "GUT GESPIELT!";
-        document.getElementById('endGameMessage').innerText = `Du hast dich entschieden aufzuhören. Herzlichen Glückwunsch!`;
-      } else {
-        let safetyIdx = -1;
+      if (walkedAway && state.currentLevelIdx > 0) {
+        winAmount = state.moneyLevels[state.currentLevelIdx - 1].amount;
+      } else if (!walkedAway) {
         for (let i = state.currentLevelIdx - 1; i >= 0; i--) {
-          if (state.moneyLevels[i].safety && !(state.gameVariant === 'risk' && i === 9)) {
-            safetyIdx = i;
+          const isSafety = state.moneyLevels[i].safety && !(state.gameVariant === 'risk' && i === 9);
+          if (isSafety) {
+            winAmount = state.moneyLevels[i].amount;
             break;
           }
         }
-        winAmount = safetyIdx >= 0 ? state.moneyLevels[safetyIdx].amount : "0 €";
-        document.getElementById('endGameTitle').innerText = "SPIEL BEENDET";
-        document.getElementById('endGameMessage').innerText = `Du nimmst den Gewinn deiner erreichten Sicherheitsstufe mit:`;
       }
 
+      document.getElementById('endGameTitle').innerText = walkedAway ? "FREIWILLIG AUFGEHÖRT!" : "SPIEL BEENDET";
+      document.getElementById('endGameMessage').innerText = walkedAway
+        ? "Klug entschieden! Du nimmst diesen Gewinn sicher mit nach Hause:"
+        : "Das Spiel ist vorbei – dein erspielter Gewinn beträgt:";
       document.getElementById('endGamePrize').innerText = winAmount;
       openModal('modalEndGame');
       renderLeaderboard();
@@ -2972,6 +3033,7 @@
 
     function resetGame() {
       state.currentLevelIdx = 0;
+      state.mainGameStarted = false;
       state.questionResults = {};
       state.lastAnswerCorrect = true;
       state.usedJokers = { fiftyFifty: false, audience: false, phone: false, guest: false };
@@ -3148,14 +3210,18 @@
       const nameInput = document.getElementById('inputBirthdayName');
       const variantSelect = document.getElementById('selectGameVariant');
       const customHostInput = document.getElementById('inputCustomHostUrl');
+      const countdownInput = document.getElementById('inputAudienceCountdownSec');
 
       if (nameInput) state.birthdayName = nameInput.value.trim() || "Das Geburtstagskind";
       if (variantSelect) state.gameVariant = variantSelect.value;
       if (customHostInput) state.customHostUrl = customHostInput.value.trim();
+      if (countdownInput) {
+        const val = parseInt(countdownInput.value, 10);
+        if (!isNaN(val) && val >= 3 && val <= 120) state.audienceCountdownSec = val;
+      }
 
       const chkFastest = document.getElementById('chkFastestEnabled');
       if (chkFastest) {
-        const rawOrder = (document.getElementById('inputFastestOrder').value || 'ABCD').toUpperCase().replace(/[^ABCD]/g, '');
         state.fastestFinger = {
           enabled: chkFastest.checked,
           prompt: document.getElementById('inputFastestPrompt').value.trim() || DEFAULT_FASTEST_FINGER.prompt,
@@ -3163,7 +3229,7 @@
           b: document.getElementById('inputFastestB').value.trim() || 'B',
           c: document.getElementById('inputFastestC').value.trim() || 'C',
           d: document.getElementById('inputFastestD').value.trim() || 'D',
-          correctOrder: rawOrder.length === 4 ? rawOrder : 'ABCD'
+          correctOrder: (document.getElementById('inputFastestOrder').value || 'ABCD').toUpperCase().replace(/[^ABCD]/g, '').slice(0, 4) || 'ABCD'
         };
       }
 
@@ -3285,6 +3351,7 @@
         audio.stopPhoneAudio();
       }
       if (id === 'modalAudience') {
+        clearInterval(state.audienceTimerInterval);
         audio.stopAudienceAudio();
       }
       if (id === 'modalFastestFinger') {
@@ -3393,10 +3460,12 @@
         const nameInput = document.getElementById('inputBirthdayName');
         const variantSelect = document.getElementById('selectGameVariant');
         const customHostInput = document.getElementById('inputCustomHostUrl');
+        const countdownInput = document.getElementById('inputAudienceCountdownSec');
         const roomDisp = document.getElementById('adminRoomIdDisplay');
         if (nameInput) nameInput.value = state.birthdayName;
         if (variantSelect) variantSelect.value = state.gameVariant;
         if (customHostInput) customHostInput.value = state.customHostUrl || '';
+        if (countdownInput) countdownInput.value = String(state.audienceCountdownSec || 15);
         if (roomDisp) roomDisp.innerText = state.hostPeerId || '';
 
         const ff = state.fastestFinger || DEFAULT_FASTEST_FINGER;
@@ -3417,7 +3486,12 @@
       document.getElementById('btnCloseFastestFinger').addEventListener('click', () => closeModal('modalFastestFinger'));
       document.getElementById('btnRevealFastest').addEventListener('click', revealFastestFingerRound);
       document.getElementById('btnResetFastestSubmissions').addEventListener('click', () => openFastestFingerRound(true));
-      document.getElementById('btnStartMainFromFastest').addEventListener('click', () => closeModal('modalFastestFinger'));
+      document.getElementById('btnStartMainFromFastest').addEventListener('click', () => {
+        closeModal('modalFastestFinger');
+        startMainGameNow();
+      });
+      document.getElementById('btnStartMainGameNow').addEventListener('click', startMainGameNow);
+      document.getElementById('btnRevealAudienceNow').addEventListener('click', revealAudienceResults);
       document.getElementById('btnOpenCoPlayFromFastest').addEventListener('click', () => {
         initPeerJSHost(false);
         openModal('modalCoPlayQR');
