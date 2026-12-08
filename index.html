@@ -233,9 +233,14 @@
 
         <!-- Mode Badge & Current Prize -->
         <div class="text-right flex flex-col items-end">
-          <span id="riskModeBadge" class="text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">
-            Klassisch (3 Joker)
-          </span>
+          <div class="flex flex-wrap items-center justify-end gap-1.5">
+            <span id="hostLiveVotesBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-950/90 text-indigo-200 border border-indigo-500/50">
+              <i class="fa-solid fa-users mr-1 text-emerald-400"></i><span id="hostActivePlayersCount">0</span> aktiv · <span id="hostCurrentVotedCount">0</span>/<span id="hostActivePlayersTotal">0</span> eingeloggt
+            </span>
+            <span id="riskModeBadge" class="text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">
+              Klassisch (3 Joker)
+            </span>
+          </div>
           <div class="text-2xl sm:text-3xl font-black text-amber-400 tracking-wider font-mono mt-0.5" id="currentPrizeBadge">
             50 €
           </div>
@@ -818,9 +823,15 @@
             <label class="block text-slate-300 font-bold mb-1">Host-URL (z. B. deine GitHub-Pages-Adresse):</label>
             <input type="url" id="inputCustomHostUrl" placeholder="https://broesel1989.github.io/dein-repo/" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white">
           </div>
-          <div>
-            <label class="block text-slate-300 font-bold mb-1">Publikumsjoker-Countdown (Sekunden bis Trend sichtbar wird):</label>
-            <input type="number" id="inputAudienceCountdownSec" min="3" max="120" value="15" class="w-32 bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white font-mono">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-slate-300 font-bold mb-1">Publikumsjoker-Countdown (Sekunden bis Trend sichtbar wird):</label>
+              <input type="number" id="inputAudienceCountdownSec" min="3" max="120" value="15" class="w-32 bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white font-mono">
+            </div>
+            <div>
+              <label class="block text-slate-300 font-bold mb-1">Antwort-Countdown auf Mitspieler-Handys (Sekunden):</label>
+              <input type="number" id="inputPlayerAnswerTimeoutSec" min="5" max="180" value="20" class="w-32 bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white font-mono">
+            </div>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 p-3 rounded-xl border border-slate-700">
             <div>
@@ -844,8 +855,8 @@
 
 
   <!-- ==================== MODAL 2: PUBLIKUMSJOKER ==================== -->
-  <div id="modalAudience" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-slate-900 border-2 border-amber-400 rounded-2xl p-6 max-w-xl w-full shadow-glow-gold relative space-y-4">
+  <div id="modalAudience" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-slate-900 border-2 border-amber-400 rounded-2xl p-5 sm:p-6 max-w-xl w-full shadow-glow-gold relative space-y-3 my-auto">
       <button id="btnCloseAudience" class="absolute top-4 right-4 text-slate-400 hover:text-white">
         <i class="fa-solid fa-xmark text-xl"></i>
       </button>
@@ -854,23 +865,35 @@
         <p class="text-xs text-slate-300">Eingegangene Stimmen: <span id="totalVotesCount" class="font-mono font-bold text-amber-300">0</span></p>
       </div>
 
+      <!-- Aktuelle Frage direkt im Publikumsjoker sichtbar -->
+      <div class="bg-slate-950/90 border border-blue-500/50 rounded-xl p-3 text-left space-y-1.5">
+        <div id="audienceQuestionDisplay" class="text-xs sm:text-sm font-bold text-white leading-snug">---</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-[11px]">
+          <div class="bg-slate-900 px-2 py-1 rounded border border-slate-800"><span class="font-mono font-black text-amber-400 mr-1">A:</span><span id="audienceOptA" class="text-slate-200">---</span></div>
+          <div class="bg-slate-900 px-2 py-1 rounded border border-slate-800"><span class="font-mono font-black text-amber-400 mr-1">B:</span><span id="audienceOptB" class="text-slate-200">---</span></div>
+          <div class="bg-slate-900 px-2 py-1 rounded border border-slate-800"><span class="font-mono font-black text-amber-400 mr-1">C:</span><span id="audienceOptC" class="text-slate-200">---</span></div>
+          <div class="bg-slate-900 px-2 py-1 rounded border border-slate-800"><span class="font-mono font-black text-amber-400 mr-1">D:</span><span id="audienceOptD" class="text-slate-200">---</span></div>
+        </div>
+      </div>
+
+      <!-- Subtabs für Publikumsjoker -->
+      <div class="flex gap-1.5 bg-slate-800 p-1 rounded-xl text-xs font-bold">
+        <button id="tabBtnAudienceManual" type="button" class="audience-subtab flex-1 py-2 rounded-lg transition bg-amber-500 text-slate-950 font-bold">Handzeichen</button>
+        <button id="tabBtnAudienceQR" type="button" class="audience-subtab flex-1 py-2 rounded-lg transition text-slate-300 hover:text-white font-bold">QR / Live-Voting</button>
+        <button id="tabBtnAudienceSim" type="button" class="audience-subtab flex-1 py-2 rounded-lg transition text-slate-300 hover:text-white font-bold">Studio-Trend</button>
+      </div>
+
       <!-- Countdown Banner hiding live trend until timer finishes -->
-      <div id="audienceCountdownBanner" class="bg-slate-800/95 border border-amber-400/70 rounded-xl p-4 text-center space-y-2">
-        <div class="text-xs uppercase tracking-wider font-bold text-amber-300">Abstimmung läuft · Trend noch verdeckt</div>
-        <div id="audienceTimerDisplay" class="text-4xl font-black font-mono text-white">00:15</div>
-        <p class="text-[11px] text-slate-300">Sobald die Zeit abgelaufen ist, werden die Prozentbalken für alle sichtbar.</p>
-        <button id="btnRevealAudienceNow" type="button" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-1.5 rounded-lg text-xs">
-          Ergebnis jetzt sofort aufdecken
+      <div id="audienceCountdownBanner" class="bg-slate-800/95 border border-amber-400/70 rounded-xl p-3.5 text-center space-y-1.5">
+        <div class="text-xs font-bold uppercase text-amber-300">Abstimmung läuft – Trend wird aufgedeckt in:</div>
+        <div id="audienceTimerDisplay" class="text-3xl font-black font-mono text-amber-400">00:15</div>
+        <button id="btnRevealAudienceNow" type="button" class="mt-1 px-3 py-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-lg text-xs">
+          Ergebnis jetzt aufdecken
         </button>
       </div>
 
-      <div class="flex bg-slate-800 p-1 rounded-xl text-xs font-bold">
-        <button id="tabBtnAudienceManual" class="audience-subtab flex-1 py-2 rounded-lg transition bg-amber-500 text-slate-950 font-bold">Handzeichen</button>
-        <button id="tabBtnAudienceQR" class="audience-subtab flex-1 py-2 rounded-lg transition text-slate-300 hover:text-white font-bold">Handy-QR</button>
-        <button id="tabBtnAudienceSim" class="audience-subtab flex-1 py-2 rounded-lg transition text-slate-300 hover:text-white font-bold">Studio-Trend</button>
-      </div>
-
-      <div id="audienceBarsContainer" class="hidden space-y-2.5 text-xs">
+      <!-- Balkendiagramm Container -->
+      <div id="audienceBarsContainer" class="hidden space-y-2 text-xs">
         <div class="space-y-1">
           <div class="flex justify-between font-bold"><span class="text-amber-400">A: <span id="lblAudienceA" class="text-white font-normal">---</span></span><span id="valAudienceA" class="font-mono text-amber-300">0%</span></div>
           <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden"><div id="barAudienceA" class="h-full bg-amber-400 transition-all duration-300" style="width:0%"></div></div>
@@ -1014,7 +1037,7 @@
 
 
   <!-- ==================== MODAL 8: MITRATE-QR FÜR ALLE GÄSTE ==================== -->
-  <div id="modalCoPlayQR" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+  <div id="modalCoPlayQR" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-[60] hidden flex items-center justify-center p-4">
     <div class="bg-slate-900 border-2 border-indigo-400 rounded-2xl p-6 max-w-md w-full text-center shadow-glow-blue relative space-y-4">
       <button id="btnCloseCoPlayQR" class="absolute top-4 right-4 text-slate-400 hover:text-white">
         <i class="fa-solid fa-xmark text-xl"></i>
@@ -1114,28 +1137,46 @@
 
 
   <!-- ==================== SMARTPHONE VOTER & CO-PLAY OVERLAY ==================== -->
-  <div id="mobileVoterContainer" class="fixed inset-0 bg-slate-950 z-50 hidden flex flex-col justify-between p-6 text-center select-none">
+  <div id="mobileVoterContainer" class="fixed inset-0 bg-slate-950 z-50 hidden flex flex-col justify-between p-4 sm:p-6 text-center select-none overflow-y-auto">
     <div class="space-y-2">
-      <div class="inline-flex p-3 rounded-full bg-amber-500 text-slate-950 font-extrabold text-2xl mb-1">
+      <div class="inline-flex p-2.5 rounded-full bg-amber-500 text-slate-950 font-extrabold text-xl mb-0.5">
         <i class="fa-solid fa-gamepad"></i>
       </div>
-      <h2 id="mobileModeTitle" class="text-2xl font-black text-amber-400">LIVE-MITRATEN</h2>
-      <p id="mobileSubHeader" class="text-xs text-slate-300">Frage <span id="mobileQuestionNum" class="font-mono font-bold text-amber-300">1</span> · Dein Punktestand: <span id="mobileScoreText" class="font-mono font-bold text-emerald-400">0</span></p>
-      <div class="flex items-center justify-center gap-2 text-[11px]">
+      <h2 id="mobileModeTitle" class="text-xl sm:text-2xl font-black text-amber-400">LIVE-MITRATEN</h2>
+      <p id="mobileSubHeader" class="text-xs text-slate-300">Frage <span id="mobileQuestionNum" class="font-mono font-bold text-amber-300">1</span> / <span id="mobileQuestionTotal" class="font-mono text-slate-400">15</span> · Punkte: <span id="mobileScoreText" class="font-mono font-bold text-emerald-400">0</span></p>
+      <div class="flex flex-wrap items-center justify-center gap-2 text-[11px]">
         <span id="mobileConnStatus" class="text-amber-300 font-semibold">Verbinde mit Show...</span>
+        <span id="mobileLiveStatsBadge" class="bg-slate-900 border border-slate-700 px-2 py-0.5 rounded text-indigo-200 font-mono">
+          Spieler: <span id="mobileActivePlayers">0</span> · Eingeloggt: <span id="mobileVotedCount">0</span>/<span id="mobileActivePlayersTotal">0</span>
+        </span>
         <button id="btnMobileReconnect" type="button" onclick="reconnectMobilePeer()" class="bg-slate-800 border border-slate-700 px-2 py-0.5 rounded text-slate-200">Aktualisieren</button>
       </div>
-      <div class="max-w-xs mx-auto pt-1">
-        <input type="text" id="mobilePlayerNameInput" maxlength="24" placeholder="Dein Name für die Rangliste..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white text-center focus:outline-none focus:border-amber-400">
+      <div class="max-w-xs mx-auto pt-0.5">
+        <input type="text" id="mobilePlayerNameInput" maxlength="24" placeholder="Dein Name für die Rangliste..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white text-center focus:outline-none focus:border-amber-400">
+      </div>
+    </div>
+
+    <!-- Aktuelle Frage & Countdown auf dem Mitspieler-Handy -->
+    <div id="mobileQuestionCard" class="hidden max-w-md w-full mx-auto bg-slate-900/95 border border-blue-500/60 rounded-2xl p-3 text-left space-y-2 my-2">
+      <div class="flex items-center justify-between text-[11px] font-bold">
+        <span class="text-amber-300 uppercase tracking-wider">Frage <span id="mobileCardQNum">1</span></span>
+        <span id="mobileAnswerTimerBadge" class="font-mono px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400 text-amber-300">⏱ 20s</span>
+      </div>
+      <p id="mobileQuestionTextDisplay" class="text-xs sm:text-sm font-bold text-white leading-snug">---</p>
+      <div class="grid grid-cols-1 gap-1 text-[11px] text-slate-300">
+        <div><span class="font-mono font-bold text-amber-400">A:</span> <span id="mobileOptTextA">---</span></div>
+        <div><span class="font-mono font-bold text-amber-400">B:</span> <span id="mobileOptTextB">---</span></div>
+        <div><span class="font-mono font-bold text-amber-400">C:</span> <span id="mobileOptTextC">---</span></div>
+        <div><span class="font-mono font-bold text-amber-400">D:</span> <span id="mobileOptTextD">---</span></div>
       </div>
     </div>
 
     <!-- Standard A/B/C/D Buttons -->
-    <div id="mobileStandardGrid" class="grid grid-cols-2 gap-4 my-auto">
-      <button id="mobileBtnA" onclick="sendMobileVote('A')" class="mobile-vote-btn w-full py-8 bg-blue-900 border-2 border-amber-400 hover:bg-amber-500 hover:text-slate-950 rounded-2xl font-black text-3xl text-amber-300 shadow-glow-gold active:scale-95 transition">A</button>
-      <button id="mobileBtnB" onclick="sendMobileVote('B')" class="mobile-vote-btn w-full py-8 bg-blue-900 border-2 border-amber-400 hover:bg-amber-500 hover:text-slate-950 rounded-2xl font-black text-3xl text-amber-300 shadow-glow-gold active:scale-95 transition">B</button>
-      <button id="mobileBtnC" onclick="sendMobileVote('C')" class="mobile-vote-btn w-full py-8 bg-blue-900 border-2 border-amber-400 hover:bg-amber-500 hover:text-slate-950 rounded-2xl font-black text-3xl text-amber-300 shadow-glow-gold active:scale-95 transition">C</button>
-      <button id="mobileBtnD" onclick="sendMobileVote('D')" class="mobile-vote-btn w-full py-8 bg-blue-900 border-2 border-amber-400 hover:bg-amber-500 hover:text-slate-950 rounded-2xl font-black text-3xl text-amber-300 shadow-glow-gold active:scale-95 transition">D</button>
+    <div id="mobileStandardGrid" class="grid grid-cols-2 gap-3 my-auto max-w-md w-full mx-auto">
+      <button id="mobileBtnA" onclick="sendMobileVote('A')" class="mobile-vote-btn w-full py-6 bg-blue-900 border-2 border-amber-400 hover:bg-amber-500 hover:text-slate-950 rounded-2xl font-black text-2xl sm:text-3xl text-amber-300 shadow-glow-gold active:scale-95 transition">A</button>
+      <button id="mobileBtnB" onclick="sendMobileVote('B')" class="mobile-vote-btn w-full py-6 bg-blue-900 border-2 border-amber-400 hover:bg-amber-500 hover:text-slate-950 rounded-2xl font-black text-2xl sm:text-3xl text-amber-300 shadow-glow-gold active:scale-95 transition">B</button>
+      <button id="mobileBtnC" onclick="sendMobileVote('C')" class="mobile-vote-btn w-full py-6 bg-blue-900 border-2 border-amber-400 hover:bg-amber-500 hover:text-slate-950 rounded-2xl font-black text-2xl sm:text-3xl text-amber-300 shadow-glow-gold active:scale-95 transition">C</button>
+      <button id="mobileBtnD" onclick="sendMobileVote('D')" class="mobile-vote-btn w-full py-6 bg-blue-900 border-2 border-amber-400 hover:bg-amber-500 hover:text-slate-950 rounded-2xl font-black text-2xl sm:text-3xl text-amber-300 shadow-glow-gold active:scale-95 transition">D</button>
     </div>
 
     <!-- Fastest Finger First Waiting Screen on Mobile -->
@@ -1166,7 +1207,29 @@
       </div>
     </div>
 
-    <div id="voterFeedback" class="bg-slate-900 border border-slate-800 rounded-xl p-4 text-xs font-bold text-slate-300">
+    <!-- Ergebnis der Auswahlrunde auf dem Handy -->
+    <div id="mobileFastestResultBox" class="hidden my-auto max-w-md w-full mx-auto bg-slate-900/95 border-2 border-emerald-400 rounded-2xl p-4 space-y-2.5 text-left">
+      <div class="text-center">
+        <span class="text-[11px] uppercase tracking-wider font-bold text-emerald-300">Auswahlrunde aufgelöst</span>
+        <h3 id="mobileFastestPersonalStatus" class="text-base sm:text-lg font-black text-white mt-0.5">---</h3>
+      </div>
+      <div class="bg-slate-950/90 border border-slate-700 rounded-xl p-3 text-xs space-y-1">
+        <div class="text-slate-400 font-bold">Richtige Reihenfolge:</div>
+        <div id="mobileFastestCorrectOrderText" class="text-emerald-300 font-bold">---</div>
+      </div>
+      <div class="bg-slate-950/90 border border-slate-700 rounded-xl p-3 text-xs flex items-center justify-between">
+        <div>
+          <span class="text-slate-400 block">Deine Eingabe &amp; Zeit:</span>
+          <span id="mobileFastestOwnSummary" class="font-mono font-bold text-amber-300">---</span>
+        </div>
+        <div class="text-right">
+          <span class="text-slate-400 block">Schnellster Sieger:</span>
+          <span id="mobileFastestWinnerSummary" class="font-bold text-emerald-400">---</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="voterFeedback" class="bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs font-bold text-slate-300 mt-2">
       Gib deinen Namen ein und wähle eine Antwort (1 Stimme pro Frage).
     </div>
   </div>
@@ -1766,6 +1829,8 @@
       fastestStartEpoch: 0,
       fastestSubmissions: {},
       audienceCountdownSec: 15,
+      playerAnswerTimeoutSec: 20,
+      questionStartEpoch: 0,
       audienceTimerInterval: null,
       audienceSecondsLeft: 15,
       audienceResultsRevealed: false,
@@ -1784,6 +1849,7 @@
       usedJokers: { fiftyFifty: false, audience: false, phone: false, guest: false },
       manualVotes: { A: 0, B: 0, C: 0, D: 0 },
       questionVotesByVoter: {},
+      totalQuestionsAsked: 0,
       leaderboard: {},
       peer: null,
       peerConnections: [],
@@ -1825,6 +1891,8 @@
       state.customHostUrl = localStorage.getItem('wwm_custom_host') || "";
       const savedCountdown = parseInt(localStorage.getItem('wwm_audience_countdown') || '15', 10);
       state.audienceCountdownSec = (!isNaN(savedCountdown) && savedCountdown >= 3) ? savedCountdown : 15;
+      const savedPlayerTimeout = parseInt(localStorage.getItem('wwm_player_answer_timeout') || '20', 10);
+      state.playerAnswerTimeoutSec = (!isNaN(savedPlayerTimeout) && savedPlayerTimeout >= 5) ? savedPlayerTimeout : 20;
       state.hostPeerId = localStorage.getItem('wwm_host_peer_id') || "";
       if (!state.hostPeerId) {
         state.hostPeerId = 'wwmshow' + Math.random().toString(36).slice(2, 10);
@@ -1841,6 +1909,7 @@
       localStorage.setItem('wwm_variant', state.gameVariant);
       localStorage.setItem('wwm_custom_host', state.customHostUrl);
       localStorage.setItem('wwm_audience_countdown', String(state.audienceCountdownSec));
+      localStorage.setItem('wwm_player_answer_timeout', String(state.playerAnswerTimeoutSec));
       localStorage.setItem('wwm_host_peer_id', state.hostPeerId);
     }
 
@@ -1907,11 +1976,13 @@
       state.isLocked = false;
       state.isRevealed = false;
       state.eliminatedAnswers = [];
+      state.questionStartEpoch = state.mainGameStarted ? Date.now() : 0;
 
       const endWrongBtn = document.getElementById('btnEndAfterWrong');
       if (endWrongBtn) endWrongBtn.classList.add('hidden');
 
       syncAudienceVotesFromCoPlay(idx);
+      updateConnectedClientsBadge();
 
       const preStartBox = document.getElementById('preGameStartBox');
       const activeContent = document.getElementById('activeQuestionContent');
@@ -1975,6 +2046,7 @@
       state.mainGameStarted = true;
       state.fastestActive = false;
       state.fastestStarted = false;
+      state.fastestRevealed = false;
       loadQuestion(0);
     }
 
@@ -2102,9 +2174,13 @@
       updateJokerUI();
 
       const q = state.questions[state.currentLevelIdx];
+      const audQ = document.getElementById('audienceQuestionDisplay');
+      if (audQ) audQ.innerText = q.text || '---';
       ['A', 'B', 'C', 'D'].forEach(k => {
         const lbl = document.getElementById(`lblAudience${k}`);
         if (lbl) lbl.innerText = q[k.toLowerCase()];
+        const optEl = document.getElementById(`audienceOpt${k}`);
+        if (optEl) optEl.innerText = state.eliminatedAnswers.includes(k) ? '—' : (q[k.toLowerCase()] || '---');
       });
 
       syncAudienceVotesFromCoPlay(state.currentLevelIdx);
@@ -2308,13 +2384,14 @@
 
       container.innerHTML = entries.map((entry, idx) => {
         const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+        const totalPlayed = Math.max(entry.answered || 0, state.totalQuestionsAsked || 0);
         return `
           <div class="flex items-center justify-between bg-slate-800/90 border border-slate-700 rounded-xl px-4 py-2.5 text-xs">
             <div class="flex items-center space-x-3">
               <span class="font-mono font-black text-base text-amber-400 w-8">${medal}</span>
               <div>
                 <div class="font-bold text-white text-sm">${escapeHtml(entry.name)}</div>
-                <div class="text-[10px] text-slate-400">${entry.correct} von ${entry.answered} Fragen richtig</div>
+                <div class="text-[10px] text-slate-400">${entry.correct} von ${totalPlayed} Fragen richtig</div>
               </div>
             </div>
             <div class="font-mono font-black text-base text-emerald-400">${entry.score} Pkt.</div>
@@ -2322,27 +2399,28 @@
         `;
       }).join('');
     }
-
-    function getOrCreateVoterId() {
-      let id = localStorage.getItem('wwm_voter_id');
-      if (!id) {
-        id = 'voter_' + Math.random().toString(36).slice(2, 11) + '_' + Date.now().toString(36);
-        localStorage.setItem('wwm_voter_id', id);
-      }
-      return id;
-    }
-
-    function getQuestionVoteLockKey(qIdx) {
-      const sess = window.mobileSessionId || window.mobileRoomId || 'default';
-      return `wwm_voted_${sess}_${qIdx}`;
-    }
-
-    function refreshMobileQuestionLockUI(qIdx) {
+    function refreshMobileQuestionLockUI(qIdx, qData = null) {
       window.mobileCurrentQIdx = qIdx;
       const numEl = document.getElementById('mobileQuestionNum');
       if (numEl) numEl.innerText = String(qIdx + 1);
+      const cardNumEl = document.getElementById('mobileCardQNum');
+      if (cardNumEl) cardNumEl.innerText = String(qIdx + 1);
+
+      if (qData) {
+        if (typeof qData.totalQuestions === 'number') {
+          const totEl = document.getElementById('mobileQuestionTotal');
+          if (totEl) totEl.innerText = String(qData.totalQuestions);
+        }
+        const qTextEl = document.getElementById('mobileQuestionTextDisplay');
+        if (qTextEl) qTextEl.innerText = qData.text || '---';
+        ['A', 'B', 'C', 'D'].forEach(l => {
+          const optEl = document.getElementById(`mobileOptText${l}`);
+          if (optEl) optEl.innerText = qData[l.toLowerCase()] || '---';
+        });
+      }
 
       const votedChoice = localStorage.getItem(getQuestionVoteLockKey(qIdx));
+      const isExpired = !!window.mobileAnswerExpired;
       const feedbackEl = document.getElementById('voterFeedback');
       ['A', 'B', 'C', 'D'].forEach(letter => {
         const btn = document.getElementById(`mobileBtn${letter}`);
@@ -2351,10 +2429,10 @@
         btn.classList.remove('opacity-40', 'pointer-events-none', 'bg-amber-500', 'text-slate-950', 'ring-4', 'ring-amber-300');
         btn.classList.add('bg-blue-900', 'text-amber-300');
 
-        if (votedChoice) {
+        if (votedChoice || isExpired) {
           btn.disabled = true;
           btn.classList.add('pointer-events-none');
-          if (letter === votedChoice) {
+          if (votedChoice && letter === votedChoice) {
             btn.classList.remove('bg-blue-900', 'text-amber-300');
             btn.classList.add('bg-amber-500', 'text-slate-950');
           } else {
@@ -2368,6 +2446,8 @@
       if (feedbackEl) {
         if (votedChoice) {
           feedbackEl.innerHTML = `<span class="text-emerald-400"><i class="fa-solid fa-lock mr-1"></i> Deine Stimme (${votedChoice}) für Frage ${qIdx + 1} ist eingeloggt!</span>`;
+        } else if (isExpired) {
+          feedbackEl.innerHTML = `<span class="text-red-400"><i class="fa-solid fa-hourglass-end mr-1"></i> Zeit abgelaufen – für Frage ${qIdx + 1} wurde keine Antwort eingeloggt.</span>`;
         } else {
           feedbackEl.innerText = `Frage ${qIdx + 1}: Tippe deine Antwort an (1 Stimme pro Frage).`;
         }
@@ -2375,18 +2455,30 @@
     }
 
     function awardPointsForQuestion(qIdx, correctLetter) {
+      state.totalQuestionsAsked = Math.max(state.totalQuestionsAsked || 0, qIdx + 1);
       const roundVotes = state.questionVotesByVoter[qIdx] || {};
+
+      // Zähle die Frage bei allen bekannten Spielern mit – auch wenn jemand nicht geantwortet hat
+      Object.entries(state.leaderboard).forEach(([voterId, entry]) => {
+        entry.answered = Math.max(entry.answered || 0, state.totalQuestionsAsked);
+        const voteObj = roundVotes[voterId];
+        if (voteObj) {
+          if (voteObj.name) entry.name = voteObj.name;
+          if (voteObj.choice === correctLetter) {
+            entry.score += 1;
+            entry.correct += 1;
+          }
+        }
+      });
+
       Object.entries(roundVotes).forEach(([voterId, voteObj]) => {
         if (!state.leaderboard[voterId]) {
-          state.leaderboard[voterId] = { name: voteObj.name || 'Gast', score: 0, answered: 0, correct: 0 };
-        }
-        if (voteObj.name) {
-          state.leaderboard[voterId].name = voteObj.name;
-        }
-        state.leaderboard[voterId].answered += 1;
-        if (voteObj.choice === correctLetter) {
-          state.leaderboard[voterId].score += 1;
-          state.leaderboard[voterId].correct += 1;
+          state.leaderboard[voterId] = {
+            name: voteObj.name || 'Gast',
+            score: voteObj.choice === correctLetter ? 1 : 0,
+            answered: state.totalQuestionsAsked,
+            correct: voteObj.choice === correctLetter ? 1 : 0
+          };
         }
       });
       renderLeaderboard();
@@ -2549,8 +2641,10 @@
 
           state.manualVotes[choice]++;
           updateAudienceBarsFromManual();
+          updateConnectedClientsBadge();
           renderLeaderboard();
           conn.send({ type: 'vote_ack', accepted: true, qIdx, choice });
+          broadcastQuestionToVoters(state.currentLevelIdx);
         });
       });
     }
@@ -2559,16 +2653,53 @@
       const score = (conn && conn.voterId && state.leaderboard[conn.voterId]) ? state.leaderboard[conn.voterId].score : 0;
       let mode = 'quiz';
       if (state.fastestActive) {
-        mode = state.fastestStarted ? 'fastest_go' : 'fastest_wait';
+        mode = state.fastestRevealed ? 'fastest_result' : (state.fastestStarted ? 'fastest_go' : 'fastest_wait');
       } else if (!state.mainGameStarted) {
         mode = 'pregame_wait';
       }
+
+      const activePlayers = state.peerConnections.filter(c => c && c.open).length;
+      const roundVotes = state.questionVotesByVoter[state.currentLevelIdx] || {};
+      const currentVotedCount = Object.keys(roundVotes).length;
+      const currentQ = state.questions[state.currentLevelIdx] || {};
+
+      let fastestResultData = null;
+      if (state.fastestRevealed) {
+        const ff = state.fastestFinger || DEFAULT_FASTEST_FINGER;
+        const cleanOrder = (ff.correctOrder || 'ABCD').toUpperCase().replace(/[^ABCD]/g, '').slice(0, 4);
+        const labels = cleanOrder.split('').map(k => `${k}: ${ff[k.toLowerCase()] || ''}`).join(' → ');
+        const sortedWinners = Object.values(state.fastestSubmissions)
+          .filter(s => s.order === cleanOrder)
+          .sort((a, b) => a.timeSec - b.timeSec);
+        const ownSub = (conn && conn.voterId) ? state.fastestSubmissions[conn.voterId] : null;
+        fastestResultData = {
+          correctOrder: cleanOrder,
+          correctLabels: `${cleanOrder.split('').join(' - ')} (${labels})`,
+          winnerName: sortedWinners[0] ? sortedWinners[0].name : null,
+          winnerTime: sortedWinners[0] ? sortedWinners[0].timeSec : null,
+          ownSubmission: ownSub || null
+        };
+      }
+
       return {
         type: 'question_sync',
         qIdx: state.currentLevelIdx,
+        totalQuestions: state.questions.length,
         sessionId: state.sessionId,
         score,
         mode,
+        activePlayers,
+        currentVotedCount,
+        answerTimeoutSec: state.playerAnswerTimeoutSec || 20,
+        questionStartEpoch: state.questionStartEpoch || Date.now(),
+        questionData: state.mainGameStarted ? {
+          text: currentQ.text || '',
+          a: state.eliminatedAnswers.includes('A') ? '—' : (currentQ.a || ''),
+          b: state.eliminatedAnswers.includes('B') ? '—' : (currentQ.b || ''),
+          c: state.eliminatedAnswers.includes('C') ? '—' : (currentQ.c || ''),
+          d: state.eliminatedAnswers.includes('D') ? '—' : (currentQ.d || ''),
+          totalQuestions: state.questions.length
+        } : null,
         fastestData: state.fastestStarted ? {
           prompt: state.fastestFinger.prompt,
           a: state.fastestFinger.a,
@@ -2576,16 +2707,27 @@
           c: state.fastestFinger.c,
           d: state.fastestFinger.d,
           roundEpoch: state.fastestStartEpoch
-        } : null
+        } : null,
+        fastestResultData
       };
     }
 
     function updateConnectedClientsBadge() {
-      const countStr = String(state.peerConnections.length);
+      const activeCount = state.peerConnections.filter(c => c && c.open).length;
+      const countStr = String(activeCount);
+      const roundVotes = state.questionVotesByVoter[state.currentLevelIdx] || {};
+      const votedStr = String(Object.keys(roundVotes).length);
+
       const el1 = document.getElementById('connectedClientsCount');
       const el2 = document.getElementById('coPlayPlayersCount');
+      const elHostActive = document.getElementById('hostActivePlayersCount');
+      const elHostTotal = document.getElementById('hostActivePlayersTotal');
+      const elHostVoted = document.getElementById('hostCurrentVotedCount');
       if (el1) el1.innerText = countStr;
       if (el2) el2.innerText = countStr;
+      if (elHostActive) elHostActive.innerText = countStr;
+      if (elHostTotal) elHostTotal.innerText = countStr;
+      if (elHostVoted) elHostVoted.innerText = votedStr;
     }
 
     function renderAllHostQRCodes(id) {
@@ -2688,6 +2830,7 @@
       }
       renderFastestFingerResults();
       audio.playFastestRevealSFX();
+      broadcastQuestionToVoters(state.currentLevelIdx);
     }
 
     function renderFastestFingerResults() {
@@ -2833,21 +2976,44 @@
             const scEl = document.getElementById('mobileScoreText');
             if (scEl) scEl.innerText = String(data.score);
           }
+          if (typeof data.activePlayers === 'number') {
+            const apEl = document.getElementById('mobileActivePlayers');
+            const apTotEl = document.getElementById('mobileActivePlayersTotal');
+            if (apEl) apEl.innerText = String(data.activePlayers);
+            if (apTotEl) apTotEl.innerText = String(data.activePlayers);
+          }
+          if (typeof data.currentVotedCount === 'number') {
+            const vcEl = document.getElementById('mobileVotedCount');
+            if (vcEl) vcEl.innerText = String(data.currentVotedCount);
+          }
           if (data.mode === 'pregame_wait') {
+            clearInterval(window.mobileAnswerTimerInterval);
             showMobileWaitingMode(
               'Gleich startet die Show!',
               'Gib oben schon mal deinen Namen ein. Sobald der Moderator die erste Runde startet, geht es hier automatisch los!'
             );
           } else if (data.mode === 'fastest_wait') {
+            clearInterval(window.mobileAnswerTimerInterval);
             showMobileWaitingMode(
               'Gleich startet die Auswahlrunde!',
               'Gib oben schon mal deinen Namen ein. Sobald der Moderator die Frage startet, erscheinen hier sofort die 4 Begriffe zum Sortieren!'
             );
           } else if (data.mode === 'fastest_go' && data.fastestData) {
+            clearInterval(window.mobileAnswerTimerInterval);
             showMobileFastestMode(data.fastestData);
+          } else if (data.mode === 'fastest_result' && data.fastestResultData) {
+            clearInterval(window.mobileAnswerTimerInterval);
+            showMobileFastestResultMode(data.fastestResultData);
           } else {
+            const newIdx = typeof data.qIdx === 'number' ? data.qIdx : 0;
+            const roundKey = `${data.sessionId || ''}_${newIdx}_${data.questionStartEpoch || 0}`;
+            if (window.mobileActiveQuestionRoundKey !== roundKey) {
+              window.mobileActiveQuestionRoundKey = roundKey;
+              window.mobileAnswerExpired = false;
+              startMobileAnswerCountdown(data.answerTimeoutSec || 20, data.questionStartEpoch || Date.now(), newIdx, data.questionData);
+            }
             showMobileQuizMode();
-            refreshMobileQuestionLockUI(typeof data.qIdx === 'number' ? data.qIdx : 0);
+            refreshMobileQuestionLockUI(newIdx, data.questionData);
           }
         } else if (data.type === 'score_update' && typeof data.score === 'number') {
           const scEl = document.getElementById('mobileScoreText');
@@ -2896,9 +3062,11 @@
     function showMobileQuizMode() {
       document.getElementById('mobileModeTitle').innerText = 'LIVE-MITRATEN';
       document.getElementById('mobileSubHeader').classList.remove('hidden');
+      document.getElementById('mobileQuestionCard').classList.remove('hidden');
       document.getElementById('mobileStandardGrid').classList.remove('hidden');
       document.getElementById('mobileFastestWaitBox').classList.add('hidden');
       document.getElementById('mobileFastestBox').classList.add('hidden');
+      document.getElementById('mobileFastestResultBox').classList.add('hidden');
     }
 
     function showMobileWaitingMode(headingText, descText) {
@@ -2907,8 +3075,10 @@
       window.mobileSortOrder = [];
       document.getElementById('mobileModeTitle').innerText = 'BEREITMACHEN';
       document.getElementById('mobileSubHeader').classList.add('hidden');
+      document.getElementById('mobileQuestionCard').classList.add('hidden');
       document.getElementById('mobileStandardGrid').classList.add('hidden');
       document.getElementById('mobileFastestBox').classList.add('hidden');
+      document.getElementById('mobileFastestResultBox').classList.add('hidden');
       document.getElementById('mobileFastestWaitBox').classList.remove('hidden');
       const hEl = document.getElementById('mobileWaitHeading');
       const dEl = document.getElementById('mobileWaitDescription');
@@ -2921,8 +3091,10 @@
     function showMobileFastestMode(fastestData) {
       document.getElementById('mobileModeTitle').innerText = 'AUSWAHLRUNDE';
       document.getElementById('mobileSubHeader').classList.add('hidden');
+      document.getElementById('mobileQuestionCard').classList.add('hidden');
       document.getElementById('mobileStandardGrid').classList.add('hidden');
       document.getElementById('mobileFastestWaitBox').classList.add('hidden');
+      document.getElementById('mobileFastestResultBox').classList.add('hidden');
       document.getElementById('mobileFastestBox').classList.remove('hidden');
 
       document.getElementById('mobileFastestPrompt').innerText = fastestData.prompt || 'Sortiere A, B, C, D in die richtige Reihenfolge:';
@@ -2939,9 +3111,92 @@
       }
     }
 
+    function showMobileFastestResultMode(resData) {
+      document.getElementById('mobileModeTitle').innerText = 'AUSWAHLRUNDE ERGEBNIS';
+      document.getElementById('mobileSubHeader').classList.add('hidden');
+      document.getElementById('mobileQuestionCard').classList.add('hidden');
+      document.getElementById('mobileStandardGrid').classList.add('hidden');
+      document.getElementById('mobileFastestWaitBox').classList.add('hidden');
+      document.getElementById('mobileFastestBox').classList.add('hidden');
+      document.getElementById('mobileFastestResultBox').classList.remove('hidden');
+
+      document.getElementById('mobileFastestCorrectOrderText').innerText = resData.correctLabels || resData.correctOrder || '---';
+
+      const statusEl = document.getElementById('mobileFastestPersonalStatus');
+      const ownEl = document.getElementById('mobileFastestOwnSummary');
+      const winEl = document.getElementById('mobileFastestWinnerSummary');
+
+      if (resData.ownSubmission) {
+        const isCorrect = resData.ownSubmission.order === resData.correctOrder;
+        const formattedOrder = resData.ownSubmission.order.split('').join(' - ');
+        ownEl.innerText = `${formattedOrder} (${resData.ownSubmission.timeSec.toFixed(2)} Sek.)`;
+        if (isCorrect) {
+          statusEl.innerText = `✔ Richtig sortiert in ${resData.ownSubmission.timeSec.toFixed(2)} Sek.!`;
+          statusEl.className = 'text-base sm:text-lg font-black text-emerald-400 mt-0.5';
+        } else {
+          statusEl.innerText = `✘ Leider falsche Reihenfolge (${resData.ownSubmission.timeSec.toFixed(2)} Sek.)`;
+          statusEl.className = 'text-base sm:text-lg font-black text-red-400 mt-0.5';
+        }
+      } else {
+        ownEl.innerText = 'Keine Eingabe gesendet';
+        statusEl.innerText = 'Runde beendet';
+        statusEl.className = 'text-base sm:text-lg font-black text-amber-300 mt-0.5';
+      }
+
+      if (resData.winnerName) {
+        winEl.innerText = `${resData.winnerName} (${Number(resData.winnerTime).toFixed(2)} Sek.)`;
+      } else {
+        winEl.innerText = 'Niemand richtig';
+      }
+
+      const fb = document.getElementById('voterFeedback');
+      if (fb) fb.innerText = 'Gleich startet das Hauptspiel mit Frage 1!';
+    }
+
+    function startMobileAnswerCountdown(timeoutSec, startEpoch, qIdx, qData) {
+      clearInterval(window.mobileAnswerTimerInterval);
+      const totalSec = Math.max(5, Number(timeoutSec) || 20);
+      const badgeEl = document.getElementById('mobileAnswerTimerBadge');
+
+      const tick = () => {
+        const elapsed = Math.max(0, (Date.now() - startEpoch) / 1000);
+        const remaining = Math.max(0, Math.ceil(totalSec - elapsed));
+        if (badgeEl) {
+          badgeEl.innerText = `⏱ ${remaining}s`;
+          if (remaining <= 5 && remaining > 0) {
+            badgeEl.className = 'font-mono px-2.5 py-0.5 rounded-full bg-red-500/30 border border-red-400 text-red-300 animate-pulse';
+          } else {
+            badgeEl.className = 'font-mono px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400 text-amber-300';
+          }
+        }
+        if (remaining <= 0) {
+          clearInterval(window.mobileAnswerTimerInterval);
+          window.mobileAnswerExpired = true;
+          refreshMobileQuestionLockUI(qIdx, qData);
+        }
+      };
+
+      tick();
+      window.mobileAnswerTimerInterval = setInterval(tick, 250);
+    }
+
+    function getOrCreateVoterId() {
+      let id = localStorage.getItem('wwm_voter_id');
+      if (!id) {
+        id = 'voter_' + Math.random().toString(36).slice(2, 11) + '_' + Date.now().toString(36);
+        localStorage.setItem('wwm_voter_id', id);
+      }
+      return id;
+    }
+
+    function getQuestionVoteLockKey(qIdx) {
+      const sess = window.mobileSessionId || window.mobileRoomId || 'default';
+      return `wwm_voted_${sess}_${qIdx}`;
+    }
+
     function tapMobileSortItem(letter) {
       if (window.mobileSortSubmitted) return;
-      if (!Array.isArray(window.mobileSortOrder)) window.mobileSortOrder = [];
+      if (!window.mobileSortOrder) window.mobileSortOrder = [];
       if (window.mobileSortOrder.includes(letter) || window.mobileSortOrder.length >= 4) return;
       window.mobileSortOrder.push(letter);
       updateMobileSortUI();
@@ -3035,6 +3290,8 @@
       state.currentLevelIdx = 0;
       state.mainGameStarted = false;
       state.questionResults = {};
+      state.questionVotesByVoter = {};
+      state.totalQuestionsAsked = 0;
       state.lastAnswerCorrect = true;
       state.usedJokers = { fiftyFifty: false, audience: false, phone: false, guest: false };
       updateJokerUI();
@@ -3211,6 +3468,7 @@
       const variantSelect = document.getElementById('selectGameVariant');
       const customHostInput = document.getElementById('inputCustomHostUrl');
       const countdownInput = document.getElementById('inputAudienceCountdownSec');
+      const playerTimeoutInput = document.getElementById('inputPlayerAnswerTimeoutSec');
 
       if (nameInput) state.birthdayName = nameInput.value.trim() || "Das Geburtstagskind";
       if (variantSelect) state.gameVariant = variantSelect.value;
@@ -3218,6 +3476,10 @@
       if (countdownInput) {
         const val = parseInt(countdownInput.value, 10);
         if (!isNaN(val) && val >= 3 && val <= 120) state.audienceCountdownSec = val;
+      }
+      if (playerTimeoutInput) {
+        const pVal = parseInt(playerTimeoutInput.value, 10);
+        if (!isNaN(pVal) && pVal >= 5 && pVal <= 180) state.playerAnswerTimeoutSec = pVal;
       }
 
       const chkFastest = document.getElementById('chkFastestEnabled');
@@ -3461,11 +3723,13 @@
         const variantSelect = document.getElementById('selectGameVariant');
         const customHostInput = document.getElementById('inputCustomHostUrl');
         const countdownInput = document.getElementById('inputAudienceCountdownSec');
+        const playerTimeoutInput = document.getElementById('inputPlayerAnswerTimeoutSec');
         const roomDisp = document.getElementById('adminRoomIdDisplay');
         if (nameInput) nameInput.value = state.birthdayName;
         if (variantSelect) variantSelect.value = state.gameVariant;
         if (customHostInput) customHostInput.value = state.customHostUrl || '';
         if (countdownInput) countdownInput.value = String(state.audienceCountdownSec || 15);
+        if (playerTimeoutInput) playerTimeoutInput.value = String(state.playerAnswerTimeoutSec || 20);
         if (roomDisp) roomDisp.innerText = state.hostPeerId || '';
 
         const ff = state.fastestFinger || DEFAULT_FASTEST_FINGER;
