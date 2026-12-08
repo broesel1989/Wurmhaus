@@ -3618,8 +3618,10 @@
       }
       if (id === 'modalFastestFinger') {
         audio.stopFastestTickAudio();
-        state.fastestActive = false;
-        state.fastestStarted = false;
+        if (!state.fastestRevealed) {
+          state.fastestActive = false;
+          state.fastestStarted = false;
+        }
         broadcastQuestionToVoters(state.currentLevelIdx);
       }
     }
@@ -3642,7 +3644,7 @@
           resetIntroBtnUI();
         } else {
           document.getElementById('introJingleIcon').className = 'fa-solid fa-stop';
-          document.getElementById('introJingleText').innerText = 'Stopp Intro';
+          document.getElementById('introJingleText').innerText = 'Intro stoppen';
           audio.playIntroJingle(resetIntroBtnUI);
         }
       });
@@ -3944,7 +3946,7 @@
               renderAdminQuestions();
               showToast("15 Fragen erfolgreich importiert!", true);
             } else {
-              showToast("Fehler: Datei muss genau 15 Fragen enthalten.", false);
+              showToast("Die Datei muss genau 15 Fragen enthalten.", false);
             }
           } catch(err) { showToast("Ungültige JSON-Datei.", false); }
         };
