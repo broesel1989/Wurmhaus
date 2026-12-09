@@ -1173,10 +1173,10 @@
 
     <!-- Standard A/B/C/D Buttons -->
     <div id="mobileStandardGrid" class="grid grid-cols-2 gap-3 my-auto max-w-md w-full mx-auto">
-      <button id="mobileBtnA" onclick="sendMobileVote('A')" class="mobile-vote-btn w-full py-6 bg-blue-900 border-2 border-amber-400 hover:bg-amber-500 hover:text-slate-950 rounded-2xl font-black text-2xl sm:text-3xl text-amber-300 shadow-glow-gold active:scale-95 transition">A</button>
-      <button id="mobileBtnB" onclick="sendMobileVote('B')" class="mobile-vote-btn w-full py-6 bg-blue-900 border-2 border-amber-400 hover:bg-amber-500 hover:text-slate-950 rounded-2xl font-black text-2xl sm:text-3xl text-amber-300 shadow-glow-gold active:scale-95 transition">B</button>
-      <button id="mobileBtnC" onclick="sendMobileVote('C')" class="mobile-vote-btn w-full py-6 bg-blue-900 border-2 border-amber-400 hover:bg-amber-500 hover:text-slate-950 rounded-2xl font-black text-2xl sm:text-3xl text-amber-300 shadow-glow-gold active:scale-95 transition">C</button>
-      <button id="mobileBtnD" onclick="sendMobileVote('D')" class="mobile-vote-btn w-full py-6 bg-blue-900 border-2 border-amber-400 hover:bg-amber-500 hover:text-slate-950 rounded-2xl font-black text-2xl sm:text-3xl text-amber-300 shadow-glow-gold active:scale-95 transition">D</button>
+      <button id="mobileBtnA" type="button" onclick="sendMobileVote('A')" class="mobile-vote-btn w-full py-6 bg-blue-900 border-2 border-amber-400 rounded-2xl font-black text-2xl sm:text-3xl text-amber-300 shadow-glow-gold active:scale-95 transition">A</button>
+      <button id="mobileBtnB" type="button" onclick="sendMobileVote('B')" class="mobile-vote-btn w-full py-6 bg-blue-900 border-2 border-amber-400 rounded-2xl font-black text-2xl sm:text-3xl text-amber-300 shadow-glow-gold active:scale-95 transition">B</button>
+      <button id="mobileBtnC" type="button" onclick="sendMobileVote('C')" class="mobile-vote-btn w-full py-6 bg-blue-900 border-2 border-amber-400 rounded-2xl font-black text-2xl sm:text-3xl text-amber-300 shadow-glow-gold active:scale-95 transition">C</button>
+      <button id="mobileBtnD" type="button" onclick="sendMobileVote('D')" class="mobile-vote-btn w-full py-6 bg-blue-900 border-2 border-amber-400 rounded-2xl font-black text-2xl sm:text-3xl text-amber-300 shadow-glow-gold active:scale-95 transition">D</button>
     </div>
 
     <!-- Fastest Finger First Waiting Screen on Mobile -->
@@ -1838,6 +1838,7 @@
       gameVariant: "classic",
       customHostUrl: "",
       hostPeerId: "",
+      gameRunId: 'run_' + Date.now().toString(36),
       sessionId: "",
       currentLevelIdx: 0,
       selectedAnswer: null,
@@ -1898,7 +1899,7 @@
         state.hostPeerId = 'wwmshow' + Math.random().toString(36).slice(2, 10);
         localStorage.setItem('wwm_host_peer_id', state.hostPeerId);
       }
-      state.sessionId = state.hostPeerId;
+      state.sessionId = `${state.hostPeerId}_${state.gameRunId}`;
     }
 
     function saveStateToStorage() {
@@ -2043,6 +2044,9 @@
     }
 
     function startMainGameNow() {
+      state.gameRunId = 'run_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+      state.sessionId = `${state.hostPeerId}_${state.gameRunId}`;
+      state.questionVotesByVoter = {};
       state.mainGameStarted = true;
       state.fastestActive = false;
       state.fastestStarted = false;
@@ -2419,8 +2423,10 @@
         });
       }
 
-      const votedChoice = localStorage.getItem(getQuestionVoteLockKey(qIdx));
+      const rawChoice = localStorage.getItem(getQuestionVoteLockKey(qIdx));
+      const votedChoice = ['A', 'B', 'C', 'D'].includes(rawChoice) ? rawChoice : null;
       const isExpired = !!window.mobileAnswerExpired;
+      const isTouchGuard = Date.now() < (window.mobileTouchGuardUntil || 0);
       const feedbackEl = document.getElementById('voterFeedback');
       ['A', 'B', 'C', 'D'].forEach(letter => {
         const btn = document.getElementById(`mobileBtn${letter}`);
@@ -2438,6 +2444,9 @@
           } else {
             btn.classList.add('opacity-40');
           }
+        } else if (isTouchGuard) {
+          btn.disabled = true;
+          btn.classList.add('pointer-events-none');
         } else {
           btn.disabled = false;
         }
@@ -2514,7 +2523,7 @@
         }
         state.peerConnections = [];
         state.hostPeerId = 'wwmshow' + Math.random().toString(36).slice(2, 10);
-        state.sessionId = state.hostPeerId;
+        state.sessionId = `${state.hostPeerId}_${state.gameRunId}`;
         localStorage.setItem('wwm_host_peer_id', state.hostPeerId);
       }
 
@@ -2547,7 +2556,7 @@
 
       peerInstance.on('open', (id) => {
         state.hostPeerId = id;
-        state.sessionId = id;
+        state.sessionId = `${id}_${state.gameRunId}`;
         localStorage.setItem('wwm_host_peer_id', id);
         renderAllHostQRCodes(id);
       });
@@ -2891,7 +2900,7 @@
 
       window.mobileRoomId = roomId;
       window.mobileVoterId = getOrCreateVoterId();
-      window.mobileSessionId = roomId;
+      window.mobileSessionId = '';
       window.mobileCurrentQIdx = 0;
 
       const nameInput = document.getElementById('mobilePlayerNameInput');
@@ -3010,7 +3019,9 @@
             if (window.mobileActiveQuestionRoundKey !== roundKey) {
               window.mobileActiveQuestionRoundKey = roundKey;
               window.mobileAnswerExpired = false;
+              window.mobileTouchGuardUntil = Date.now() + 450;
               startMobileAnswerCountdown(data.answerTimeoutSec || 20, data.questionStartEpoch || Date.now(), newIdx, data.questionData);
+              setTimeout(() => refreshMobileQuestionLockUI(newIdx, data.questionData), 480);
             }
             showMobileQuizMode();
             refreshMobileQuestionLockUI(newIdx, data.questionData);
@@ -3038,6 +3049,8 @@
     }
 
     function sendMobileVote(letter) {
+      if (Date.now() < (window.mobileTouchGuardUntil || 0)) return;
+      if (!['A', 'B', 'C', 'D'].includes(letter)) return;
       const qIdx = typeof window.mobileCurrentQIdx === 'number' ? window.mobileCurrentQIdx : 0;
       const lockKey = getQuestionVoteLockKey(qIdx);
       if (localStorage.getItem(lockKey)) return;
@@ -3190,7 +3203,7 @@
     }
 
     function getQuestionVoteLockKey(qIdx) {
-      const sess = window.mobileSessionId || window.mobileRoomId || 'default';
+      const sess = window.mobileSessionId || `uninitialized_${window.mobileRoomId || 'default'}`;
       return `wwm_voted_${sess}_${qIdx}`;
     }
 
@@ -3287,6 +3300,8 @@
     }
 
     function resetGame() {
+      state.gameRunId = 'run_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+      state.sessionId = `${state.hostPeerId}_${state.gameRunId}`;
       state.currentLevelIdx = 0;
       state.mainGameStarted = false;
       state.questionResults = {};
