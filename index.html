@@ -999,16 +999,28 @@
 
 
   <!-- ==================== MODAL 5: GAME OVER / VICTORY ==================== -->
-  <div id="modalEndGame" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-slate-900 border-2 border-amber-400 rounded-2xl p-6 max-w-lg w-full text-center shadow-glow-gold relative">
-      <div class="inline-flex p-4 rounded-full bg-amber-500 text-slate-950 mb-3 shadow-glow-gold">
-        <i class="fa-solid fa-trophy text-3xl"></i>
+  <div id="modalEndGame" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-slate-900 border-2 border-amber-400 rounded-2xl p-5 sm:p-6 max-w-2xl w-full text-center shadow-glow-gold relative my-auto space-y-4">
+      <div>
+        <div class="inline-flex p-3.5 rounded-full bg-amber-500 text-slate-950 mb-2 shadow-glow-gold">
+          <i class="fa-solid fa-trophy text-2xl sm:text-3xl"></i>
+        </div>
+        <h2 id="endGameTitle" class="text-2xl font-black text-amber-400 mb-1">HERZLICHEN GLÜCKWUNSCH!</h2>
+        <p id="endGameMessage" class="text-xs sm:text-sm text-slate-200 mb-3">Du hast das Spiel beendet.</p>
+        <div class="text-2xl sm:text-3xl font-black text-amber-300 font-mono bg-slate-800/80 py-2.5 rounded-xl border border-amber-400/50" id="endGamePrize">
+          0 €
+        </div>
       </div>
-      <h2 id="endGameTitle" class="text-2xl font-black text-amber-400 mb-2">HERZLICHEN GLÜCKWUNSCH!</h2>
-      <p id="endGameMessage" class="text-sm text-slate-200 mb-4">Du hast das Spiel beendet.</p>
-      <div class="text-3xl font-black text-amber-300 font-mono bg-slate-800/80 py-3 rounded-xl border border-amber-400/50 mb-6" id="endGamePrize">
-        0 €
+
+      <!-- Finale Gäste-Rangliste direkt im Abschlussbildschirm -->
+      <div class="bg-slate-950/90 border border-amber-400/40 rounded-xl p-3.5 text-left space-y-2">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-black text-amber-300"><i class="fa-solid fa-ranking-star mr-1.5"></i>Finale Rangliste aller Mitspieler</h3>
+          <span class="text-[11px] text-slate-400">Auswertung Publikum</span>
+        </div>
+        <div id="endGameLeaderboardList" class="max-h-56 overflow-y-auto space-y-1.5 pr-1"></div>
       </div>
+
       <button id="btnRestartFromEnd" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3 rounded-xl transition shadow-glow-gold">
         Neues Spiel starten
       </button>
@@ -2374,23 +2386,19 @@
 
     function renderLeaderboard() {
       const container = document.getElementById('leaderboardList');
-      if (!container) return;
+      const endContainer = document.getElementById('endGameLeaderboardList');
 
       const entries = Object.values(state.leaderboard).sort((a, b) => {
         if (b.score !== a.score) return b.score - a.score;
         return a.name.localeCompare(b.name);
       });
 
-      if (entries.length === 0) {
-        container.innerHTML = '<p class="text-center text-xs text-slate-400 py-6">Noch keine Gäste verbunden. Öffne „Mitrate-QR“, damit alle per Handy mitspielen können!</p>';
-        return;
-      }
-
-      container.innerHTML = entries.map((entry, idx) => {
+      const emptyHtml = '<p class="text-center text-xs text-slate-400 py-4">Noch keine Gäste verbunden. Öffne „Mitrate-QR“, damit alle per Handy mitspielen können!</p>';
+      const rowsHtml = entries.map((entry, idx) => {
         const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
         const totalPlayed = Math.max(entry.answered || 0, state.totalQuestionsAsked || 0);
         return `
-          <div class="flex items-center justify-between bg-slate-800/90 border border-slate-700 rounded-xl px-4 py-2.5 text-xs">
+          <div class="flex items-center justify-between bg-slate-800/90 border border-slate-700 rounded-xl px-4 py-2 text-xs">
             <div class="flex items-center space-x-3">
               <span class="font-mono font-black text-base text-amber-400 w-8">${medal}</span>
               <div>
@@ -2402,7 +2410,11 @@
           </div>
         `;
       }).join('');
+
+      if (container) container.innerHTML = entries.length === 0 ? emptyHtml : rowsHtml;
+      if (endContainer) endContainer.innerHTML = entries.length === 0 ? emptyHtml : rowsHtml;
     }
+
     function refreshMobileQuestionLockUI(qIdx, qData = null) {
       window.mobileCurrentQIdx = qIdx;
       const numEl = document.getElementById('mobileQuestionNum');
@@ -2767,13 +2779,21 @@
     function broadcastQuestionToVoters(qIdx) {
       state.peerConnections.forEach(conn => {
         if (conn && conn.open) {
-          conn.send(buildSyncPayload(conn));
+          try {
+            conn.send(buildSyncPayload(conn));
+          } catch (e) {}
         }
       });
     }
 
+    // Regelmäßiger Sync-Puls (alle 2 Sek.), damit kein Handy bei WLAN-Paketverlust oder kurzem Standby hängen bleibt
+    setInterval(() => {
+      if (state.peerConnections && state.peerConnections.length > 0) {
+        broadcastQuestionToVoters(state.currentLevelIdx);
+      }
+    }, 2000);
+
     function openFastestFingerRound(resetSubmissions = false) {
-      audio.stopFastestTickAudio();
       if (resetSubmissions) {
         state.fastestSubmissions = {};
       }
@@ -2915,6 +2935,24 @@
       refreshMobileQuestionLockUI(0);
       connectMobileToHost();
 
+      // Automatischer Reconnect & Sync-Check auf dem Mitspieler-Handy (falls Safari/Chrome kurz pausiert hat)
+      if (window.mobileHeartbeatInterval) clearInterval(window.mobileHeartbeatInterval);
+      window.mobileHeartbeatInterval = setInterval(() => {
+        if (window.voterConn && window.voterConn.open) {
+          try {
+            window.voterConn.send({
+              type: 'sync_request',
+              voterId: window.mobileVoterId,
+              playerName: localStorage.getItem('wwm_player_name') || ''
+            });
+          } catch (e) {
+            reconnectMobilePeer();
+          }
+        } else {
+          reconnectMobilePeer();
+        }
+      }, 2500);
+
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
           reconnectMobilePeer();
@@ -3016,6 +3054,7 @@
           } else {
             const newIdx = typeof data.qIdx === 'number' ? data.qIdx : 0;
             const roundKey = `${data.sessionId || ''}_${newIdx}_${data.questionStartEpoch || 0}`;
+            showMobileQuizMode();
             if (window.mobileActiveQuestionRoundKey !== roundKey) {
               window.mobileActiveQuestionRoundKey = roundKey;
               window.mobileAnswerExpired = false;
@@ -3023,7 +3062,6 @@
               startMobileAnswerCountdown(data.answerTimeoutSec || 20, data.questionStartEpoch || Date.now(), newIdx, data.questionData);
               setTimeout(() => refreshMobileQuestionLockUI(newIdx, data.questionData), 480);
             }
-            showMobileQuizMode();
             refreshMobileQuestionLockUI(newIdx, data.questionData);
           }
         } else if (data.type === 'score_update' && typeof data.score === 'number') {
