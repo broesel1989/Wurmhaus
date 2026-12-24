@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="de"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Silvester Getränkekarte · Bar</title>
+  <title>Silvester Getränkekarte · Bar &amp; Tisch</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -204,10 +204,10 @@
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
           <p class="text-[11px] uppercase tracking-[0.22em] text-[#8E6F3E] font-semibold">
-            Silvester · 17:00 – open end Uhr · Motto „Anzug“
+            Silvester · 17:00 – 03:00 Uhr · Motto „Anzug“
           </p>
           <h1 class="font-serif text-2xl sm:text-3xl font-semibold text-[#161615] leading-tight">
-            Getränkekarte für Silvester
+            Drehbare Getränkekarte für Bar &amp; Tisch
           </h1>
         </div>
 
@@ -260,6 +260,15 @@
           <input id="searchInput" type="search" placeholder="Drink oder Zutat suchen…" class="w-full rounded-lg border border-[#D5CBB8] bg-[#FAF7F1] px-3.5 py-1.5 text-xs text-[#161615] placeholder:text-[#7A756C] focus:outline-none focus:border-[#8E6F3E]">
         </div>
       </div>
+
+      <div class="mt-3 pt-3 border-t border-[#D5CBB8]/80 flex flex-col sm:flex-row sm:items-center gap-2.5">
+        <label for="nasUploadUrl" class="text-[11px] uppercase tracking-[0.14em] text-[#8E6F3E] font-semibold whitespace-nowrap">
+          NAS Foto-Upload-Link:
+        </label>
+        <input id="nasUploadUrl" type="url" value="https://ug.link/wurmhaus/photo/share/?id=0&pagetype=invite&uuid=2889647f-d107-4c65-bc1c-5f91b1e09d89
+" placeholder="https://deine-nas-url/..." class="flex-1 rounded-lg border border-[#D5CBB8] bg-[#FAF7F1] px-3 py-1.5 text-xs text-[#161615] placeholder:text-[#7A756C] focus:outline-none focus:border-[#8E6F3E]">
+        <span class="text-[11px] text-[#5A564F]">Aktualisiert Link &amp; QR-Code für den Druck</span>
+      </div>
     </header>
 
     <main class="card-scene">
@@ -270,7 +279,7 @@
             <div class="text-center border-b border-[#D5CBB8] pb-6 mb-8">
               <div class="print-ribbon">Silvester Edition · Anzug &amp; Cocktails</div>
               <p class="text-[11px] uppercase tracking-[0.28em] text-[#8E6F3E] font-medium mb-2">
-                Silvester · 17:00 – open end Uhr · Dresscode „Anzug“
+                Silvester · 17:00 – 03:00 Uhr · Dresscode „Anzug“
               </p>
               <h2 class="font-serif text-4xl sm:text-5xl font-semibold tracking-tight text-[#161615]">
                 Cocktailkarte
@@ -424,12 +433,29 @@
                 <div>
                   <p class="text-[10px] uppercase tracking-[0.18em] text-[#8E6F3E] font-semibold">Nachtisch</p>
                   <p class="font-serif text-xl font-semibold text-[#161615]">Crêpes</p>
-                  <p class="text-xs text-[#5A564F] mt-0.5">Süß mit Schoko oder Apfel-Zimt</p>
+                  <p class="text-xs text-[#5A564F] mt-0.5">Süß mit Schoko oder Apfel-Zimt.</p>
                 </div>
                 <div>
                   <p class="text-[10px] uppercase tracking-[0.18em] text-[#8E6F3E] font-semibold">Mitternachtssnack</p>
                   <p class="font-serif text-xl font-semibold text-[#161615]">Käse, Salami &amp; Trauben</p>
                   <p class="text-xs text-[#5A564F] mt-0.5">Platten &amp; Knabbereien nach dem Anstoßen.</p>
+                </div>
+              </div>
+
+              <div class="mt-6 rounded-xl border border-[#8E6F3E]/50 bg-[#EFE8D8]/70 p-5 flex flex-col sm:flex-row items-center justify-between gap-5">
+                <div class="space-y-1.5 text-center sm:text-left">
+                  <p class="text-[10px] uppercase tracking-[0.2em] text-[#8E6F3E] font-semibold">Foto-Sammlung · NAS</p>
+                  <h3 class="font-serif text-2xl font-semibold text-[#161615]">Eure Silvester-Momente teilen</h3>
+                  <p class="text-xs text-[#5A564F]">
+                    <a id="nasUploadLink" href="#nas-upload-konfigurieren" target="_blank" rel="noopener noreferrer" class="underline decoration-[#8E6F3E] font-semibold text-[#161615] hover:text-[#8E6F3E]">
+                      Hier klicken und Bilder hochladen
+                    </a>
+                    <span class="block sm:inline sm:ml-1 text-[#5A564F]">– ohne Login direkt in den NAS-Ordner.</span>
+                  </p>
+                </div>
+                <div class="shrink-0 flex flex-col items-center gap-1.5 bg-white p-2.5 rounded-xl border border-[#D5CBB8]">
+                  <img id="nasQrCode" src alt="QR-Code für den NAS-Foto-Upload" class="w-24 h-24 block">
+                  <span class="text-[10px] uppercase tracking-[0.14em] text-[#5A564F]">QR für Druck</span>
                 </div>
               </div>
             </div>
@@ -448,6 +474,12 @@
   </div>
 
   <script>
+    // Backend-Konfiguration: NAS-Upload-URL hier eintragen
+    const NAS_UPLOAD_CONFIG = {
+      url: 'https://nas.example.local/s/silvester-fotos',
+      label: 'Hier klicken und Bilder hochladen'
+    };
+
     const COCKTAILS = [
       {
         name: 'Aperol Spritz',
@@ -783,6 +815,19 @@
       renderCocktails();
     });
 
+    function initNasUpload() {
+      const linkEl = document.getElementById('nasUploadLink');
+      const qrEl = document.getElementById('nasQrCode');
+      if (linkEl) {
+        linkEl.href = NAS_UPLOAD_CONFIG.url;
+        linkEl.textContent = NAS_UPLOAD_CONFIG.label;
+      }
+      if (qrEl) {
+        qrEl.src = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(NAS_UPLOAD_CONFIG.url);
+      }
+    }
+
+    initNasUpload();
     renderCocktails();
   </script>
 
