@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Silvester Getränkekarte · Cocktails &amp; Weitere Drinks</title>
+  <title>Silvester Getränkekarte · Cocktails, Drinks, Fotos, Musik &amp; Outfit-Voting</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -107,7 +107,7 @@
     @media print {
       body { background: #FFFDF9 !important; padding: 0 !important; color: #16141A !important; }
       .no-print { display: none !important; }
-      #photosView { display: none !important; }
+      #photosView, #musicView, #outfitView { display: none !important; }
       .card-scene { display: block !important; perspective: none !important; }
       .card-flipper, .card-flipper.is-flipped { transform: none !important; display: block !important; }
       .card-face, .card-front, .card-back,
@@ -156,7 +156,7 @@
 </head>
 <body class="min-h-screen py-6 px-3 sm:px-6 pt-16 sm:pt-6">
 
-  <!-- Fixer Foto-Upload-Button oben rechts (außerhalb des Headers) -->
+  <!-- Fixer Foto-Upload-Button oben rechts -->
   <a
     id="nasUploadLink"
     href="https://ug.link/wurmhaus/photo/share/?id=0&pagetype=invite&uuid=2889647f-d107-4c65-bc1c-5f91b1e09d89"
@@ -173,29 +173,40 @@
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
           <p class="text-[11px] uppercase tracking-[0.22em] text-[#8E6F3E] font-semibold">
-            Silvester · 17:00 – 03:00 Uhr · Motto „Anzug“
+            Silvester · 17:00 – 03:00 Uhr · Motto „Anzug“ · 21 Gäste
           </p>
           <h1 class="font-serif text-2xl sm:text-3xl font-semibold text-[#161615] leading-tight">
-            Getränkekarte · Cocktails &amp; Weitere Drinks
+            Silvester-Karte · Cocktails, Drinks, Fotos, Musik &amp; Voting
           </h1>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <button id="btnFlip" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-medium rounded-xl border border-[#8E6F3E] bg-[#F6F1E7] text-[#161615] hover:bg-[#EFE8D8] transition cursor-pointer">
+          <nav class="flex flex-wrap gap-1.5" role="tablist" aria-label="Bereiche">
+            <button data-tab="cocktails" type="button" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-medium bg-[#161615] text-[#F6F1E7] transition cursor-pointer">
+              Cocktails
+            </button>
+            <button data-tab="drinks" type="button" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-medium bg-[#EFE8D8] text-[#161615] border border-[#D5CBB8] hover:bg-[#E5DCC9] transition cursor-pointer">
+              Weitere Drinks
+            </button>
+            <button data-tab="photos" type="button" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-medium bg-[#EFE8D8] text-[#161615] border border-[#D5CBB8] hover:bg-[#E5DCC9] transition cursor-pointer">
+              Fotos
+            </button>
+            <button data-tab="music" type="button" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-medium bg-[#EFE8D8] text-[#161615] border border-[#D5CBB8] hover:bg-[#E5DCC9] transition cursor-pointer">
+              Musik
+            </button>
+            <button data-tab="outfit" type="button" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-medium bg-[#EFE8D8] text-[#161615] border border-[#D5CBB8] hover:bg-[#E5DCC9] transition cursor-pointer">
+              Abstimmung Outfit
+            </button>
+          </nav>
+
+          <button id="btnFlip" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-xl border border-[#8E6F3E] bg-[#F6F1E7] text-[#161615] hover:bg-[#EFE8D8] transition cursor-pointer">
             <svg class="w-4 h-4 text-[#8E6F3E]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
             </svg>
-            <span id="flipLabel">Weitere Drinks zeigen</span>
+            <span id="flipLabel">Karte drehen</span>
           </button>
 
-          <button id="btnPhotos" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-medium rounded-xl border border-[#8E6F3E] bg-[#F6F1E7] text-[#161615] hover:bg-[#EFE8D8] transition cursor-pointer">
-            <svg class="w-4 h-4 text-[#8E6F3E]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-            </svg>
-            <span>Fotos</span>
-          </button>
-
-          <button id="btnPrint" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-medium rounded-xl bg-[#8E6F3E] text-[#F6F1E7] hover:bg-[#765B31] transition cursor-pointer">
+          <button id="btnPrint" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-xl bg-[#8E6F3E] text-[#F6F1E7] hover:bg-[#765B31] transition cursor-pointer">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z"></path>
             </svg>
@@ -204,6 +215,7 @@
         </div>
       </div>
 
+      <!-- Filterleiste (nur bei Cocktails sichtbar) -->
       <div id="filterBar" class="mt-4 pt-4 border-t border-[#D5CBB8] flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Kategorie filtern">
           <button data-filter="all" type="button" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-[#161615] text-[#F6F1E7] cursor-pointer">Alle (19)</button>
@@ -219,6 +231,7 @@
       </div>
     </header>
 
+    <!-- 1 & 2: 3D Flip-Karte (Cocktails & Weitere Drinks) -->
     <main class="card-scene">
       <div id="cardFlipper" class="card-flipper">
 
@@ -315,7 +328,7 @@
 
               <div class="mt-6 rounded-xl border border-[#8E6F3E]/50 bg-[#EFE8D8]/70 p-5 flex flex-col sm:flex-row items-center justify-between gap-5">
                 <div class="space-y-1.5 text-center sm:text-left">
-                  <p class="text-[10px] uppercase tracking-[0.2em] text-[#8E6F3E] font-semibold">Foto-Sammlung</p>
+                  <p class="text-[10px] uppercase tracking-[0.2em] text-[#8E6F3E] font-semibold">Foto-Sammlung · UGOS NAS</p>
                   <h3 class="font-serif text-2xl font-semibold text-[#161615]">Eure Silvester-Momente teilen</h3>
                   <p class="text-xs text-[#5A564F]">
                     QR-Code scannen oder oben rechts auf <strong>„Hier klicken und Bilder hochladen“</strong> tippen – ohne Login direkt in den UGOS-Ordner.
@@ -340,12 +353,12 @@
       </div>
     </main>
 
-    <!-- Dedizierte Foto-Ansicht mit separatem Galerie- und Upload-Link -->
+    <!-- 3: Fotos (#photosView) -->
     <section id="photosView" class="hidden card-face editorial-frame rounded-2xl p-6 sm:p-10 lg:p-12" aria-label="Fotos">
       <div class="relative z-10 space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#D5CBB8] pb-5">
           <div>
-            <p class="text-[11px] uppercase tracking-[0.28em] text-[#8E6F3E] font-medium mb-1">Galerie &amp; Upload</p>
+            <p class="text-[11px] uppercase tracking-[0.28em] text-[#8E6F3E] font-medium mb-1">UGOS NAS · Galerie &amp; Upload</p>
             <h2 class="font-serif text-4xl font-semibold text-[#161615]">Silvester-Fotos</h2>
             <p class="font-serif italic text-lg text-[#5A564F] mt-0.5">
               Getrennte Links für Galerie-Ansicht und Foto-Upload
@@ -354,7 +367,7 @@
           <div class="flex flex-wrap gap-2">
             <a
               id="btnOpenGalleryTab"
-              href="https://wurmhaus.eur82.ug.link/photo/share/?id=5&pagetype=share&uuid=b47cade9-710a-4b8d-b664-f01feb220ae2"
+              href="https://ug.link/wurmhaus/photo/share/?id=0&pagetype=invite&uuid=2889647f-d107-4c65-bc1c-5f91b1e09d89"
               target="_blank"
               rel="noopener noreferrer"
               class="inline-flex items-center justify-center rounded-xl border border-[#8E6F3E] bg-[#F6F1E7] px-4 py-2.5 text-xs font-medium text-[#161615] hover:bg-[#EFE8D8] transition"
@@ -363,7 +376,7 @@
             </a>
             <a
               id="btnOpenUploadTab"
-              href="https://wurmhaus.eur82.ug.link/photo/share/?id=0&pagetype=invite&uuid=0b939d40-8d9a-4534-890a-b2faa8781631"
+              href="https://ug.link/wurmhaus/photo/share/?id=0&pagetype=invite&uuid=2889647f-d107-4c65-bc1c-5f91b1e09d89"
               target="_blank"
               rel="noopener noreferrer"
               class="inline-flex items-center justify-center rounded-xl bg-[#161615] px-4 py-2.5 text-xs font-medium text-[#F6F1E7] hover:bg-[#8E6F3E] transition"
@@ -373,14 +386,14 @@
           </div>
         </div>
 
-        <div id="galleryEmbedWrap" class="hidden rounded-xl border border-[#D5CBB8] overflow-hidden bg-[#FAF7F1]">
+        <div id="galleryEmbedWrap" class="rounded-xl border border-[#D5CBB8] overflow-hidden bg-[#FAF7F1]">
           <iframe id="nasGalleryFrame" title="UGOS Galerie" class="w-full h-[65vh] border-0" loading="lazy"></iframe>
         </div>
 
-        <div id="galleryFallbackBox" class="rounded-xl border border-[#D5CBB8] bg-[#FAF7F1] p-6 text-sm text-[#5A564F] space-y-3">
-          <p class="font-medium text-[#161615]">Direkte Einbettung ist standardmäßig deaktiviert</p>
+        <div id="galleryFallbackBox" class="hidden rounded-xl border border-[#D5CBB8] bg-[#FAF7F1] p-6 text-sm text-[#5A564F] space-y-3">
+          <p class="font-medium text-[#161615]">Galerie-Einbettung ist aktuell deaktiviert</p>
           <p>
-            UGOS-Share-Links blockieren in vielen Browsern die Einbettung per <code class="text-xs bg-[#EFE8D8] px-1.5 py-0.5 rounded">iframe</code> (CSP / Frame-Schutz). Nutze <strong>Galerie in neuem Tab öffnen</strong> zum Ansehen und <strong>Bilder hochladen</strong> (oder den Button oben rechts) für neue Fotos.
+            Falls dein Browser oder UGOS die Einbettung per <code class="text-xs bg-[#EFE8D8] px-1.5 py-0.5 rounded">iframe</code> blockiert, nutze <strong>Galerie in neuem Tab öffnen</strong> zum Ansehen und <strong>Bilder hochladen</strong> für neue Fotos.
           </p>
           <div class="pt-1 flex flex-wrap items-center gap-3">
             <button
@@ -388,15 +401,127 @@
               type="button"
               class="rounded-lg border border-[#8E6F3E] bg-[#EFE8D8] px-3.5 py-2 text-xs font-medium text-[#161615] hover:bg-[#E5DCC9] transition cursor-pointer"
             >
-              Einbettung testweise aktivieren
+              Einbettung aktivieren
             </button>
-            <span id="embedStatusText" class="text-xs text-[#5A564F]">Status: Aus (sicherer Fallback)</span>
+            <span id="embedStatusText" class="text-xs text-[#5A564F]">Status: Aus</span>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-[#D5CBB8]">
-          <span class="text-xs text-[#5A564F]">Tipp: Im <code class="bg-[#EFE8D8] px-1.5 py-0.5 rounded">NAS_LINKS_CONFIG</code>-Objekt lassen sich Galerie- und Upload-URL unabhängig pflegen.</span>
+        <!-- Lokale Vorschau (optional für schnelle Tests im Browser) -->
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <label class="inline-flex items-center gap-2 text-xs text-[#5A564F] cursor-pointer">
+              <input id="localPhotoPicker" type="file" accept="image/*" multiple class="hidden">
+              <span class="rounded-lg border border-[#D5CBB8] bg-[#EFE8D8] px-3 py-1.5 font-medium text-[#161615] hover:bg-[#E5DCC9] transition">
+                Lokale Bilder in Vorschau laden
+              </span>
+            </label>
+            <button
+              id="btnToggleEmbedBar"
+              type="button"
+              class="text-xs underline decoration-[#8E6F3E]/60 text-[#5A564F] hover:text-[#161615] cursor-pointer"
+            >
+              Frame-Ansicht umschalten
+            </button>
+          </div>
+          <div id="photoGalleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-4 pt-4 border-t border-[#D5CBB8]">
           <button id="btnBackFromPhotos" type="button" class="text-xs underline decoration-[#8E6F3E]/60 hover:text-[#161615] cursor-pointer">
+            ← Zurück zur Getränkekarte
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4: Musik (#musicView) -->
+    <section id="musicView" class="hidden card-face editorial-frame rounded-2xl p-6 sm:p-10 lg:p-12" aria-label="Musik">
+      <div class="relative z-10 space-y-6">
+        <div class="text-center border-b border-[#D5CBB8] pb-5">
+          <p class="text-[11px] uppercase tracking-[0.28em] text-[#8E6F3E] font-medium mb-1">Soundtrack · Silvester</p>
+          <h2 class="font-serif text-4xl font-semibold text-[#161615]">Musik &amp; Playlists</h2>
+          <p class="font-serif italic text-lg text-[#5A564F] mt-1">Drei Spotify-Listen für den Ablauf des Abends</p>
+        </div>
+
+        <div id="spotifyListGrid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+
+        <div class="flex items-center justify-end pt-4 border-t border-[#D5CBB8]">
+          <button type="button" data-back-card class="text-xs underline decoration-[#8E6F3E]/60 hover:text-[#161615] cursor-pointer">
+            ← Zurück zur Getränkekarte
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5: Abstimmung Outfit (#outfitView) -->
+    <section id="outfitView" class="hidden card-face editorial-frame rounded-2xl p-6 sm:p-10 lg:p-12" aria-label="Abstimmung Outfit des Abends">
+      <div class="relative z-10 space-y-6">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#D5CBB8] pb-5">
+          <div>
+            <p class="text-[11px] uppercase tracking-[0.28em] text-[#8E6F3E] font-medium mb-1">Live-Voting · 1 Stimme / Gerät</p>
+            <h2 class="font-serif text-4xl font-semibold text-[#161615]">Outfit des Abends</h2>
+            <p id="voteStatusText" class="text-xs text-[#5A564F] mt-1"></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="adminPinInput" type="password" placeholder="Admin-PIN" class="w-28 rounded-lg border border-[#D5CBB8] bg-[#FAF7F1] px-3 py-2 text-xs text-[#161615] focus:outline-none focus:border-[#8E6F3E]">
+            <button id="btnAdminToggleVote" type="button" class="rounded-xl bg-[#161615] px-4 py-2 text-xs font-medium text-[#F6F1E7] hover:bg-[#8E6F3E] transition cursor-pointer">
+              Abstimmung beenden
+            </button>
+            <button id="btnAdminResetVote" type="button" class="rounded-xl border border-[#8E6F3E] bg-[#EFE8D8] px-4 py-2 text-xs font-medium text-[#161615] hover:bg-[#E5DCC9] transition cursor-pointer">
+              Abstimmung zurücksetzen
+            </button>
+          </div>
+        </div>
+
+        <div id="adminResetConfirmBar" class="hidden rounded-xl border border-[#8E6F3E] bg-[#EFE8D8] px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <span class="text-[#161615] font-medium">
+            Alle gespeicherten Stimmen wirklich löschen und die Abstimmung neu öffnen?
+          </span>
+          <div class="flex items-center gap-2">
+            <button id="btnConfirmResetVote" type="button" class="rounded-lg bg-[#8E6F3E] px-3 py-1.5 font-medium text-[#F6F1E7] hover:bg-[#765B31] transition cursor-pointer">
+              Ja, endgültig zurücksetzen
+            </button>
+            <button id="btnCancelResetVote" type="button" class="rounded-lg border border-[#D5CBB8] bg-[#FAF7F1] px-3 py-1.5 font-medium text-[#161615] hover:bg-[#E5DCC9] transition cursor-pointer">
+              Abbrechen
+            </button>
+          </div>
+        </div>
+
+        <form id="outfitVoteForm" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="rounded-xl border border-[#D5CBB8] bg-[#FAF7F1] p-4 space-y-2">
+            <label for="voteFrau" class="block font-serif text-2xl font-semibold text-[#161615]">Frau</label>
+            <select id="voteFrau" name="frau" required class="w-full rounded-lg border border-[#D5CBB8] bg-white px-3 py-2 text-sm text-[#161615] focus:outline-none focus:border-[#8E6F3E]">
+              <option value="">Bitte wählen…</option>
+            </select>
+          </div>
+          <div class="rounded-xl border border-[#D5CBB8] bg-[#FAF7F1] p-4 space-y-2">
+            <label for="voteMann" class="block font-serif text-2xl font-semibold text-[#161615]">Mann</label>
+            <select id="voteMann" name="mann" required class="w-full rounded-lg border border-[#D5CBB8] bg-white px-3 py-2 text-sm text-[#161615] focus:outline-none focus:border-[#8E6F3E]">
+              <option value="">Bitte wählen…</option>
+            </select>
+          </div>
+          <div class="rounded-xl border border-[#D5CBB8] bg-[#FAF7F1] p-4 space-y-2">
+            <label for="voteKreativitaet" class="block font-serif text-2xl font-semibold text-[#161615]">Kreativität</label>
+            <select id="voteKreativitaet" name="kreativitaet" required class="w-full rounded-lg border border-[#D5CBB8] bg-white px-3 py-2 text-sm text-[#161615] focus:outline-none focus:border-[#8E6F3E]">
+              <option value="">Bitte wählen…</option>
+            </select>
+          </div>
+          <div class="md:col-span-3 flex flex-wrap items-center justify-between gap-4">
+            <span id="voteFeedback" class="text-xs text-[#8E6F3E] font-medium" role="status"></span>
+            <button id="btnSubmitVote" type="submit" class="rounded-xl bg-[#8E6F3E] px-5 py-2.5 text-xs font-medium text-[#F6F1E7] hover:bg-[#765B31] disabled:opacity-50 transition cursor-pointer">
+              Stimme abgeben
+            </button>
+          </div>
+        </form>
+
+        <div id="outfitResultsBox" class="hidden rounded-xl border border-[#8E6F3E] bg-[#EFE8D8]/70 p-6 space-y-4">
+          <h3 class="font-serif text-2xl font-semibold text-[#161615]">Auswertung &amp; Gewinner</h3>
+          <div id="outfitResultsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm"></div>
+        </div>
+
+        <div class="flex items-center justify-end pt-4 border-t border-[#D5CBB8]">
+          <button type="button" data-back-card class="text-xs underline decoration-[#8E6F3E]/60 hover:text-[#161615] cursor-pointer">
             ← Zurück zur Getränkekarte
           </button>
         </div>
@@ -408,11 +533,46 @@
   <script>
     // Zentrale Konfiguration für UGOS-Galerie und Upload
     const NAS_LINKS_CONFIG = {
-      uploadUrl: 'https://wurmhaus.eur82.ug.link/photo/share/?id=0&pagetype=invite&uuid=0b939d40-8d9a-4534-890a-b2faa8781631',
+      uploadUrl: 'https://ug.link/wurmhaus/photo/share/?id=0&pagetype=invite&uuid=2889647f-d107-4c65-bc1c-5f91b1e09d89',
       uploadLabel: 'Hier klicken und Bilder hochladen',
-      galleryUrl: 'https://wurmhaus.eur82.ug.link/photo/share/?id=5&pagetype=share&uuid=b47cade9-710a-4b8d-b664-f01feb220ae2',
+      galleryUrl: 'https://ug.link/wurmhaus/photo/share/?id=0&pagetype=invite&uuid=2889647f-d107-4c65-bc1c-5f91b1e09d89',
       galleryLabel: 'Galerie in neuem Tab öffnen',
       embedGalleryIframe: true
+    };
+
+    // Konfiguration für Spotify-Playlists & Outfit-Abstimmung
+    const EVENT_CONFIG = {
+      voteStartIso: '2026-12-31T22:00:00+01:00',
+      adminPin: '2027',
+      playlists: [
+        {
+          title: 'Warm-up & Anzug',
+          note: '17:00 – 20:30 · Lounge, Sektempfang & Drinks',
+          url: 'https://open.spotify.com/playlist/37i9dQZF1DX4dyzvuaRJ0n'
+        },
+        {
+          title: 'Party & Dance',
+          note: '20:30 – 00:00 · Mitsingen, Classics & Beats',
+          url: 'https://open.spotify.com/playlist/37i9dQZF1DX0XUsuxWHRQd'
+        },
+        {
+          title: 'Late Night / Schlafanzug',
+          note: '00:00 – 03:00 · Ausklang & Mitternacht',
+          url: 'https://open.spotify.com/playlist/37i9dQZF1DX4sWSpwq3LiO'
+        }
+      ],
+      // Zentrale Namensliste für die Dropdowns (Gastgeber kann hier Namen pflegen)
+      nominees: {
+        frau: ['Anna', 'Clara', 'Elena', 'Hannah', 'Julia', 'Laura', 'Marie', 'Mia', 'Nina', 'Sarah'],
+        mann: ['Ben', 'David', 'Felix', 'Jonas', 'Leon', 'Lukas', 'Max', 'Paul', 'Tim', 'Tom'],
+        kreativitaet: [] // Leer lassen = automatisch alle Namen aus Frau + Mann verwenden
+      },
+      getNomineesForCategory(category) {
+        const specific = Array.isArray(this.nominees[category]) ? this.nominees[category] : [];
+        if (specific.length > 0) return specific;
+        const combined = [...(this.nominees.frau || []), ...(this.nominees.mann || [])];
+        return [...new Set(combined)];
+      }
     };
 
     const topUploadLink = document.getElementById('nasUploadLink');
@@ -423,7 +583,10 @@
     const galleryFrame = document.getElementById('nasGalleryFrame');
     const galleryFallbackBox = document.getElementById('galleryFallbackBox');
     const btnToggleEmbedTest = document.getElementById('btnToggleEmbedTest');
+    const btnToggleEmbedBar = document.getElementById('btnToggleEmbedBar');
     const embedStatusText = document.getElementById('embedStatusText');
+    const localPhotoPicker = document.getElementById('localPhotoPicker');
+    const photoGalleryGrid = document.getElementById('photoGalleryGrid');
 
     function isValidHttpUrl(value) {
       return /^https?:\/\//i.test((value || '').trim());
@@ -464,20 +627,47 @@
       galleryFallbackBox?.classList.toggle('hidden', canEmbed);
 
       if (galleryFrame) {
-        galleryFrame.src = canEmbed ? galleryUrl : 'about:blank';
+        const nextSrc = canEmbed ? galleryUrl : 'about:blank';
+        if (galleryFrame.getAttribute('src') !== nextSrc) {
+          galleryFrame.src = nextSrc;
+        }
       }
 
       if (btnToggleEmbedTest) {
-        btnToggleEmbedTest.textContent = NAS_LINKS_CONFIG.embedGalleryIframe
-          ? 'Einbettung ausblenden'
-          : 'Einbettung testweise aktivieren';
+        btnToggleEmbedTest.textContent = NAS_LINKS_CONFIG.embedGalleryIframe ? 'Einbettung ausblenden' : 'Einbettung aktivieren';
       }
       if (embedStatusText) {
-        embedStatusText.textContent = NAS_LINKS_CONFIG.embedGalleryIframe
-          ? 'Status: Aktiv (falls leer, blockiert UGOS den Frame)'
-          : 'Status: Aus (sicherer Fallback)';
+        embedStatusText.textContent = NAS_LINKS_CONFIG.embedGalleryIframe ? 'Status: Aktiv' : 'Status: Aus';
       }
     }
+
+    function toggleEmbedState() {
+      NAS_LINKS_CONFIG.embedGalleryIframe = !NAS_LINKS_CONFIG.embedGalleryIframe;
+      syncNasLinks();
+    }
+
+    btnToggleEmbedTest?.addEventListener('click', toggleEmbedState);
+    btnToggleEmbedBar?.addEventListener('click', toggleEmbedState);
+
+    localPhotoPicker?.addEventListener('change', (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length || !photoGalleryGrid) return;
+      photoGalleryGrid.innerHTML = '';
+      files.forEach((file) => {
+        const url = URL.createObjectURL(file);
+        const figure = document.createElement('figure');
+        figure.className = 'rounded-xl border border-[#D5CBB8] bg-[#FAF7F1] overflow-hidden';
+        const img = document.createElement('img');
+        img.src = url;
+        img.alt = file.name;
+        img.className = 'w-full h-48 object-cover block';
+        const caption = document.createElement('figcaption');
+        caption.className = 'px-3 py-2 text-xs text-[#5A564F] truncate';
+        caption.textContent = file.name;
+        figure.append(img, caption);
+        photoGalleryGrid.appendChild(figure);
+      });
+    });
 
     [topUploadLink, tabUploadLink, tabGalleryLink].forEach((el) => {
       el?.addEventListener('click', (e) => {
@@ -486,11 +676,7 @@
       });
     });
 
-    btnToggleEmbedTest?.addEventListener('click', () => {
-      NAS_LINKS_CONFIG.embedGalleryIframe = !NAS_LINKS_CONFIG.embedGalleryIframe;
-      syncNasLinks();
-    });
-
+    // Cocktails-Daten (19 Drinks)
     const COCKTAILS = [
       { name: 'Aperol Spritz', category: 'smoking', af: false, glass: 'Weinglas', method: 'Rühren', note: 'Spritzig-herb mit gekühltem Prosecco und Orangenscheibe.' },
       { name: 'Lillet Wild Berry', category: 'smoking', af: false, glass: 'Weinglas', method: 'Rühren', note: 'Fruchtig-prickelnd mit Beeren-Note, Eis und frischen Beeren.' },
@@ -521,22 +707,21 @@
 
     let activeFilter = 'all';
     let searchQuery = '';
+    let activeTab = 'cocktails';
     let isFlipped = false;
-    let isPhotosView = false;
 
     const container = document.getElementById('cocktailsContainer');
     const flipper = document.getElementById('cardFlipper');
     const cardScene = document.querySelector('.card-scene');
     const photosView = document.getElementById('photosView');
+    const musicView = document.getElementById('musicView');
+    const outfitView = document.getElementById('outfitView');
     const filterBar = document.getElementById('filterBar');
     const flipLabel = document.getElementById('flipLabel');
-    const btnPhotos = document.getElementById('btnPhotos');
     const searchInput = document.getElementById('searchInput');
 
     function matches(drink) {
-      const filterOk =
-        activeFilter === 'all' ||
-        (activeFilter === 'af' ? drink.af : drink.category === activeFilter);
+      const filterOk = activeFilter === 'all' || (activeFilter === 'af' ? drink.af : drink.category === activeFilter);
       if (!filterOk) return false;
       const q = searchQuery.trim().toLowerCase();
       if (!q) return true;
@@ -585,36 +770,61 @@
       container.innerHTML = groups || '<p class="text-center text-sm text-[#5A564F] py-8">Keine passenden Drinks gefunden.</p>';
     }
 
-    function showPhotosView(show) {
-      isPhotosView = show;
-      cardScene?.classList.toggle('hidden', isPhotosView);
-      photosView?.classList.toggle('hidden', !isPhotosView);
-      filterBar?.classList.toggle('hidden', isPhotosView);
+    function updateTabButtons() {
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const active = btn.dataset.tab === activeTab;
+        btn.className = active
+          ? 'tab-btn px-3.5 py-2 rounded-xl text-xs font-medium bg-[#161615] text-[#F6F1E7] transition cursor-pointer'
+          : 'tab-btn px-3.5 py-2 rounded-xl text-xs font-medium bg-[#EFE8D8] text-[#161615] border border-[#D5CBB8] hover:bg-[#E5DCC9] transition cursor-pointer';
+      });
+    }
 
-      if (btnPhotos) {
-        btnPhotos.className = isPhotosView
-          ? 'inline-flex items-center gap-2 px-4 py-2.5 text-xs font-medium rounded-xl bg-[#161615] text-[#F6F1E7] transition cursor-pointer'
-          : 'inline-flex items-center gap-2 px-4 py-2.5 text-xs font-medium rounded-xl border border-[#8E6F3E] bg-[#F6F1E7] text-[#161615] hover:bg-[#EFE8D8] transition cursor-pointer';
+    function switchTab(tabName) {
+      activeTab = tabName;
+
+      if (tabName === 'cocktails' || tabName === 'drinks') {
+        isFlipped = tabName === 'drinks';
+        flipper.classList.toggle('is-flipped', isFlipped);
+        cardScene?.classList.remove('hidden');
+        photosView?.classList.add('hidden');
+        musicView?.classList.add('hidden');
+        outfitView?.classList.add('hidden');
+        filterBar?.classList.toggle('hidden', isFlipped);
+        flipLabel.textContent = isFlipped ? 'Cocktails zeigen' : 'Weitere Drinks zeigen';
+        if (isFlipped) syncNasLinks();
+      } else {
+        cardScene?.classList.add('hidden');
+        filterBar?.classList.add('hidden');
+        photosView?.classList.toggle('hidden', tabName !== 'photos');
+        musicView?.classList.toggle('hidden', tabName !== 'music');
+        outfitView?.classList.toggle('hidden', tabName !== 'outfit');
+        flipLabel.textContent = 'Zur Karte';
+        if (tabName === 'photos') syncNasLinks();
+        if (tabName === 'music') renderPlaylists();
+        if (tabName === 'outfit') renderOutfitState();
       }
 
-      if (isPhotosView) syncNasLinks();
+      updateTabButtons();
     }
 
-    function setFlipped(nextFlipped) {
-      if (isPhotosView) showPhotosView(false);
-      isFlipped = nextFlipped;
-      flipper.classList.toggle('is-flipped', isFlipped);
-      flipLabel.textContent = isFlipped ? 'Cocktails zeigen' : 'Weitere Drinks zeigen';
-      if (isFlipped) syncNasLinks();
-    }
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab || 'cocktails'));
+    });
 
-    document.getElementById('btnFlip')?.addEventListener('click', () => setFlipped(!isFlipped));
-    document.getElementById('btnPhotos')?.addEventListener('click', () => showPhotosView(!isPhotosView));
-    document.getElementById('btnBackFromPhotos')?.addEventListener('click', () => showPhotosView(false));
-    document.getElementById('inlineFlipToBack')?.addEventListener('click', () => setFlipped(true));
-    document.getElementById('inlineFlipToFront')?.addEventListener('click', () => setFlipped(false));
+    document.getElementById('btnFlip')?.addEventListener('click', () => {
+      if (activeTab === 'cocktails') switchTab('drinks');
+      else switchTab('cocktails');
+    });
+
+    document.getElementById('inlineFlipToBack')?.addEventListener('click', () => switchTab('drinks'));
+    document.getElementById('inlineFlipToFront')?.addEventListener('click', () => switchTab('cocktails'));
+    document.getElementById('btnBackFromPhotos')?.addEventListener('click', () => switchTab('cocktails'));
+    document.querySelectorAll('[data-back-card]').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab('cocktails'));
+    });
+
     document.getElementById('btnPrint')?.addEventListener('click', () => {
-      if (isPhotosView) showPhotosView(false);
+      if (activeTab !== 'cocktails' && activeTab !== 'drinks') switchTab('cocktails');
       syncNasLinks();
       window.print();
     });
@@ -637,8 +847,291 @@
       renderCocktails();
     });
 
+    // Musik-Ansicht (3 Spotify-Playlists)
+    function renderPlaylists() {
+      const grid = document.getElementById('spotifyListGrid');
+      if (!grid) return;
+      grid.innerHTML = EVENT_CONFIG.playlists.map((p) => `
+        <article class="rounded-xl border border-[#D5CBB8] bg-[#FAF7F1] p-5 flex flex-col justify-between gap-4">
+          <div>
+            <p class="text-[10px] uppercase tracking-[0.18em] text-[#8E6F3E] font-semibold">Spotify</p>
+            <h3 class="font-serif text-2xl font-semibold text-[#161615] mt-1">${p.title}</h3>
+            <p class="text-xs text-[#5A564F] mt-1">${p.note}</p>
+          </div>
+          <a href="${p.url}" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center justify-center rounded-xl bg-[#161615] px-4 py-2.5 text-xs font-medium text-[#F6F1E7] hover:bg-[#8E6F3E] transition">
+            Playlist öffnen
+          </a>
+        </article>
+      `).join('');
+    }
+
+    // Outfit-Abstimmung (Startzeit, 1 Stimme/Gerät, Dropdowns, Admin-Auswertung)
+    const STORAGE_KEY_VOTES = 'silvester_outfit_votes_v1';
+    const STORAGE_KEY_CLOSED = 'silvester_outfit_closed_v1';
+    const STORAGE_KEY_DEVICE = 'silvester_device_id_v1';
+
+    function populateNomineeSelects() {
+      const mapping = [
+        { id: 'voteFrau', category: 'frau' },
+        { id: 'voteMann', category: 'mann' },
+        { id: 'voteKreativitaet', category: 'kreativitaet' }
+      ];
+
+      mapping.forEach(({ id, category }) => {
+        const select = document.getElementById(id);
+        if (!select) return;
+        const names = EVENT_CONFIG.getNomineesForCategory(category);
+        select.innerHTML = '<option value="" disabled selected>Name wählen…</option>';
+        names.forEach((name) => {
+          const opt = document.createElement('option');
+          opt.value = name;
+          opt.textContent = name;
+          select.appendChild(opt);
+        });
+      });
+    }
+
+    function getDeviceId() {
+      try {
+        let id = localStorage.getItem(STORAGE_KEY_DEVICE);
+        if (!id) {
+          id = (window.crypto && crypto.randomUUID)
+            ? crypto.randomUUID()
+            : String(Date.now()) + '-' + Math.random().toString(36).slice(2);
+          localStorage.setItem(STORAGE_KEY_DEVICE, id);
+        }
+        return id;
+      } catch (_) {
+        return 'session-device';
+      }
+    }
+
+    function readVotes() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY_VOTES) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function isVotingOpenByTime() {
+      const startMs = new Date(EVENT_CONFIG.voteStartIso).getTime();
+      return Number.isNaN(startMs) ? true : Date.now() >= startMs;
+    }
+
+    function computeWinners(votes) {
+      const categories = ['frau', 'mann', 'kreativitaet'];
+      const result = {};
+      for (const cat of categories) {
+        const counts = new Map();
+        for (const v of votes) {
+          const key = (v[cat] || '').trim();
+          if (!key) continue;
+          const norm = key.toLowerCase();
+          const prev = counts.get(norm) || { label: key, count: 0 };
+          prev.count += 1;
+          counts.set(norm, prev);
+        }
+        result[cat] = [...counts.values()].sort((a, b) => b.count - a.count);
+      }
+      return result;
+    }
+
+    function getNomineesForCategory(category) {
+      const list = EVENT_CONFIG.nominees && EVENT_CONFIG.nominees[category];
+      return Array.isArray(list) ? list : [];
+    }
+
+    function populateNomineeDropdowns() {
+      const map = [
+        { id: 'voteFrau', category: 'frau' },
+        { id: 'voteMann', category: 'mann' },
+        { id: 'voteKreativitaet', category: 'kreativitaet' }
+      ];
+      map.forEach(({ id, category }) => {
+        const select = document.getElementById(id);
+        if (!select) return;
+        const currentValue = select.value;
+        const options = getNomineesForCategory(category);
+        select.innerHTML = '<option value="">Bitte wählen…</option>' + options.map((name) => {
+          const escaped = String(name).replace(/"/g, '&quot;');
+          return `<option value="${escaped}">${name}</option>`;
+        }).join('');
+        if (currentValue && options.includes(currentValue)) {
+          select.value = currentValue;
+        }
+      });
+    }
+
+    function renderOutfitState() {
+      populateNomineeDropdowns();
+      const votes = readVotes();
+      const isClosed = localStorage.getItem(STORAGE_KEY_CLOSED) === 'true';
+      const timeOpen = isVotingOpenByTime();
+      const deviceId = getDeviceId();
+      const alreadyVoted = votes.some((v) => v.deviceId === deviceId);
+
+      const statusEl = document.getElementById('voteStatusText');
+      const formEl = document.getElementById('outfitVoteForm');
+      const submitBtn = document.getElementById('btnSubmitVote');
+      const adminBtn = document.getElementById('btnAdminToggleVote');
+      const resultsBox = document.getElementById('outfitResultsBox');
+      const resultsGrid = document.getElementById('outfitResultsGrid');
+
+      const startFormatted = new Date(EVENT_CONFIG.voteStartIso).toLocaleString('de-DE', {
+        dateStyle: 'short',
+        timeStyle: 'short',
+      });
+
+      if (statusEl) {
+        if (isClosed) {
+          statusEl.textContent = `Abstimmung beendet · ${votes.length} Stimmen erfasst.`;
+        } else if (!timeOpen) {
+          statusEl.textContent = `Abstimmung startet am ${startFormatted} Uhr.`;
+        } else {
+          statusEl.textContent = `Abstimmung läuft · ${votes.length} Stimmen erfasst · Geräte-Sperre bleibt im Browser aktiv, sofern nicht gelöscht.`;
+        }
+      }
+
+      const canVote = timeOpen && !isClosed && !alreadyVoted;
+      formEl?.querySelectorAll('input, select').forEach((inp) => { inp.disabled = !canVote; });
+      if (submitBtn) {
+        submitBtn.disabled = !canVote;
+        submitBtn.textContent = alreadyVoted ? 'Stimme bereits abgegeben' : 'Stimme abgeben';
+      }
+
+      if (adminBtn) {
+        adminBtn.textContent = isClosed ? 'Abstimmung neu öffnen' : 'Abstimmung beenden';
+      }
+
+      if (isClosed) {
+        const winners = computeWinners(votes);
+        const labels = { frau: 'Frau', mann: 'Mann', kreativitaet: 'Kreativität' };
+        resultsBox?.classList.remove('hidden');
+        if (resultsGrid) {
+          resultsGrid.innerHTML = Object.keys(labels).map((cat) => {
+            const list = winners[cat];
+            const top = list[0];
+            const breakdown = list.map((x) => `${x.label} (${x.count})`).join(', ');
+            return `
+              <div class="rounded-xl border border-[#D5CBB8] bg-[#FAF7F1] p-4 space-y-1.5">
+                <p class="text-[10px] uppercase tracking-[0.16em] text-[#8E6F3E] font-semibold">${labels[cat]}</p>
+                <p class="font-serif text-2xl font-semibold text-[#161615]">${top ? `${top.label} (${top.count})` : 'Keine Stimmen'}</p>
+                ${breakdown ? `<p class="text-xs text-[#5A564F]">Alle Stimmen: ${breakdown}</p>` : ''}
+              </div>
+            `;
+          }).join('');
+        }
+      } else {
+        resultsBox?.classList.add('hidden');
+      }
+    }
+
+    document.getElementById('outfitVoteForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const feedback = document.getElementById('voteFeedback');
+      if (!isVotingOpenByTime() || localStorage.getItem(STORAGE_KEY_CLOSED) === 'true') return;
+
+      const votes = readVotes();
+      const deviceId = getDeviceId();
+      if (votes.some((v) => v.deviceId === deviceId)) {
+        if (feedback) feedback.textContent = 'Dieses Gerät hat bereits abgestimmt.';
+        return;
+      }
+
+      const fd = new FormData(e.currentTarget);
+      const frau = String(fd.get('frau') || '').trim();
+      const mann = String(fd.get('mann') || '').trim();
+      const kreativitaet = String(fd.get('kreativitaet') || '').trim();
+      if (!frau || !mann || !kreativitaet) {
+        if (feedback) feedback.textContent = 'Bitte in allen drei Kategorien einen Namen wählen.';
+        return;
+      }
+
+      votes.push({
+        deviceId,
+        frau,
+        mann,
+        kreativitaet,
+        ts: Date.now(),
+      });
+      localStorage.setItem(STORAGE_KEY_VOTES, JSON.stringify(votes));
+      e.currentTarget.reset();
+      if (feedback) feedback.textContent = 'Danke, deine Stimme wurde gespeichert.';
+      renderOutfitState();
+    });
+
+    document.getElementById('btnAdminToggleVote')?.addEventListener('click', () => {
+      const pinInput = document.getElementById('adminPinInput');
+      const feedback = document.getElementById('voteFeedback');
+      if ((pinInput?.value || '') !== EVENT_CONFIG.adminPin) {
+        if (feedback) feedback.textContent = 'Falscher Admin-PIN.';
+        return;
+      }
+      const nextClosed = localStorage.getItem(STORAGE_KEY_CLOSED) !== 'true';
+      localStorage.setItem(STORAGE_KEY_CLOSED, String(nextClosed));
+      if (pinInput) pinInput.value = '';
+      if (feedback) feedback.textContent = nextClosed ? 'Auswertung freigegeben.' : 'Abstimmung wieder geöffnet.';
+      renderOutfitState();
+    });
+
+    let pendingResetPin = '';
+    const resetConfirmBar = document.getElementById('adminResetConfirmBar');
+
+    document.getElementById('btnAdminResetVote')?.addEventListener('click', () => {
+      const pinInput = document.getElementById('adminPinInput');
+      const feedback = document.getElementById('voteFeedback');
+      const enteredPin = (pinInput?.value || '').trim();
+      if (enteredPin !== EVENT_CONFIG.adminPin) {
+        if (feedback) feedback.textContent = 'Falscher Admin-PIN für das Zurücksetzen.';
+        resetConfirmBar?.classList.add('hidden');
+        pendingResetPin = '';
+        return;
+      }
+      pendingResetPin = enteredPin;
+      resetConfirmBar?.classList.remove('hidden');
+      if (feedback) feedback.textContent = 'Bitte bestätige das Zurücksetzen der Abstimmung.';
+    });
+
+    document.getElementById('btnCancelResetVote')?.addEventListener('click', () => {
+      pendingResetPin = '';
+      resetConfirmBar?.classList.add('hidden');
+      const feedback = document.getElementById('voteFeedback');
+      if (feedback) feedback.textContent = 'Zurücksetzen abgebrochen.';
+    });
+
+    document.getElementById('btnConfirmResetVote')?.addEventListener('click', () => {
+      const feedback = document.getElementById('voteFeedback');
+      if (pendingResetPin !== EVENT_CONFIG.adminPin) {
+        if (feedback) feedback.textContent = 'PIN-Prüfung fehlgeschlagen.';
+        resetConfirmBar?.classList.add('hidden');
+        return;
+      }
+      try {
+        localStorage.removeItem(STORAGE_KEY_VOTES);
+        localStorage.setItem(STORAGE_KEY_CLOSED, 'false');
+      } catch (_) {
+        // Fallback falls localStorage blockiert ist
+      }
+      pendingResetPin = '';
+      resetConfirmBar?.classList.add('hidden');
+      const pinInput = document.getElementById('adminPinInput');
+      if (pinInput) pinInput.value = '';
+      const formEl = document.getElementById('outfitVoteForm');
+      formEl?.reset();
+      if (feedback) {
+        feedback.textContent = 'Abstimmung zurückgesetzt und neu geöffnet. Hinweis: Geräte-Sperren im lokalen Browser der Gäste bleiben bestehen, sofern nicht dort gelöscht.';
+      }
+      renderOutfitState();
+    });
+
     syncNasLinks();
     renderCocktails();
+    renderPlaylists();
+    renderOutfitState();
+    switchTab('cocktails');
   </script>
 </body>
 </html>
