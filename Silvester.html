@@ -265,8 +265,7 @@
         <label for="nasUploadUrl" class="text-[11px] uppercase tracking-[0.14em] text-[#8E6F3E] font-semibold whitespace-nowrap">
           NAS Foto-Upload-Link:
         </label>
-        <input id="nasUploadUrl" type="url" value="https://ug.link/wurmhaus/photo/share/?id=0&pagetype=invite&uuid=2889647f-d107-4c65-bc1c-5f91b1e09d89
-" placeholder="https://deine-nas-url/..." class="flex-1 rounded-lg border border-[#D5CBB8] bg-[#FAF7F1] px-3 py-1.5 text-xs text-[#161615] placeholder:text-[#7A756C] focus:outline-none focus:border-[#8E6F3E]">
+        <input id="nasUploadUrl" type="url" value="https://ug.link/wurmhaus/photo/share/?id=0&pagetype=invite&uuid=2889647f-d107-4c65-bc1c-5f91b1e09d89" placeholder="https://deine-nas-url/..." class="flex-1 rounded-lg border border-[#D5CBB8] bg-[#FAF7F1] px-3 py-1.5 text-xs text-[#161615] placeholder:text-[#7A756C] focus:outline-none focus:border-[#8E6F3E]">
         <span class="text-[11px] text-[#5A564F]">Aktualisiert Link &amp; QR-Code für den Druck</span>
       </div>
     </header>
@@ -475,10 +474,41 @@
 
   <script>
     // Backend-Konfiguration: NAS-Upload-URL hier eintragen
-    const NAS_UPLOAD_CONFIG = {
-      url: 'https://nas.example.local/s/silvester-fotos',
+const NAS_UPLOAD_CONFIG = {
+      url: 'https://ug.link/wurmhaus/photo/share/?id=0&pagetype=invite&uuid=2889647f-d107-4c65-bc1c-5f91b1e09d89',
       label: 'Hier klicken und Bilder hochladen'
     };
+
+    const nasInput = document.getElementById('nasUploadUrl');
+    const nasLink = document.getElementById('nasUploadLink');
+    const nasQr = document.getElementById('nasQrCode');
+
+    function syncNasUpload(rawUrl) {
+      const url = (rawUrl || '').trim();
+      const valid = /^https?:\/\//i.test(url);
+
+      if (nasLink) {
+        nasLink.textContent = NAS_UPLOAD_CONFIG.label || 'Hier klicken und Bilder hochladen';
+        if (valid) {
+          nasLink.href = url;
+          nasLink.classList.remove('opacity-50', 'pointer-events-none');
+        } else {
+          nasLink.removeAttribute('href');
+          nasLink.classList.add('opacity-50', 'pointer-events-none');
+        }
+      }
+
+      if (nasQr && valid) {
+        nasQr.src = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' + encodeURIComponent(url);
+      }
+    }
+
+    const initialUrl = (nasInput && nasInput.value.trim()) || NAS_UPLOAD_CONFIG.url;
+    if (nasInput) nasInput.value = initialUrl;
+    syncNasUpload(initialUrl);
+
+    nasInput?.addEventListener('input', (e) => syncNasUpload(e.target.value));
+    nasLink?.addEventListener('click', (e) => e.stopPropagation());
 
     const COCKTAILS = [
       {
