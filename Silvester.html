@@ -1121,6 +1121,10 @@
       if (pinInput) pinInput.value = '';
       const formEl = document.getElementById('outfitVoteForm');
       formEl?.reset();
+      const resultsBox = document.getElementById('outfitResultsBox');
+      const resultsGrid = document.getElementById('outfitResultsGrid');
+      resultsBox?.classList.add('hidden');
+      if (resultsGrid) resultsGrid.innerHTML = '';
       if (feedback) {
         feedback.textContent = 'Abstimmung zurückgesetzt und neu geöffnet. Hinweis: Geräte-Sperren im lokalen Browser der Gäste bleiben bestehen, sofern nicht dort gelöscht.';
       }
