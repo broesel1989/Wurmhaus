@@ -542,30 +542,30 @@
 
     // Konfiguration für Spotify-Playlists & Outfit-Abstimmung
     const EVENT_CONFIG = {
-      voteStartIso: '2026-12-31T22:00:00+01:00',
+      voteStartIso: '',
       adminPin: '2027',
       playlists: [
         {
-          title: 'Warm-up & Anzug',
-          note: '17:00 – 20:30 · Lounge, Sektempfang & Drinks',
-          url: 'https://open.spotify.com/playlist/37i9dQZF1DX4dyzvuaRJ0n'
+          title: 'Warm-up & Food',
+          note: '17:00 – 20:30 · Lounge, Empfang, Food & Drinks',
+          url: 'https://open.spotify.com/playlist/5kg1UMB5ijTy8BnwAp869q?si=iKBzAzILQIKjSaqQbVw8Aw&utm_source=copy-link&pt=b8319dda56e1db4836bba03c67bd1097&pi=0MbkiHz8SWK4L&sci=spotify%3Acard-config%3A3G92E1UCQgnEoIQlzPXXRZ'
         },
         {
           title: 'Party & Dance',
-          note: '20:30 – 00:00 · Mitsingen, Classics & Beats',
-          url: 'https://open.spotify.com/playlist/37i9dQZF1DX0XUsuxWHRQd'
+          note: '20:30 – 02:00 · Mitsingen, Classics & Beats',
+          url: 'https://open.spotify.com/playlist/3FleQV3J4RKlnMXPWSkq9e?si=W-fEa6mRS2W1n1s63U1Mhg&utm_source=copy-link&pt=32ffe43552e08e05d57c2f4a0a198c56&pi=dDKCa_-fRn-CR&sci=spotify%3Acard-config%3A2ueIrl6drbkl9FEj7S7sz7'
         },
         {
-          title: 'Late Night / Schlafanzug',
-          note: '00:00 – 03:00 · Ausklang & Mitternacht',
-          url: 'https://open.spotify.com/playlist/37i9dQZF1DX4sWSpwq3LiO'
+          title: 'Chill Out',
+          note: '02:00 – open end · Ausklang & Mitternacht',
+          url: 'https://open.spotify.com/playlist/20mS7eUxra981JRjjfEhOL?si=FAcpZnTQSsOBwhOj4HVGqw&utm_source=copy-link&pt=f1c1fc7c617b670eec92f2fd41557d58&pi=2-TzWDC4QAmRG&sci=spotify%3Acard-config%3A0LCFIF4xVQOWKhvVFmcUhf'
         }
       ],
       // Zentrale Namensliste für die Dropdowns (Gastgeber kann hier Namen pflegen)
       nominees: {
-        frau: ['Anna', 'Clara', 'Elena', 'Hannah', 'Julia', 'Laura', 'Marie', 'Mia', 'Nina', 'Sarah'],
-        mann: ['Ben', 'David', 'Felix', 'Jonas', 'Leon', 'Lukas', 'Max', 'Paul', 'Tim', 'Tom'],
-        kreativitaet: [] // Leer lassen = automatisch alle Namen aus Frau + Mann verwenden
+        frau: ['Franzi', 'Jana', 'Kathi', 'Lisa', 'Marie', 'Sarah', 'Sina', 'Steffi', 'Tina'],
+        mann: ['Boris', 'Flip', 'Jonas', 'Julian', 'Julius', 'Kevin', 'Marvin', 'Max', 'Patrick', 'Sebe', 'Tilman'],
+        kreativitaet: ['Boris', 'Flip', 'Franzi', 'Jana', 'Jonas', 'Julian', 'Julius', 'Kathi', 'Kevin', 'Lisa', 'Marie', 'Marvin', 'Max', 'Patrick', 'Sarah', 'Sebe', 'Sina', 'Steffi', 'Tilman', 'Tina']
       },
       getNomineesForCategory(category) {
         const specific = Array.isArray(this.nominees[category]) ? this.nominees[category] : [];
