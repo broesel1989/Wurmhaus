@@ -174,7 +174,7 @@
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
           <p class="text-[11px] uppercase tracking-[0.22em] text-[#8E6F3E] font-semibold">
-            Silvester · 17:00 – open end · Motto „Drink your cocktail with your favourite Anzug“
+            Silvester · 17:00 – open end · Motto „Drink your Cocktail with your favourite Anzug!“
           </p>
           <h1 class="font-serif text-2xl sm:text-3xl font-semibold text-[#161615] leading-tight">
             Silvester-Karte · Cocktails, Drinks, Fotos, Musik &amp; Voting
@@ -219,7 +219,7 @@
       <!-- Filterleiste (nur bei Cocktails sichtbar) -->
       <div id="filterBar" class="mt-4 pt-4 border-t border-[#D5CBB8] flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Kategorie filtern">
-          <button data-filter="all" type="button" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-[#161615] text-[#F6F1E7] cursor-pointer">Alle (19)</button>
+          <button data-filter="all" type="button" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-[#161615] text-[#F6F1E7] cursor-pointer">Alle (22)</button>
           <button data-filter="smoking" type="button" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-[#EFE8D8] text-[#161615] border border-[#D5CBB8] hover:bg-[#E5DCC9] cursor-pointer">Smoking</button>
           <button data-filter="jogging" type="button" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-[#EFE8D8] text-[#161615] border border-[#D5CBB8] hover:bg-[#E5DCC9] cursor-pointer">Jogginganzug</button>
           <button data-filter="schlafanzug" type="button" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-[#EFE8D8] text-[#161615] border border-[#D5CBB8] hover:bg-[#E5DCC9] cursor-pointer">Schlafanzug</button>
@@ -242,21 +242,12 @@
             <div class="text-center border-b border-[#D5CBB8] pb-6 mb-8">
               <div class="print-ribbon">Silvester Edition · Anzug &amp; Cocktails</div>
               <p class="text-[11px] uppercase tracking-[0.28em] text-[#8E6F3E] font-medium mb-2">
-                Silvester · 17:00 – 03:00 Uhr · Dresscode „Anzug“
+                Silvester · 17:00 – open end · Dresscode „Anzug“
               </p>
               <h2 class="font-serif text-4xl sm:text-5xl font-semibold tracking-tight text-[#161615]">Cocktails</h2>
               <p class="font-serif italic text-lg text-[#5A564F] mt-1">
                 Smoking, Jogginganzug &amp; Schlafanzug — mit Hausbar-Feinschliff
               </p>
-              <div class="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-[11px] uppercase tracking-[0.16em] text-[#5A564F]">
-                <span>Apricot Brandy statt Pfirsichlikör</span>
-                <span class="text-[#8E6F3E]">•</span>
-                <span>Cointreau als Orangenlikör</span>
-                <span class="text-[#8E6F3E]">•</span>
-                <button id="inlineFlipToBack" type="button" class="no-print underline decoration-[#8E6F3E]/60 hover:text-[#161615] cursor-pointer">
-                  Zu Weitere Drinks →
-                </button>
-              </div>
             </div>
 
             <div id="cocktailsContainer" class="space-y-9"></div>
@@ -359,7 +350,7 @@
       <div class="relative z-10 space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#D5CBB8] pb-5">
           <div>
-            <p class="text-[11px] uppercase tracking-[0.28em] text-[#8E6F3E] font-medium mb-1">UGOS NAS · Galerie &amp; Upload</p>
+            <p class="text-[11px] uppercase tracking-[0.28em] text-[#8E6F3E] font-medium mb-1">Galerie &amp; Upload</p>
             <h2 class="font-serif text-4xl font-semibold text-[#161615]">Silvester-Fotos</h2>
             <p class="font-serif italic text-lg text-[#5A564F] mt-0.5">
               Getrennte Links für Galerie-Ansicht und Foto-Upload
@@ -387,14 +378,14 @@
           </div>
         </div>
 
-        <div id="galleryEmbedWrap" class="rounded-xl border border-[#D5CBB8] overflow-hidden bg-[#FAF7F1]">
-          <iframe id="nasGalleryFrame" title="UGOS Galerie" class="w-full h-[65vh] border-0" loading="lazy"></iframe>
+        <div id="galleryEmbedWrap" class="hidden rounded-xl border border-[#D5CBB8] overflow-hidden bg-[#FAF7F1]">
+          <iframe id="nasGalleryFrame" title="Galerie" class="w-full h-[65vh] border-0"></iframe>
         </div>
 
-        <div id="galleryFallbackBox" class="hidden rounded-xl border border-[#D5CBB8] bg-[#FAF7F1] p-6 text-sm text-[#5A564F] space-y-3">
-          <p class="font-medium text-[#161615]">Galerie-Einbettung ist aktuell deaktiviert</p>
+        <div id="galleryFallbackBox" class="rounded-xl border border-[#D5CBB8] bg-[#FAF7F1] p-6 text-sm text-[#5A564F] space-y-3">
+          <p class="font-medium text-[#161615]">Galerie-Einbettung ist zum Schutz vor Hängern standardmäßig aus</p>
           <p>
-            Falls dein Browser oder UGOS die Einbettung per <code class="text-xs bg-[#EFE8D8] px-1.5 py-0.5 rounded">iframe</code> blockiert, nutze <strong>Galerie in neuem Tab öffnen</strong> zum Ansehen und <strong>Bilder hochladen</strong> für neue Fotos.
+            Nutze <strong>Galerie in neuem Tab öffnen</strong> zum Ansehen und <strong>Bilder hochladen</strong> für neue Fotos. Optional kannst du die Einbettung unten testen.
           </p>
           <div class="pt-1 flex flex-wrap items-center gap-3">
             <button
@@ -408,7 +399,6 @@
           </div>
         </div>
 
-        <!-- Lokale Vorschau (optional für schnelle Tests im Browser) -->
         <div class="space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <label class="inline-flex items-center gap-2 text-xs text-[#5A564F] cursor-pointer">
@@ -460,7 +450,7 @@
       <div class="relative z-10 space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#D5CBB8] pb-5">
           <div>
-            <p class="text-[11px] uppercase tracking-[0.28em] text-[#8E6F3E] font-medium mb-1">Live-Voting · 1 Stimme / Gerät</p>
+            <p class="text-[11px] uppercase tracking-[0.28em] text-[#8E6F3E] font-medium mb-1">Voting · 1 Stimme / Gerät</p>
             <h2 class="font-serif text-4xl font-semibold text-[#161615]">Outfit des Abends</h2>
             <p id="voteStatusText" class="text-xs text-[#5A564F] mt-1"></p>
           </div>
@@ -475,7 +465,6 @@
           </div>
         </div>
 
-        <!-- Inline-Bestätigung für Reset -->
         <div id="adminResetConfirmBar" class="hidden rounded-xl border border-[#9F1239]/50 bg-[#9F1239]/5 p-4 flex flex-wrap items-center justify-between gap-3">
           <p class="text-xs text-[#161615]">
             <strong>Wirklich alle Stimmen löschen?</strong> Die Abstimmung wird geleert, die bisherige Auswertung entfernt und neu geöffnet.
@@ -526,95 +515,7 @@
 
   </div>
 
-  <!-- Firebase Live-Sync Bridge (optional, greift automatisch wenn Firebase-Config vorhanden ist) -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'silvester-party-app';
-    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
-
-    let db = null;
-    let auth = null;
-    let currentUser = null;
-    let liveVotes = [];
-    let liveIsClosed = false;
-    let hasSyncedOnce = false;
-
-    const votesRef = () => collection(db, 'artifacts', appId, 'public', 'data', 'outfit_votes');
-    const stateDocRef = () => doc(db, 'artifacts', appId, 'public', 'data', 'outfit_meta', 'status');
-
-    window.PARTY_CLOUD = {
-      ready: false,
-      getVotes: () => liveVotes,
-      isClosed: () => liveIsClosed,
-      async submitVote(voteObj) {
-        if (!currentUser || !db) return false;
-        const voteDoc = doc(db, 'artifacts', appId, 'public', 'data', 'outfit_votes', voteObj.deviceId);
-        await setDoc(voteDoc, voteObj);
-        return true;
-      },
-      async setClosed(closed) {
-        if (!currentUser || !db) return false;
-        await setDoc(stateDocRef(), { closed: Boolean(closed), updatedAt: Date.now() });
-        return true;
-      },
-      async resetAll() {
-        if (!currentUser || !db) return false;
-        const snap = await getDocs(votesRef());
-        await Promise.all(snap.docs.map((d) => deleteDoc(d.ref)));
-        await setDoc(stateDocRef(), { closed: false, updatedAt: Date.now() });
-        return true;
-      }
-    };
-
-    async function initCloudSync() {
-      if (!firebaseConfig) return;
-      try {
-        const app = initializeApp(firebaseConfig);
-        auth = getAuth(app);
-        db = getFirestore(app);
-
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          const cred = await signInWithCustomToken(auth, __initial_auth_token);
-          currentUser = cred.user;
-        } else {
-          const cred = await signInAnonymously(auth);
-          currentUser = cred.user;
-        }
-
-        if (!currentUser) return;
-        window.PARTY_CLOUD.ready = true;
-
-        onSnapshot(
-          votesRef(),
-          (snapshot) => {
-            liveVotes = snapshot.docs.map((d) => d.data());
-            hasSyncedOnce = true;
-            if (typeof window.refreshOutfitUI === 'function') window.refreshOutfitUI();
-          },
-          (err) => console.error('Fehler beim Laden der Stimmen:', err)
-        );
-
-        onSnapshot(
-          stateDocRef(),
-          (snap) => {
-            liveIsClosed = snap.exists() ? Boolean(snap.data().closed) : false;
-            if (hasSyncedOnce && typeof window.refreshOutfitUI === 'function') window.refreshOutfitUI();
-          },
-          (err) => console.error('Fehler beim Laden des Status:', err)
-        );
-      } catch (err) {
-        console.error('Cloud-Sync Initialisierung fehlgeschlagen:', err);
-      }
-    }
-
-    initCloudSync();
-  </script>
-
   <script>
-    // Zentrale Konfiguration für UGOS-Galerie und Upload
     const NAS_LINKS_CONFIG = {
       uploadUrl: 'https://ug.link/wurmhaus/photo/share/?id=0&pagetype=invite&uuid=2889647f-d107-4c65-bc1c-5f91b1e09d89',
       uploadLabel: 'Hier klicken und Bilder hochladen',
@@ -623,25 +524,24 @@
       embedGalleryIframe: true
     };
 
-    // Konfiguration für Spotify-Playlists & Outfit-Abstimmung
     const EVENT_CONFIG = {
-      voteStartIso: '2026-12-26T17:00:00+01:00',
+      voteStartIso: '2026-12-31T17:00:00+01:00',
       adminPin: '2027',
       playlists: [
         {
-          title: 'Warm-up & Food',
-          note: '17:00 – 20:30 · Lounge, Empfang, Food & Drinks',
-          url: 'https://open.spotify.com/playlist/5kg1UMB5ijTy8BnwAp869q?si=iKBzAzILQIKjSaqQbVw8Aw&utm_source=copy-link&pt=b8319dda56e1db4836bba03c67bd1097&pi=0MbkiHz8SWK4L&sci=spotify%3Acard-config%3A3G92E1UCQgnEoIQlzPXXRZ'
+          title: 'Warm-up & Anzug',
+          note: '17:00 – 20:30 · Lounge, Sektempfang & Drinks',
+          url: 'https://open.spotify.com/playlist/37i9dQZF1DX4dyzvuaRJ0n'
         },
         {
           title: 'Party & Dance',
-          note: '20:30 – 02:00 · Mitsingen, Classics & Beats',
-          url: 'https://open.spotify.com/playlist/3FleQV3J4RKlnMXPWSkq9e?si=W-fEa6mRS2W1n1s63U1Mhg&utm_source=copy-link&pt=32ffe43552e08e05d57c2f4a0a198c56&pi=dDKCa_-fRn-CR&sci=spotify%3Acard-config%3A2ueIrl6drbkl9FEj7S7sz7'
+          note: '20:30 – 00:00 · Mitsingen, Classics & Beats',
+          url: 'https://open.spotify.com/playlist/37i9dQZF1DX0XUsuxWHRQd'
         },
         {
-          title: 'Chill Out',
-          note: '02:00 – open end · Ausklang & Mitternacht',
-          url: 'https://open.spotify.com/playlist/20mS7eUxra981JRjjfEhOL?si=FAcpZnTQSsOBwhOj4HVGqw&utm_source=copy-link&pt=f1c1fc7c617b670eec92f2fd41557d58&pi=2-TzWDC4QAmRG&sci=spotify%3Acard-config%3A0LCFIF4xVQOWKhvVFmcUhf'
+          title: 'Late Night / Schlafanzug',
+          note: '00:00 – open end · Ausklang & Mitternacht',
+          url: 'https://open.spotify.com/playlist/37i9dQZF1DX4sWSpwq3LiO'
         }
       ],
       nominees: {
@@ -690,11 +590,10 @@
       applyLinkState(tabUploadLink, uploadUrl, 'Bilder hochladen');
       applyLinkState(tabGalleryLink, galleryUrl, NAS_LINKS_CONFIG.galleryLabel || 'Galerie in neuem Tab öffnen');
 
-      if (nasQr) {
+      if (nasQr && !nasQr.dataset.loaded) {
         if (isValidHttpUrl(uploadUrl)) {
+          nasQr.dataset.loaded = '1';
           nasQr.src = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' + encodeURIComponent(uploadUrl);
-        } else {
-          nasQr.removeAttribute('src');
         }
       }
 
@@ -745,34 +644,29 @@
       });
     });
 
-    [topUploadLink, tabUploadLink, tabGalleryLink].forEach((el) => {
-      el?.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (!el.getAttribute('href')) e.preventDefault();
-      });
-    });
-
-    // Cocktails-Daten (19 Drinks)
     const COCKTAILS = [
-      { name: 'Aperol Spritz', category: 'smoking', af: false, glass: 'Weinglas', method: 'Rühren', note: 'Spritzig-herb mit gekühltem Prosecco und Orangenscheibe.' },
-      { name: 'Lillet Wild Berry', category: 'smoking', af: false, glass: 'Weinglas', method: 'Rühren', note: 'Fruchtig-prickelnd mit Beeren-Note, Eis und frischen Beeren.' },
-      { name: 'Gin Tonic', category: 'smoking', af: false, glass: 'Longdrink', method: 'Rühren', note: 'Wahlweise mit Tonic, Spicy Ginger oder Pink Grapefruit.' },
-      { name: 'Moscow Mule', category: 'smoking', af: false, glass: 'Kupferbecher', method: 'Rühren', note: 'Scharfer Ingwer trifft auf Wodka und frische Limette.' },
-      { name: 'Negroni', category: 'smoking', af: false, glass: 'Tumbler', method: '25 Sek. rühren', note: 'Kräftig, bitter-aromatisch und sauber gerührt.' },
-      { name: 'Sangria', category: 'smoking', af: false, glass: 'Bowle / Krug', method: '24h ziehen', note: 'Rotwein-Ansatz mit Cointreau, Obst und Zitronenlimo.' },
-      { name: 'Espresso Martini', category: 'smoking', af: false, glass: 'Martiniglas', method: 'Shaker', note: 'Wachmacher mit feiner Crema für den späten Abend.' },
-      { name: 'Caipirinha', category: 'jogging', af: false, glass: 'Tumbler', method: 'Stößeln', note: 'Limetten, brauner Zucker und Pitú auf Crushed Ice.' },
-      { name: 'Cuba Libre', category: 'jogging', af: false, glass: 'Longdrink', method: 'Im Glas', note: 'Weißer Rum, kalte Cola und frische Limette.' },
-      { name: 'Mojito', category: 'jogging', af: false, glass: 'Longdrink', method: 'Andrücken', note: 'Frische Minze, Limette, brauner Zucker und Soda.' },
-      { name: 'El Dorado', category: 'jogging', af: false, glass: 'Longdrink', method: 'Shaker', note: 'Tequila Gold mit Banane, Cointreau und Ananas.' },
-      { name: 'Touchdown', category: 'jogging', af: false, glass: 'Longdrink', method: 'Shaker', note: 'Maracuja mit Apricot Brandy und Grenadine.' },
-      { name: 'Sex on the Beach', category: 'jogging', af: false, glass: 'Longdrink', method: 'Shaker', note: 'Mit Apricot Brandy statt Pfirsichlikör.' },
-      { name: 'Piña Colada', category: 'schlafanzug', af: false, glass: 'Hurricane', method: 'Shaker', note: 'Samtig-cremig mit Kokos und Ananas.' },
-      { name: 'Swimmingpool', category: 'schlafanzug', af: false, glass: 'Hurricane', method: 'Shaker + Float', note: 'Cremiger Klassiker mit Blue Curaçao.' },
-      { name: 'Pink Elephant', category: 'schlafanzug', af: false, glass: 'Longdrink', method: 'Shaker', note: 'Brauner Rum mit Maracuja, Grapefruit und Orange.' },
-      { name: 'Banana Summer', category: 'schlafanzug', af: true, glass: 'Longdrink', method: 'Shaker', note: 'Alkoholfrei, mild und fruchtig.' },
-      { name: 'Tropical Cooler', category: 'schlafanzug', af: true, glass: 'Longdrink', method: 'Rühren', note: 'Alkoholfrei & spritzig mit Bitter Lemon.' },
-      { name: 'Acapulco', category: 'schlafanzug', af: true, glass: 'Longdrink', method: 'Shaker', note: 'Alkoholfrei & cremig mit Zitrusnoten und Kokos.' }
+      { name: 'Aperol Spritz', category: 'smoking', af: false, glass: 'Weinglas', note: 'Spritzig-herb mit Prosecco, Aperol, Soda und frischer Orange.' },
+      { name: 'Limoncello Spritz', category: 'smoking', af: false, glass: 'Weinglas', note: 'Sonnig-zitronig mit Limoncello, Prosecco, Soda und Zitrone.' },
+      { name: 'Lillet Wild Berry', category: 'smoking', af: false, glass: 'Weinglas', note: 'Beerenstark und prickelnd mit Lillet Blanc, Berry-Note und dunklen Beeren.' },
+      { name: 'Gin Tonic', category: 'smoking', af: false, glass: 'Longdrink', note: 'Klar und trocken mit Gin, Tonic Water und Limette – wahlweise Spicy Ginger oder Pink Grapefruit.' },
+      { name: 'Gin Basil', category: 'smoking', af: false, glass: 'Tumbler', note: 'Kräutrig-frisch mit Gin, aromatischem Basilikum, Zitrone und feiner Süße.' },
+      { name: 'Moscow Mule', category: 'smoking', af: false, glass: 'Kupferbecher', note: 'Scharf-würzig mit Wodka, Ginger Beer und frischer Limette.' },
+      { name: 'Negroni', category: 'smoking', af: false, glass: 'Tumbler', note: 'Markant und bitter-elegant mit Gin, Campari, rotem Wermut und Orangenzeste.' },
+      { name: 'Sangria', category: 'smoking', af: false, glass: 'Bowle / Krug', note: 'Fruchtig-vollmundig mit Rotwein, Orangenlikör, Zitrusfrüchten, Apfel und Limo.' },
+      { name: 'Espresso Martini', category: 'smoking', af: false, glass: 'Martiniglas', note: 'Samtig-kräftig mit Wodka, frisch gebrühtem Espresso und Kaffeelikör.' },
+      { name: 'Caipirinha', category: 'jogging', af: false, glass: 'Tumbler', note: 'Lebendig-säuerlich mit Cachaça, Limettenstücken und braunem Rohrzucker.' },
+      { name: 'Cuba Libre', category: 'jogging', af: false, glass: 'Longdrink', note: 'Klassisch-würzig mit weißem Rum, kalter Cola und Limette.' },
+      { name: 'Mojito', category: 'jogging', af: false, glass: 'Longdrink', note: 'Minzig-erfrischend mit weißem Rum, Limette, Rohrzucker und Soda.' },
+      { name: 'Tequila Sunrise', category: 'jogging', af: false, glass: 'Longdrink', note: 'Süß-fruchtig mit Tequila, Orangensaft und einem Schuss Grenadine.' },
+      { name: 'El Dorado', category: 'jogging', af: false, glass: 'Longdrink', note: 'Exotisch-weich mit Tequila Gold, Banane, Orangenlikör, Ananas und Zitrone.' },
+      { name: 'Touchdown', category: 'jogging', af: false, glass: 'Longdrink', note: 'Tropisch-süßsauer mit Wodka, Maracuja, Fruchtlikör und Grenadine.' },
+      { name: 'Sex on the Beach', category: 'jogging', af: false, glass: 'Longdrink', note: 'Fruchtig-ausgewogen mit Wodka, Cranberry, Ananas, Orange und feiner Fruchtnote.' },
+      { name: 'Piña Colada', category: 'schlafanzug', af: false, glass: 'Hurricane', note: 'Samtig-cremig mit weißem Rum, Kokos, Ananas und Sahne.' },
+      { name: 'Swimmingpool', category: 'schlafanzug', af: false, glass: 'Hurricane', note: 'Cremig-kokosnussig mit Rum, Wodka, Ananas, Sahne und Blue Curaçao.' },
+      { name: 'Pink Elephant', category: 'schlafanzug', af: false, glass: 'Longdrink', note: 'Fruchtig-herb mit braunem Rum, Maracuja, Grapefruit, Orange und Grenadine.' },
+      { name: 'Banana Summer', category: 'schlafanzug', af: true, glass: 'Longdrink', note: 'Alkoholfrei, mild und cremig mit Banane, Ananas, Milch und Zitrone.' },
+      { name: 'Tropical Cooler', category: 'schlafanzug', af: true, glass: 'Longdrink', note: 'Alkoholfrei, spritzig und leicht herb mit Maracuja, Ananas und Bitter Lemon.' },
+      { name: 'Acapulco', category: 'schlafanzug', af: true, glass: 'Longdrink', note: 'Alkoholfrei und tropisch mit Ananas, Grapefruit, Orange und Kokos.' }
     ];
 
     const SECTIONS = [
@@ -809,6 +703,7 @@
     }
 
     function renderCocktails() {
+      if (!container) return;
       const groups = SECTIONS.map((sec) => {
         const items = COCKTAILS.filter((d) => d.category === sec.key && matches(d));
         if (!items.length) return '';
@@ -825,7 +720,6 @@
                   <h4 class="font-serif text-xl font-semibold text-[#161615] leading-snug">${drink.name}${afBadge}</h4>
                   <span class="text-[10px] uppercase tracking-[0.12em] text-[#8E6F3E] whitespace-nowrap">${drink.glass}</span>
                 </div>
-                <p class="text-[11px] text-[#5A564F] mt-0.5">${drink.method}</p>
                 <p class="text-xs text-[#5A564F] mt-2">${drink.note}</p>
               </div>
             </article>
@@ -848,10 +742,13 @@
 
     function updateTabButtons() {
       document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const isHidden = btn.classList.contains('hidden');
         const active = btn.dataset.tab === activeTab;
-        btn.className = active
-          ? 'tab-btn px-3.5 py-2 rounded-xl text-xs font-medium bg-[#161615] text-[#F6F1E7] transition cursor-pointer'
-          : 'tab-btn px-3.5 py-2 rounded-xl text-xs font-medium bg-[#EFE8D8] text-[#161615] border border-[#D5CBB8] hover:bg-[#E5DCC9] transition cursor-pointer';
+        btn.className = `${isHidden ? 'hidden ' : ''}tab-btn px-3.5 py-2 rounded-xl text-xs font-medium transition cursor-pointer ${
+          active
+            ? 'bg-[#161615] text-[#F6F1E7]'
+            : 'bg-[#EFE8D8] text-[#161615] border border-[#D5CBB8] hover:bg-[#E5DCC9]'
+        }`;
       });
     }
 
@@ -860,13 +757,13 @@
 
       if (tabName === 'cocktails' || tabName === 'drinks') {
         isFlipped = tabName === 'drinks';
-        flipper.classList.toggle('is-flipped', isFlipped);
+        flipper?.classList.toggle('is-flipped', isFlipped);
         cardScene?.classList.remove('hidden');
         photosView?.classList.add('hidden');
         musicView?.classList.add('hidden');
         outfitView?.classList.add('hidden');
         filterBar?.classList.toggle('hidden', isFlipped);
-        flipLabel.textContent = isFlipped ? 'Cocktails zeigen' : 'Weitere Drinks zeigen';
+        if (flipLabel) flipLabel.textContent = isFlipped ? 'Cocktails zeigen' : 'Weitere Drinks zeigen';
         if (isFlipped) syncNasLinks();
       } else {
         cardScene?.classList.add('hidden');
@@ -874,7 +771,7 @@
         photosView?.classList.toggle('hidden', tabName !== 'photos');
         musicView?.classList.toggle('hidden', tabName !== 'music');
         outfitView?.classList.toggle('hidden', tabName !== 'outfit');
-        flipLabel.textContent = 'Zur Karte';
+        if (flipLabel) flipLabel.textContent = 'Zur Karte';
         if (tabName === 'photos') syncNasLinks();
         if (tabName === 'music') renderPlaylists();
         if (tabName === 'outfit') renderOutfitState();
@@ -888,11 +785,9 @@
     });
 
     document.getElementById('btnFlip')?.addEventListener('click', () => {
-      if (activeTab === 'cocktails') switchTab('drinks');
-      else switchTab('cocktails');
+      switchTab(activeTab === 'cocktails' ? 'drinks' : 'cocktails');
     });
 
-    document.getElementById('inlineFlipToBack')?.addEventListener('click', () => switchTab('drinks'));
     document.getElementById('inlineFlipToFront')?.addEventListener('click', () => switchTab('cocktails'));
     document.getElementById('btnBackFromPhotos')?.addEventListener('click', () => switchTab('cocktails'));
     document.querySelectorAll('[data-back-card]').forEach((btn) => {
@@ -923,7 +818,6 @@
       renderCocktails();
     });
 
-    // Musik-Ansicht (3 Spotify-Playlists)
     function renderPlaylists() {
       const grid = document.getElementById('spotifyListGrid');
       if (!grid) return;
@@ -942,32 +836,34 @@
       `).join('');
     }
 
-    // Outfit-Abstimmung (Startzeit, 1 Stimme/Gerät, Dropdowns, Admin-Auswertung)
     const STORAGE_KEY_VOTES = 'silvester_outfit_votes_v1';
     const STORAGE_KEY_CLOSED = 'silvester_outfit_closed_v1';
     const STORAGE_KEY_DEVICE = 'silvester_device_id_v1';
 
+    function safeStorageGet(key) {
+      try { return localStorage.getItem(key); } catch (_) { return null; }
+    }
+    function safeStorageSet(key, val) {
+      try { localStorage.setItem(key, val); } catch (_) {}
+    }
+    function safeStorageRemove(key) {
+      try { localStorage.removeItem(key); } catch (_) {}
+    }
+
     function getDeviceId() {
-      try {
-        let id = localStorage.getItem(STORAGE_KEY_DEVICE);
-        if (!id) {
-          id = (window.crypto && crypto.randomUUID)
-            ? crypto.randomUUID()
-            : String(Date.now()) + '-' + Math.random().toString(36).slice(2);
-          localStorage.setItem(STORAGE_KEY_DEVICE, id);
-        }
-        return id;
-      } catch (_) {
-        return 'session-device';
+      let id = safeStorageGet(STORAGE_KEY_DEVICE);
+      if (!id) {
+        id = (window.crypto && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : String(Date.now()) + '-' + Math.random().toString(36).slice(2);
+        safeStorageSet(STORAGE_KEY_DEVICE, id);
       }
+      return id;
     }
 
     function readVotes() {
-      if (window.PARTY_CLOUD && window.PARTY_CLOUD.ready) {
-        return window.PARTY_CLOUD.getVotes();
-      }
       try {
-        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY_VOTES) || '[]');
+        const parsed = JSON.parse(safeStorageGet(STORAGE_KEY_VOTES) || '[]');
         return Array.isArray(parsed) ? parsed : [];
       } catch (_) {
         return [];
@@ -975,14 +871,7 @@
     }
 
     function readIsClosed() {
-      if (window.PARTY_CLOUD && window.PARTY_CLOUD.ready) {
-        return window.PARTY_CLOUD.isClosed();
-      }
-      try {
-        return localStorage.getItem(STORAGE_KEY_CLOSED) === 'true';
-      } catch (_) {
-        return false;
-      }
+      return safeStorageGet(STORAGE_KEY_CLOSED) === 'true';
     }
 
     function isVotingOpenByTime() {
@@ -1008,11 +897,6 @@
       return result;
     }
 
-    function getNomineesForCategory(category) {
-      const list = EVENT_CONFIG.nominees && EVENT_CONFIG.nominees[category];
-      return Array.isArray(list) ? list : [];
-    }
-
     function populateNomineeDropdowns() {
       const map = [
         { id: 'voteFrau', category: 'frau' },
@@ -1023,7 +907,7 @@
         const select = document.getElementById(id);
         if (!select) return;
         const currentValue = select.value;
-        const options = getNomineesForCategory(category);
+        const options = EVENT_CONFIG.nominees[category] || [];
         select.innerHTML = '<option value="">Bitte wählen…</option>' + options.map((name) => {
           const escaped = String(name).replace(/"/g, '&quot;');
           return `<option value="${escaped}">${name}</option>`;
@@ -1041,7 +925,6 @@
       const timeOpen = isVotingOpenByTime();
       const deviceId = getDeviceId();
       const alreadyVoted = votes.some((v) => v.deviceId === deviceId);
-      const isCloud = Boolean(window.PARTY_CLOUD && window.PARTY_CLOUD.ready);
 
       const statusEl = document.getElementById('voteStatusText');
       const formEl = document.getElementById('outfitVoteForm');
@@ -1056,13 +939,12 @@
       });
 
       if (statusEl) {
-        const modeLabel = isCloud ? 'Live-Sync aktiv' : 'Lokaler Modus';
         if (isClosed) {
-          statusEl.textContent = `Abstimmung beendet · ${votes.length} Stimmen erfasst (${modeLabel}).`;
+          statusEl.textContent = `Abstimmung beendet · ${votes.length} Stimmen erfasst.`;
         } else if (!timeOpen) {
-          statusEl.textContent = `Abstimmung startet am ${startFormatted} Uhr (${modeLabel}).`;
+          statusEl.textContent = `Abstimmung startet am ${startFormatted} Uhr.`;
         } else {
-          statusEl.textContent = `Abstimmung läuft · ${votes.length} Stimmen erfasst (${modeLabel}).`;
+          statusEl.textContent = `Abstimmung läuft · ${votes.length} Stimmen erfasst.`;
         }
       }
 
@@ -1074,7 +956,6 @@
         submitBtn.disabled = !canVote;
         submitBtn.textContent = alreadyVoted ? 'Stimme bereits abgegeben' : 'Stimme abgeben';
       }
-
       if (adminBtn) {
         adminBtn.textContent = isClosed ? 'Abstimmung neu öffnen' : 'Abstimmung beenden';
       }
@@ -1107,9 +988,7 @@
       }
     }
 
-    window.refreshOutfitUI = renderOutfitState;
-
-    document.getElementById('outfitVoteForm')?.addEventListener('submit', async (e) => {
+    document.getElementById('outfitVoteForm')?.addEventListener('submit', (e) => {
       e.preventDefault();
       const feedback = document.getElementById('voteFeedback');
       if (!isVotingOpenByTime() || readIsClosed()) return;
@@ -1130,43 +1009,22 @@
         return;
       }
 
-      const voteObj = { deviceId, frau, mann, kreativitaet, ts: Date.now() };
-
-      if (window.PARTY_CLOUD && window.PARTY_CLOUD.ready) {
-        if (feedback) feedback.textContent = 'Stimme wird gespeichert…';
-        try {
-          await window.PARTY_CLOUD.submitVote(voteObj);
-          e.currentTarget.reset();
-          if (feedback) feedback.textContent = 'Danke, deine Stimme wurde live gespeichert.';
-        } catch (_) {
-          if (feedback) feedback.textContent = 'Fehler beim Speichern. Bitte erneut versuchen.';
-        }
-      } else {
-        votes.push(voteObj);
-        try {
-          localStorage.setItem(STORAGE_KEY_VOTES, JSON.stringify(votes));
-        } catch (_) {}
-        e.currentTarget.reset();
-        if (feedback) feedback.textContent = 'Danke, deine Stimme wurde lokal gespeichert.';
-      }
+      votes.push({ deviceId, frau, mann, kreativitaet, ts: Date.now() });
+      safeStorageSet(STORAGE_KEY_VOTES, JSON.stringify(votes));
+      e.currentTarget.reset();
+      if (feedback) feedback.textContent = 'Danke, deine Stimme wurde gespeichert.';
       renderOutfitState();
     });
 
-    document.getElementById('btnAdminToggleVote')?.addEventListener('click', async () => {
+    document.getElementById('btnAdminToggleVote')?.addEventListener('click', () => {
       const pinInput = document.getElementById('adminPinInput');
       const feedback = document.getElementById('voteFeedback');
-      if ((pinInput?.value || '') !== EVENT_CONFIG.adminPin) {
+      if ((pinInput?.value || '').trim() !== EVENT_CONFIG.adminPin) {
         if (feedback) feedback.textContent = 'Falscher Admin-PIN.';
         return;
       }
       const nextClosed = !readIsClosed();
-      if (window.PARTY_CLOUD && window.PARTY_CLOUD.ready) {
-        await window.PARTY_CLOUD.setClosed(nextClosed);
-      } else {
-        try {
-          localStorage.setItem(STORAGE_KEY_CLOSED, String(nextClosed));
-        } catch (_) {}
-      }
+      safeStorageSet(STORAGE_KEY_CLOSED, String(nextClosed));
       if (pinInput) pinInput.value = '';
       if (feedback) feedback.textContent = nextClosed ? 'Auswertung freigegeben.' : 'Abstimmung wieder geöffnet.';
       renderOutfitState();
@@ -1197,33 +1055,24 @@
       if (feedback) feedback.textContent = 'Zurücksetzen abgebrochen.';
     });
 
-    document.getElementById('btnConfirmResetVote')?.addEventListener('click', async () => {
+    document.getElementById('btnConfirmResetVote')?.addEventListener('click', () => {
       const feedback = document.getElementById('voteFeedback');
       if (pendingResetPin !== EVENT_CONFIG.adminPin) {
         if (feedback) feedback.textContent = 'PIN-Prüfung fehlgeschlagen.';
         resetConfirmBar?.classList.add('hidden');
         return;
       }
-      try {
-        if (window.PARTY_CLOUD && window.PARTY_CLOUD.ready) {
-          await window.PARTY_CLOUD.resetAll();
-        }
-        localStorage.removeItem(STORAGE_KEY_VOTES);
-        localStorage.setItem(STORAGE_KEY_CLOSED, 'false');
-      } catch (_) {}
+      safeStorageRemove(STORAGE_KEY_VOTES);
+      safeStorageSet(STORAGE_KEY_CLOSED, 'false');
       pendingResetPin = '';
       resetConfirmBar?.classList.add('hidden');
       const pinInput = document.getElementById('adminPinInput');
       if (pinInput) pinInput.value = '';
-      const formEl = document.getElementById('outfitVoteForm');
-      formEl?.reset();
-      const resultsBox = document.getElementById('outfitResultsBox');
+      document.getElementById('outfitVoteForm')?.reset();
+      document.getElementById('outfitResultsBox')?.classList.add('hidden');
       const resultsGrid = document.getElementById('outfitResultsGrid');
-      resultsBox?.classList.add('hidden');
       if (resultsGrid) resultsGrid.innerHTML = '';
-      if (feedback) {
-        feedback.textContent = 'Abstimmung zurückgesetzt und neu geöffnet.';
-      }
+      if (feedback) feedback.textContent = 'Abstimmung zurückgesetzt und neu geöffnet.';
       renderOutfitState();
     });
 
